@@ -96,3 +96,5 @@
 不要轉了	fix clear
 轉90	turn ? 90 @-
 100後轉彎	turn ? ? @100
+打直	fix straighten
+回正回正	fix straighten

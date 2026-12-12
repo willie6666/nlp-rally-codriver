@@ -24,8 +24,8 @@ class LayaNLU:
     def parse(self, text):
         t0 = time.perf_counter()
         intent, text = pre.edit_intent(text)
-        if intent == "clear":
-            return {"actions": [{"type": "fix", "fix": "clear"}], "clauses": [], "ms": 0.0}
+        if intent in ("clear", "straighten"):
+            return {"actions": [{"type": "fix", "fix": intent}], "clauses": [], "ms": 0.0}
         clauses = pre.split(text)
         utt = pre.normalize(text)
         answers, detail = [], []

@@ -12,6 +12,7 @@
   cmd brake_hard | cmd stop | cmd slow | cmd go
   fix cancel | fix flip | fix tighter | fix looser | fix earlier | fix later
   fix clear            全部取消（正在做的也停），直直開
+  fix straighten       打直：只停掉正在轉的彎
   ask                  車手回問（左還是右？）
   chat                 閒聊
 多條用「;」分開。

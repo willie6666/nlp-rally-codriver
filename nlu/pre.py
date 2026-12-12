@@ -24,13 +24,17 @@ DIRS = "左右"
 
 
 # 「不要轉了」「改直走」：全部取消（規則判斷，不問模型）；「改成右40」：後面的指令取代上一條
-CLEAR_WORDS = ("不要轉", "別轉", "不轉了", "改直走", "直走", "回正", "全部取消", "都取消", "通通取消", "全取消")
+CLEAR_WORDS = ("不要轉", "別轉", "不轉了", "改直走", "直走", "全部取消", "都取消", "通通取消", "全取消")
+# 「打直」：只停掉正在轉的彎
+STRAIGHTEN_WORDS = ("打直", "拉直", "回正", "擺正", "轉正", "別再轉", "不要再轉", "停止轉", "停轉")
 RE_REPLACE = re.compile(r"^(?:不是[，,]?\s*)?(?:改成|改為|換成|改)")
 
 
 def edit_intent(text: str):
-    """回傳 ("clear", text)、("replace", 去掉「改成」的 text) 或 (None, text)。"""
+    """回傳 ("straighten", text)、("clear", text)、("replace", 去掉「改成」的 text) 或 (None, text)。"""
     t = text.strip()
+    if any(w in t for w in STRAIGHTEN_WORDS):
+        return "straighten", t
     if any(w in t for w in CLEAR_WORDS):
         return "clear", t
     m = RE_REPLACE.match(t)

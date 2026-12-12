@@ -40,7 +40,9 @@ const FIX_WORDS := {
 }
 const PASS_WORDS := ["超車", "超過", "超他", "超越", "超前"]
 ## 「不要轉了」「改直走」：全部取消（正在做的也停）
-const CLEAR_WORDS := ["不要轉", "別轉", "不轉了", "改直走", "直走", "回正", "全部取消", "都取消", "通通取消", "全取消"]
+const CLEAR_WORDS := ["不要轉", "別轉", "不轉了", "改直走", "直走", "全部取消", "都取消", "通通取消", "全取消"]
+## 「打直」：只停掉正在轉的彎（後面的指令留著）
+const STRAIGHTEN_WORDS := ["打直", "拉直", "回正", "擺正", "轉正", "別再轉", "不要再轉", "停止轉", "停轉"]
 ## 「改成右40」：後面的指令取代上一條
 static var _re_replace := RegEx.create_from_string("^(?:不是[，,]?\\s*)?(?:改成|改為|換成|改)")
 const NOW_WORDS := ["現在", "馬上", "立刻", "直接", "這裡"]
@@ -66,6 +68,8 @@ static var _re_num := RegEx.create_from_string("([0-9]+|[零〇一二兩两三�
 
 
 static func parse(text: String) -> Array:
+	if _has_any(text, STRAIGHTEN_WORDS):
+		return [{"type": "fix", "fix": "straighten"}]
 	if _has_any(text, CLEAR_WORDS):
 		return [{"type": "fix", "fix": "clear"}]
 	var replace := false
@@ -238,7 +242,8 @@ static func parse_answer(text: String, note: PaceNote, slot: String) -> Dictiona
 	for i in FULLWIDTH.length():
 		t = t.replace(FULLWIDTH[i], str(i))
 	t = t.replace("左右", "")  # 「100左右」= 大概 100
-	if t.is_empty() or _match_cmd(t) != "" or _match_any(t, FIX_WORDS) != "" or _has_any(t, CLEAR_WORDS):
+	if t.is_empty() or _match_cmd(t) != "" or _match_any(t, FIX_WORDS) != "" or _has_any(t, CLEAR_WORDS) \
+			or _has_any(t, STRAIGHTEN_WORDS):
 		return {}
 	var corner := note.kind == "corner"
 	if corner and (_re_lane.search(t) != null or _has_any(t, PASS_WORDS)):
@@ -475,7 +480,7 @@ static func _segments(t: String) -> Array:
 static func describe(actions: Array) -> String:
 	const CMD_ZH := {"brake_hard": "急煞", "stop": "停車", "slow": "減速", "go": "加速",
 		"nudge_left": "往左偏", "nudge_right": "往右偏"}
-	const FIX_ZH := {"clear": "全部取消、直直開", "cancel": "取消上一條", "flip": "上一條左右對調", "tighter": "上一條角度加大", "looser": "上一條角度減小",
+	const FIX_ZH := {"straighten": "打直（停掉正在轉的彎）", "clear": "全部取消、直直開", "cancel": "取消上一條", "flip": "上一條左右對調", "tighter": "上一條角度加大", "looser": "上一條角度減小",
 		"earlier": "上一條提早 10 m", "later": "上一條延後 10 m"}
 	var parts: Array[String] = []
 	for a in actions:

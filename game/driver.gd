@@ -20,6 +20,7 @@ const CRASH_PAUSE := 1.5
 const FIX_SHIFT := 10.0  ## 「早一點／晚一點」一次移多少公尺
 
 # ---- 可調參數 ----
+const NOW_DIST := 5.0  ## 距離這麼近（「現在」「1」）就算立刻
 var a_lat_plan := 13.5  ## 轉彎速度 = sqrt(a_lat × 半徑)（前輪抓地約 16.8）
 var a_brake_plan := 11.0
 var v_top := 80.0
@@ -176,9 +177,17 @@ func drop_question(say := "算了，當我沒問") -> void:
 
 ## 加一條指令；回傳它做完時的里程（同一句話的下一條從這裡量）。
 func _add_note(note: PaceNote, prev_end: float) -> float:
+	var now := not note.after_prev and note.dist >= 0.0 and note.dist <= NOW_DIST
 	if note.kind == "straight":
-		_say("直走，收到")
+		if now and _turning():
+			_straighten()
+		else:
+			_say("直走，收到")
 		return prev_end
+	# 轉彎中下「現在左10」：正在轉的彎停掉，從車子現在的方向照新的轉（轉過頭可以拉回來）
+	var cut := note.kind == "corner" and now and _turning()
+	if cut:
+		_stop_current()
 	started = true
 	_stopped = false
 	var base := s_car if (not note.after_prev or prev_end < 0.0) else prev_end
@@ -191,7 +200,9 @@ func _add_note(note: PaceNote, prev_end: float) -> float:
 	_dirty = true
 	stats["notes"] += 1
 	_log("note", {"said": note.to_dict(), "in": roundi(m["s0"] - s_car)})
-	if note.dist == 0.0 and not note.after_prev:
+	if cut:
+		_say("停，改" + note.describe(false) + "！")
+	elif note.dist == 0.0 and not note.after_prev:
 		_say(note.describe(false) + "！")
 	else:
 		_say("%s，收到" % note.describe())
@@ -217,6 +228,23 @@ func _take_over_last(note: PaceNote) -> void:
 
 
 ## 正在做的指令全部停掉（已經轉的角度保留），從車子現在的位置和方向重新算路線。
+## 車子正在某個轉彎指令裡。
+func _turning() -> bool:
+	for m in maneuvers:
+		if m["kind"] == "corner" and m["s0"] <= s_car and s_car < m["s0"] + m["len"]:
+			return true
+	return false
+
+
+## 「打直」：正在轉的彎停掉，照車子現在的方向直直開；還沒開始的指令留著。
+func _straighten() -> void:
+	if not _turning():
+		_say("現在沒在轉啊")
+		return
+	_stop_current()
+	_say("好，打直")
+
+
 func _stop_current() -> void:
 	for m in maneuvers.duplicate():
 		if m["s0"] <= s_car:
@@ -285,6 +313,9 @@ func _command(cmd: String) -> void:
 
 
 func _fix(fix: String) -> void:
+	if fix == "straighten":
+		_straighten()
+		return
 	if fix == "clear":  # 「不要轉了」「改直走」：全部取消，正在做的也停，直直開
 		maneuvers.clear()
 		_last = {}
