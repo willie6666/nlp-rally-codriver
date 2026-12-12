@@ -50,16 +50,17 @@ def kind_of(gold):
     if len(gold) > 1:
         return "多條"
     return {"corner": "轉彎", "lane": "平移", "pass": "超車", "straight": "直線", "cmd": "速度",
-            "fix": "修正", "chat": "閒聊"}.get(kinds.pop(), "其他")
+            "fix": "修正", "chat": "閒聊", "ask": "回問"}.get(kinds.pop(), "其他")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--synthetic")
+    ap.add_argument("--tsv", default=str(ROOT / "nlu/testset.tsv"), help="人寫的評測句（預設 testset.tsv；難的：testset_hard.tsv）")
     ap.add_argument("--ckpt", default=DEFAULT_CKPT)
     ap.add_argument("--show", action="store_true")
     args = ap.parse_args()
-    cases = load_jsonl(args.synthetic) if args.synthetic else load_tsv(ROOT / "nlu/testset.tsv")
+    cases = load_jsonl(args.synthetic) if args.synthetic else load_tsv(args.tsv)
     texts = [t for t, _ in cases]
     rule = rule_parse(texts)
     model = LayaNLU(args.ckpt)
