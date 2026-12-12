@@ -19,7 +19,9 @@ const PREDICT_EVERY_MS := 120  ## 預測路線多久更新一次（真實時間�
 const SLOWMO := 0.06  ## 打字時的時間倍率
 const TICK_EVERY := 50.0  ## 預定路線上每幾公尺標一個距離
 
-static var next_seed := -1  ## F5 換賽道時，重新載入場景前先記下新種子
+static var next_seed := -1  ## 換賽道／重來時，重新載入場景前先記下種子
+static var next_track: Track = null  ## 已經產生好的賽道（重新載入後直接用，不用再等）
+var _gen_thread: Thread
 
 var world: RaceWorld
 var driver: Driver
@@ -57,6 +59,10 @@ func _ready() -> void:
 	if args.has("classic"):
 		track = Track.new()
 		track_seed = -1
+	elif next_track != null:
+		track = next_track
+		track_seed = next_seed
+		next_track = null
 	else:
 		track_seed = next_seed if next_seed >= 0 else int(args.get("seed", 2))
 		track = Track.generate(track_seed)
@@ -83,12 +89,50 @@ func _ready() -> void:
 		demo = true
 	if args.has("say"):
 		_submit(str(args["say"]))
+	if args.has("f5_at") and next_seed < 0:  # 測試換賽道
+		_f5_later(int(args["f5_at"]))
 	if args.has("type"):  # 測試子彈時間：輸入框先放著這段字
 		_type_later(str(args["type"]), int(args.get("type_at", 200)))
 	if args.has("screenshot"):
 		_screenshot(str(args["screenshot"]), int(args.get("frames", 300)))
 	else:
 		_open_log()
+
+
+## 換一條隨機賽道：在背景執行緒產生（要幾秒），遊戲照跑；好了再重新載入場景。
+func _change_track() -> void:
+	if _gen_thread != null:
+		return  # 已經在產生了
+	var sd := randi() % 100000
+	_gen_thread = Thread.new()
+	_gen_thread.start(func(): return Track.generate(sd))
+	_gen_seed = sd
+	print("換賽道：種子 %d（產生中）" % sd)
+
+
+var _gen_seed := -1
+
+
+func _poll_track_gen() -> void:
+	if _gen_thread == null or _gen_thread.is_alive():
+		return
+	var t: Track = _gen_thread.wait_to_finish()
+	_gen_thread = null
+	next_track = t
+	next_seed = _gen_seed
+	get_tree().reload_current_scene()
+
+
+func _exit_tree() -> void:
+	if _gen_thread != null:
+		_gen_thread.wait_to_finish()
+	Engine.time_scale = 1.0
+
+
+func _f5_later(frame: int) -> void:
+	for i in frame:
+		await get_tree().process_frame
+	_change_track()
 
 
 func _type_later(text: String, frame: int) -> void:
@@ -123,6 +167,7 @@ func _process(delta: float) -> void:
 		var ac: CarSim = world.ais[k].car
 		ai_nodes[k].position = Vector3(ac.pos.x, 0, ac.pos.y)
 		ai_nodes[k].rotation.y = ac.yaw
+	_poll_track_gen()
 	if Time.get_ticks_msec() >= _predict_at:
 		_predict_at = Time.get_ticks_msec() + PREDICT_EVERY_MS
 		_update_path_preview()
@@ -137,14 +182,17 @@ func _input(event: InputEvent) -> void:
 			demo = not demo
 		KEY_F2:
 			next_seed = track_seed
+			next_track = track
 			get_tree().reload_current_scene()
 		KEY_F3:
 			show_debug = not show_debug
 		KEY_F4:
 			chase_cam = not chase_cam
 		KEY_F5:
-			next_seed = randi() % 100000
-			get_tree().reload_current_scene()
+			_change_track()
+		KEY_F11:
+			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		KEY_ESCAPE:
 			get_tree().quit()
 		_:
@@ -311,8 +359,9 @@ func _update_camera(delta: float) -> void:
 		var pv := smoothstep(0.0, 1.0, _plan_view)
 		cam_yaw = lerp_angle(cam_yaw, car.yaw, 1.0 - exp(-3.0 * real_dt))
 		var back := Vector3(sin(cam_yaw), 0, cos(cam_yaw))
-		cam.global_position = target + back * lerpf(18.0, 30.0, pv) + Vector3.UP * lerpf(34.0, 120.0, pv)
-		cam.look_at(target - back * lerpf(24.0, 95.0, pv), Vector3.UP)
+		# 打字時：鏡頭往後、往上拉，車子在畫面下方 1/3，前面 150 m 左右的路看得到
+		cam.global_position = target + back * lerpf(18.0, 42.0, pv) + Vector3.UP * lerpf(34.0, 62.0, pv)
+		cam.look_at(target - back * lerpf(24.0, 30.0, pv), Vector3.UP)
 	else:
 		var lo := Vector2(INF, INF)
 		var hi := -lo
@@ -380,7 +429,7 @@ func _build_rally_hud() -> void:
 	input_box.text_submitted.connect(_on_input_submitted)
 	hb.add_child(input_box)
 	var help := Label.new()
-	help.text = "F1 示範｜F2 重來｜F3 除錯｜F4 鏡頭｜F5 換賽道｜Esc 離開"
+	help.text = "F1 示範｜F2 重來｜F3 除錯｜F4 鏡頭｜F5 換賽道｜F11 全螢幕｜Esc 離開"
 	help.add_theme_font_size_override("font_size", 14)
 	help.modulate = Color(1, 1, 1, 0.7)
 	hb.add_child(help)
@@ -419,6 +468,8 @@ func _update_hud() -> void:
 	info += "\n名次 %d / %d" % [_position(), world.ais.size() + 1]
 	if Engine.time_scale < 1.0:
 		info += "\n⏱ 子彈時間"
+	if _gen_thread != null:
+		info += "\n⏳ 產生新賽道中…"
 	if _predicted_crash:
 		info += "\n⚠ 照目前指令會撞！"
 	info += "\n賽道 %s" % ("手工" if track_seed < 0 else "#%d" % track_seed)
@@ -471,6 +522,8 @@ func _write_log(d: Dictionary) -> void:
 
 func _screenshot(path: String, frames: int) -> void:
 	for i in frames:
+		if not is_inside_tree():
+			return  # 場景被重新載入了（換賽道），交給新的場景截圖
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
