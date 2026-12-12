@@ -4,8 +4,9 @@ extends RefCounted
 ##
 ## parse() 回傳 Array[Dictionary]，每個元素是：
 ##   {"type": "note", "note": PaceNote}
-##   {"type": "cmd", "cmd": "brake_hard" | "stop" | "slow" | "go" | "nudge_left" | "nudge_right"}
-##   {"type": "fix", "fix": "cancel" | "flip" | "tighter" | "looser"}
+##   {"type": "cmd", "cmd": "brake_hard" | "stop" | "slow" | "go"}
+##   {"type": "fix", "fix": "cancel" | "flip" | "tighter" | "looser" | "earlier" | "later"}
+## 路書（PaceNote）的種類：corner 轉彎、lane 平移車線、pass 超車、straight 直線。
 ##   {"type": "chat"}（什麼都沒認出來）
 
 const CN_DIGIT := {
@@ -21,7 +22,7 @@ const ANGLE_WORDS := [
 	["直角", 90], ["急", 90],
 	["微彎", 30], ["小彎", 30], ["很緩", 30], ["中彎", 60], ["緩", 45],
 ]
-const ANGLE_MIN := 15  ## 方向後面的數字在這個範圍內才算角度
+const ANGLE_MIN := 5  ## 方向後面的數字在這個範圍內才算角度（「右10」= 小修正）
 const ANGLE_MAX := 200
 const MOD_WORDS := {
 	"tightens": ["收緊", "越來越急", "會變急", "變急", "會收"],
@@ -34,7 +35,11 @@ const FIX_WORDS := {
 	"flip": ["反了", "相反", "另一邊", "反過來"],
 	"tighter": ["更急", "再急", "急一點", "比較急", "轉多一點", "多轉", "角度大"],
 	"looser": ["沒那麼急", "比較緩", "緩一點", "沒那麼慢", "轉少一點", "少轉", "角度小"],
+	"earlier": ["早一點", "提早", "早點", "再早"],
+	"later": ["晚一點", "晚點", "延後", "再晚"],
 }
+const PASS_WORDS := ["超車", "超過", "超他", "超越", "超前"]
+const NOW_WORDS := ["現在", "馬上", "立刻", "直接", "這裡"]
 const STRAIGHT_WORDS := ["直線", "直的", "直路", "平的", "全油", "踩到底", "全速"]
 const CMD_WORDS := [
 	["stop", ["停車", "停下", "停"]],
@@ -42,11 +47,12 @@ const CMD_WORDS := [
 	["slow", ["慢", "減速", "收油"]],
 	["go", ["衝", "加速", "快一點", "快點", "出發", "開車", "走吧", "繼續"]],
 ]
-const NUDGE_HINTS := ["一點", "一下", "靠", "偏"]
+const NUDGE_HINTS := ["一點", "一下", "一些"]
 const FILLERS := ["啦", "喔", "欸", "耶", "呀", "啊", "阿", "吧", "嘛", "哦", "！", "!", " "]
 
 static var _re_dir := RegEx.create_from_string("(左|右)")
 static var _re_dirangle := RegEx.create_from_string("(左|右)(?:邊|側|手)?\\s*(?:([0-9]+|[零〇一二兩两三四五六七八九十百]+)(?![0-9]*\\s*(?:公尺|米|m|之後|以後|後|點|下|些))\\s*度?)?")
+static var _re_lane := RegEx.create_from_string("(?:靠|偏|移|往|換到|切到)\\s*(左|右)|(左|右)邊?(?:靠|移)")
 static var _re_num := RegEx.create_from_string("([0-9]+|[零〇一二兩两三四五六七八九十百]+)\\s*(公尺|米|m)?\\s*(之後|以後|後)?")
 
 
@@ -54,6 +60,7 @@ static func parse(text: String) -> Array:
 	var out := []
 	var pending_dist := -1.0
 	var pending_into := false
+	var now := _has_any(text, NOW_WORDS)
 	for seg in _segments(_normalize(text)):
 		var s: String = seg["s"]
 		if s.begins_with("接"):
@@ -70,12 +77,35 @@ static func parse(text: String) -> Array:
 		if _has_any(s, STRAIGHT_WORDS) and _re_dir.search(s) == null:
 			var n := PaceNote.new()
 			n.kind = "straight"
-			var d := _find_distance(s)
-			n.dist = d if d > 0.0 else 100.0
+			n.dist = maxf(_find_distance(s), 0.0)
 			out.append({"type": "note", "note": n})
 			continue
 
 		var dirs := _re_dir.search_all(s)
+		# 超車：「從左超車」「右邊超過去」（沒講方向就從左超）
+		if _has_any(s, PASS_WORDS):
+			var n := PaceNote.new()
+			n.kind = "pass"
+			n.dir = -1 if (not dirs.is_empty() and dirs[0].get_string() == "右") else 1
+			n.dist = _find_distance(s.substr(0, s.find("超")))
+			out.append({"type": "note", "note": n})
+			continue
+		# 平移車線：「靠左」「50後靠右2公尺」「往左一點」
+		var lm := _re_lane.search(s)
+		if lm != null:
+			var n := PaceNote.new()
+			n.kind = "lane"
+			n.dir = 1 if (lm.get_string(1) + lm.get_string(2)) == "左" else -1
+			var before := s.substr(0, lm.get_start())
+			var after := s.substr(lm.get_end())
+			n.amount = _lane_amount(after)
+			n.dist = _find_distance(before)
+			if n.dist < 0.0 and pending_dist > 0.0:
+				n.dist = pending_dist
+				pending_dist = -1.0
+			out.append({"type": "note", "note": n})
+			continue
+
 		if dirs.is_empty():
 			# 只有修飾語（「，小心」「，會收緊」）→ 補到前一條路書
 			var mod := _match_any(s, MOD_WORDS)
@@ -93,47 +123,83 @@ static func parse(text: String) -> Array:
 					pending_dist = d  # 例如「一百後」，套到下一條路書
 			continue
 
-		# 「左左左」「右！」：只有方向字（加語助詞）→ 立即往那邊偏
+		# 「左左左」「右！」：只有方向字（加語助詞）→ 馬上往那邊平移一點
 		if _strip_fillers(s).replace("左", "").replace("右", "").replace("邊", "").is_empty():
 			if seg["excl"] or dirs.size() >= 2 or _strip_fillers(s).length() <= 2:
-				out.append({"type": "cmd", "cmd": "nudge_left" if dirs[0].get_string() == "左" else "nudge_right"})
+				out.append({"type": "note", "note": _lane_note(1 if dirs[0].get_string() == "左" else -1, PaceNote.LANE_SMALL, 0.0)})
 				continue
 
-		# 一段裡有好幾個方向（「右三左四」）→ 依方向字切開
+		# 一段裡有好幾個方向（「右90左45」）→ 依方向字切開
 		var subs: Array[String] = []
 		for k in dirs.size():
-			var a := 0 if k == 0 else dirs[k].get_start()
-			var b := s.length() if k == dirs.size() - 1 else dirs[k + 1].get_start()
-			subs.append(s.substr(a, b - a))
+			var a0 := 0 if k == 0 else dirs[k].get_start()
+			var b0 := s.length() if k == dirs.size() - 1 else dirs[k + 1].get_start()
+			subs.append(s.substr(a0, b0 - a0))
 		for sub in subs:
 			var r := _parse_corner(sub, seg["excl"])
-			if r.has("cmd"):
-				out.append({"type": "cmd", "cmd": r["cmd"]})
+			if r.has("lane"):
+				out.append({"type": "note", "note": r["lane"]})
 				continue
 			var note: PaceNote = r["note"]
 			if pending_into:
-				note.mods.append("into")
+				note.after_prev = true
+				note.dist = 0.0
 				pending_into = false
 			if note.dist < 0.0 and pending_dist > 0.0:
 				note.dist = pending_dist
 				pending_dist = -1.0
-			# 寫在方向後面的距離（「右3 80 左4」）是到下一個彎的距離
+			# 寫在方向後面的距離（「右90 80 左45」）是到下一條的距離
 			if r.has("trailing_dist"):
 				pending_dist = r["trailing_dist"]
 			out.append({"type": "note", "note": note})
-	# 句尾剩下的距離（「左五 一百後」）給最後一條沒有距離的路書
+	# 句尾剩下的距離（「左45 一百後」）給最後一條沒有距離的路書
 	if pending_dist > 0.0:
 		for k in range(out.size() - 1, -1, -1):
 			if out[k]["type"] == "note" and out[k]["note"].kind == "corner":
 				if out[k]["note"].dist < 0.0:
 					out[k]["note"].dist = pending_dist
 				break
+	# 同一句話裡第二條以後：距離從上一條做完的地方算；沒講距離就是緊接著
+	var first := true
 	for a in out:
-		if a["type"] == "note":
-			a["note"].text = text
+		if a["type"] != "note" or a["note"].kind == "straight":
+			continue
+		var n: PaceNote = a["note"]
+		n.text = text
+		if first:
+			first = false
+			if n.dist < 0.0 and (now or n.kind != "corner"):
+				n.dist = 0.0  # 「現在右90」；平移、超車沒講距離 = 馬上
+		else:
+			n.after_prev = true
+			if n.dist < 0.0:
+				n.dist = 0.0
 	if out.is_empty():
 		out.append({"type": "chat"})
 	return out
+
+
+static func _lane_note(dir: int, amount: float, dist: float) -> PaceNote:
+	var n := PaceNote.new()
+	n.kind = "lane"
+	n.dir = dir
+	n.amount = amount
+	n.dist = dist
+	return n
+
+
+## 平移幾公尺：「3公尺」「兩米」「3」（≤ 10）、「一點」= 1.5、「多一點」= 5，沒講 = 3。
+static func _lane_amount(s: String) -> float:
+	if _has_any(s, ["多一點", "很多", "大一點"]):
+		return 5.0
+	if _has_any(s, NUDGE_HINTS):
+		return PaceNote.LANE_SMALL
+	var m := _re_num.search(s)
+	if m != null:
+		var v := cn_number(m.get_string(1))
+		if v > 0 and v <= 10 and m.get_string(3).is_empty():
+			return float(v)
+	return PaceNote.LANE_DEFAULT
 
 
 static func _parse_corner(sub: String, excl: bool) -> Dictionary:
@@ -148,9 +214,9 @@ static func _parse_corner(sub: String, excl: bool) -> Dictionary:
 	var rest := sub.substr(0, m.get_start()) + " " + sub.substr(m.get_end())
 	if ang < 0:
 		ang = _angle_word(rest)
-	# 沒有角度、有「一點／一下」→ 立即微調，不是路書
+	# 沒有角度、有「一點／一下」→ 馬上平移一點，不是轉彎
 	if ang < 0 and _has_any(rest, NUDGE_HINTS) and _find_distance(rest) < 0.0:
-		return {"cmd": "nudge_left" if dir > 0 else "nudge_right"}
+		return {"lane": _lane_note(dir, PaceNote.LANE_SMALL, 0.0)}
 	var note := PaceNote.new()
 	note.dir = dir
 	for key in MOD_WORDS:
@@ -279,7 +345,8 @@ static func _segments(t: String) -> Array:
 static func describe(actions: Array) -> String:
 	const CMD_ZH := {"brake_hard": "急煞", "stop": "停車", "slow": "減速", "go": "加速",
 		"nudge_left": "往左偏", "nudge_right": "往右偏"}
-	const FIX_ZH := {"cancel": "取消上一條", "flip": "上一條左右對調", "tighter": "上一條角度加大", "looser": "上一條角度減小"}
+	const FIX_ZH := {"cancel": "取消上一條", "flip": "上一條左右對調", "tighter": "上一條角度加大", "looser": "上一條角度減小",
+		"earlier": "上一條提早 10 m", "later": "上一條延後 10 m"}
 	var parts: Array[String] = []
 	for a in actions:
 		match a["type"]:

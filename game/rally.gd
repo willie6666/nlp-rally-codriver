@@ -1,10 +1,12 @@
 extends "res://game/main.gd"
-## 拉力領航模式（主場景）：玩家是領航員，看得到整張地圖；車手不認得路，
-## 只照玩家報的路書開。路書先用打字輸入、規則解析（NoteParser），之後換成模型。
+## 拉力領航模式（主場景）：玩家是領航員；車手不看路、不會自己回到路中間，只照玩家講的指令開。
+## 打字時時間變得非常慢（子彈時間），可以看預定路線（藍色帶子＋距離刻度）決定要怎麼講。
+## 指令先用打字輸入、規則解析（NoteParser），之後換成模型。
 ##
 ## 命令列（放在 -- 之後）：
 ##   --seed 2 | --classic  隨機賽道的種子（預設 2）／改用原本的手工賽道
-##   --demo                開場就開啟示範模式（自動報標準路書）
+##   --demo                開場就開啟示範模式（自動領航員）
+##   --ai 3                其他 AI 車的數量
 ##   --at 560              從賽道 560 m 處出發
 ##   --say "右三"          開場先送一句
 ##   --screenshot out.png [--frames 300] [--events]（結束時印出車手事件）
@@ -12,16 +14,24 @@ extends "res://game/main.gd"
 
 const CLI_MODES := ["datagen", "selftest", "trackinfo", "bench", "parsetest"]
 const SPEECH_SECONDS := 3.5
-const PREDICT_SECONDS := 5.0
-const PREDICT_EVERY := 0.15
+const PREDICT_SECONDS := 8.0
+const PREDICT_EVERY_MS := 120  ## 預測路線多久更新一次（真實時間）
+const SLOWMO := 0.06  ## 打字時的時間倍率
+const TICK_EVERY := 50.0  ## 預定路線上每幾公尺標一個距離
 
 static var next_seed := -1  ## F5 換賽道時，重新載入場景前先記下新種子
 
+var world: RaceWorld
 var driver: Driver
+var navigator: Navigator
+var ai_nodes: Array[Node3D] = []
+var tick_labels: Array[Label3D] = []
+var note_labels: Array[Label3D] = []
 var minimap: Minimap
 var path_mesh := ImmediateMesh.new()
 var crash_marker: MeshInstance3D
-var _predict_timer := 0.0
+var _predict_at := 0
+var _plan_view := 0.0  ## 0 = 貼近車子，1 = 打字時拉高往前看
 var _predicted_crash := false
 var track_seed := 2
 
@@ -50,14 +60,17 @@ func _ready() -> void:
 	else:
 		track_seed = next_seed if next_seed >= 0 else int(args.get("seed", 2))
 		track = Track.generate(track_seed)
-	car = CarSim.new(track)
-	driver = Driver.new(car)
-	driver.reset()
+	world = RaceWorld.new(track, int(args.get("ai", 3)))
+	car = world.car
+	driver = world.driver
+	navigator = Navigator.new(world)
 	_order = range(track.corners.size())
 	_order.sort_custom(func(a, b): return track.corners[a]["start"] < track.corners[b]["start"])
 
 	_build_world()
 	_build_car()
+	for a in world.ais:
+		ai_nodes.append(_make_kart(a.color))
 	_build_path_preview()
 	_build_rally_hud()
 	cam_yaw = car.yaw
@@ -70,19 +83,29 @@ func _ready() -> void:
 		demo = true
 	if args.has("say"):
 		_submit(str(args["say"]))
+	if args.has("type"):  # 測試子彈時間：輸入框先放著這段字
+		_type_later(str(args["type"]), int(args.get("type_at", 200)))
 	if args.has("screenshot"):
 		_screenshot(str(args["screenshot"]), int(args.get("frames", 300)))
 	else:
 		_open_log()
 
 
+func _type_later(text: String, frame: int) -> void:
+	for i in frame:
+		await get_tree().process_frame
+	input_box.text = text
+
+
 func _physics_process(delta: float) -> void:
 	if driver == null:
 		return
 	if demo:
-		_demo_tick()
-	driver.step(delta)
-	car.step(delta)
+		var say := navigator.tick()
+		if not say.is_empty():
+			_submit(say)
+			parse_label.text = "示範領航：" + parse_label.text
+	world.step(delta)
 	if car.lap > _laps_logged:
 		_laps_logged = car.lap
 		_write_log({"kind": "lap", "lap": car.lap, "time": snappedf(car.last_lap, 0.01),
@@ -92,10 +115,16 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if driver == null:
 		return
+	# 子彈時間：正在打字（輸入框有字，或輸入法正在選字）時，時間變得非常慢
+	var typing := input_box.has_focus() and (not input_box.text.is_empty() or input_box.has_ime_text())
+	Engine.time_scale = SLOWMO if typing else 1.0
 	super(delta)
-	_predict_timer -= delta
-	if _predict_timer <= 0.0:
-		_predict_timer = PREDICT_EVERY
+	for k in ai_nodes.size():
+		var ac: CarSim = world.ais[k].car
+		ai_nodes[k].position = Vector3(ac.pos.x, 0, ac.pos.y)
+		ai_nodes[k].rotation.y = ac.yaw
+	if Time.get_ticks_msec() >= _predict_at:
+		_predict_at = Time.get_ticks_msec() + PREDICT_EVERY_MS
 		_update_path_preview()
 	minimap.queue_redraw()
 
@@ -107,9 +136,8 @@ func _input(event: InputEvent) -> void:
 		KEY_F1:
 			demo = not demo
 		KEY_F2:
-			car.reset_to_start()
-			driver.reset()
-			_laps_logged = 0
+			next_seed = track_seed
+			get_tree().reload_current_scene()
 		KEY_F3:
 			show_debug = not show_debug
 		KEY_F4:
@@ -146,7 +174,7 @@ func _on_input_submitted(text: String) -> void:
 	input_box.clear()
 
 
-## 研究用：說這句話當下，前方兩個彎的標準路書與距離（之後拿來當標註）。
+## 研究用：說這句話當下的狀況（之後拿來當標註）：前方的彎、車子離中心線多遠、還沒做的指令。
 func _gold_context() -> Dictionary:
 	var ahead := []
 	var ci := track.corner_info(car.idx)
@@ -157,34 +185,16 @@ func _gold_context() -> Dictionary:
 			var c: Dictionary = track.corners[cid]
 			if j == 0 and ci["inside"]:
 				continue
-			var g := PaceNote.from_corner(c)
-			g.dist = roundf(track.dist_along(car.idx, c["start"]))
-			ahead.append(g.to_dict())
+			ahead.append({"dir": c["dir"], "angle": c["angle_deg"], "dist": roundi(track.dist_along(car.idx, c["start"]))})
 			if ahead.size() >= 2:
 				break
 	return {
-		"t": snappedf(car.time, 0.01), "odo": roundi(driver.odo), "speed_kmh": roundi(car.speed * 3.6),
-		"queue": driver.notes.map(func(n): return n.to_dict().merged({"corner": n.corner, "corner_dist": roundi(driver.corner_dist(n.corner))})),
-		"active": driver.active.to_dict() if driver.active != null else {},
-		"gold_ahead": ahead,
+		"t": snappedf(car.time, 0.01), "speed_kmh": roundi(car.speed * 3.6),
+		"lateral": snappedf(car.lateral, 0.1),
+		"heading_err": roundi(rad_to_deg(track.heading_error(car.yaw, car.idx))),
+		"queue": driver.queue().map(func(q): return q["note"].to_dict().merged({"in": roundi(q["dist"])})),
+		"corners_ahead": ahead,
 	}
-
-
-# ---------- 示範模式：自動報標準路書 ----------
-
-func _demo_tick() -> void:
-	if not driver.started:
-		_submit("出發")
-	for cid in driver.corners_ahead():
-		var d := driver.corner_dist(cid)
-		if d > 250.0:
-			break
-		if driver.note_for(cid) == null and cid != driver._in_corner:
-			var g := PaceNote.from_corner(track.corners[cid])
-			g.dist = snappedf(d, 10.0)
-			_submit(g.describe())
-			parse_label.text = "示範報路：" + parse_label.text
-			return
 
 
 # ---------- 畫面 ----------
@@ -216,14 +226,46 @@ func _build_path_preview() -> void:
 	add_child(crash_marker)
 
 
+func _label3d(size: int, col: Color) -> Label3D:
+	var l := Label3D.new()
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.font_size = size
+	l.outline_size = 8
+	l.modulate = col
+	l.fixed_size = true  # 鏡頭拉遠時字也一樣大
+	l.pixel_size = 0.0011
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(["Noto Sans CJK TC", "Noto Sans TC", "Noto Sans CJK SC", "sans-serif"])
+	l.font = font
+	add_child(l)
+	return l
+
+
+## 距離刻度與指令標記：用到幾個就開幾個，多的藏起來。
+func _place_labels(pool: Array[Label3D], items: Array, size: int, col: Color) -> void:
+	while pool.size() < items.size():
+		pool.append(_label3d(size, col))
+	for k in pool.size():
+		pool[k].visible = k < items.size()
+		if k < items.size():
+			var p: Vector2 = items[k]["pos"]
+			pool[k].position = Vector3(p.x, 1.5, p.y)
+			pool[k].text = items[k]["text"]
+
+
 func _update_path_preview() -> void:
 	path_mesh.clear_surfaces()
 	crash_marker.visible = false
 	_predicted_crash = false
 	minimap.predicted = PackedVector2Array()
+	# 指令開始的位置（照計畫路線）
+	_place_labels(note_labels, driver.maneuver_starts() if driver.started else [], 40, Color(1.0, 0.9, 0.3))
 	if not driver.started or driver._stopped:
+		_place_labels(tick_labels, [], 32, Color.WHITE)
 		return
-	var r := driver.predict(PREDICT_SECONDS)
+	var r := world.predict(PREDICT_SECONDS)
+	minimap.ai_predicted = r["ais"]
 	var pts: PackedVector2Array = r["points"]
 	var crash: int = r["crash"]
 	minimap.predicted = pts
@@ -235,7 +277,7 @@ func _update_path_preview() -> void:
 		var a := pts[maxi(i - 1, 0)]
 		var b := pts[mini(i + 1, pts.size() - 1)]
 		var d := (b - a).normalized()
-		var nrm := Vector2(-d.y, d.x) * 0.45
+		var nrm := Vector2(-d.y, d.x) * lerpf(0.45, 1.6, _plan_view)
 		var fade := 1.0 - 0.6 * float(i) / pts.size()
 		var col := Color(0.25, 0.85, 1.0, 0.85 * fade)
 		if crash >= 0 and i >= crash - 2:
@@ -244,6 +286,16 @@ func _update_path_preview() -> void:
 			path_mesh.surface_set_color(col)
 			path_mesh.surface_add_vertex(Vector3(pts[i].x + nrm.x * side, 0.06, pts[i].y + nrm.y * side))
 	path_mesh.surface_end()
+	# 每 50 m 標一個距離（從車子算起，沿預定路線）
+	var ticks := []
+	var acc := 0.0
+	var next := TICK_EVERY
+	for i in range(1, pts.size()):
+		acc += pts[i].distance_to(pts[i - 1])
+		if acc >= next:
+			ticks.append({"pos": pts[i], "text": str(roundi(next))})
+			next += TICK_EVERY
+	_place_labels(tick_labels, ticks, 32, Color(0.85, 0.97, 1.0))
 	if crash >= 0:
 		_predicted_crash = true
 		crash_marker.visible = true
@@ -253,10 +305,14 @@ func _update_camera(delta: float) -> void:
 	var target := Vector3(car.pos.x, 0, car.pos.y)
 	if chase_cam:
 		# 貼近車子的追尾俯視；遠處的路看右下角小地圖
-		cam_yaw = lerp_angle(cam_yaw, car.yaw, 1.0 - exp(-3.0 * delta))
+		# 打字（子彈時間）時鏡頭拉高、往前看，才看得到遠處的彎；用真實時間平滑
+		var real_dt := delta / maxf(Engine.time_scale, 0.001)
+		_plan_view = move_toward(_plan_view, 1.0 if Engine.time_scale < 1.0 else 0.0, real_dt * 2.5)
+		var pv := smoothstep(0.0, 1.0, _plan_view)
+		cam_yaw = lerp_angle(cam_yaw, car.yaw, 1.0 - exp(-3.0 * real_dt))
 		var back := Vector3(sin(cam_yaw), 0, cos(cam_yaw))
-		cam.global_position = target + back * 14.0 + Vector3.UP * 26.0
-		cam.look_at(target - back * 16.0, Vector3.UP)
+		cam.global_position = target + back * lerpf(18.0, 30.0, pv) + Vector3.UP * lerpf(34.0, 120.0, pv)
+		cam.look_at(target - back * lerpf(24.0, 95.0, pv), Vector3.UP)
 	else:
 		var lo := Vector2(INF, INF)
 		var hi := -lo
@@ -298,6 +354,7 @@ func _build_rally_hud() -> void:
 	minimap.offset_bottom = -120
 	root.add_child(minimap)
 	minimap.setup(track, driver)
+	minimap.ai_cars = world.ais
 
 	# 底部：解析結果 + 輸入框
 	var bottom := PanelContainer.new()
@@ -312,12 +369,12 @@ func _build_rally_hud() -> void:
 	var vb := VBoxContainer.new()
 	bottom.add_child(vb)
 	parse_label = Label.new()
-	parse_label.text = "說「出發」開始。報路範例：「右90」「一百後 左45」「右迴轉」「左60接右90」「反了」「轉多一點」"
+	parse_label.text = "打字時時間會變慢。範例：「出發」「100後右90」「50後左45接右30」「靠左2公尺」「從右超車」「早一點」「反了」「煞」"
 	vb.add_child(parse_label)
 	var hb := HBoxContainer.new()
 	vb.add_child(hb)
 	input_box = LineEdit.new()
-	input_box.placeholder_text = "輸入路書，Enter 送出"
+	input_box.placeholder_text = "輸入指令（打字時子彈時間），Enter 送出"
 	input_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	input_box.keep_editing_on_text_submit = true
 	input_box.text_submitted.connect(_on_input_submitted)
@@ -331,17 +388,18 @@ func _build_rally_hud() -> void:
 
 
 func _update_hud() -> void:
-	# 路書佇列
-	var lines: Array[String] = ["路書"]
-	if driver.active != null:
-		lines.append("▶ %s（%s）" % [driver.active.describe(false), "過彎中，已轉 %d°" % roundi(driver.exec_turned) if driver.executing == driver.active else "還有 %d m" % roundi(driver.corner_dist(driver.active_corner))])
-	for k in driver.notes.size():
-		var n := driver.notes[k]
-		if n == driver.active:
-			continue
-		lines.append("%d. %s（還有 %d m）" % [k + 1, n.describe(false), roundi(driver.corner_dist(n.corner))])
+	# 指令佇列
+	var lines: Array[String] = ["指令"]
+	for q in driver.queue():
+		var n: PaceNote = q["note"]
+		if q["dist"] > 0.0:
+			lines.append("%s（再 %d m）" % [n.describe(false), roundi(q["dist"])])
+		elif n.kind == "corner":
+			lines.append("▶ %s（轉中 %d%%）" % [n.describe(false), roundi(q["progress"] * 100.0)])
+		else:
+			lines.append("▶ %s（進行中）" % n.describe(false))
 	if lines.size() == 1:
-		lines.append("（空的：前面的彎車手全速衝！）")
+		lines.append("（沒有指令：車子會一直直直開）")
 	notes_label.text = "\n".join(lines)
 
 	# 車手說話
@@ -357,18 +415,42 @@ func _update_hud() -> void:
 	var info := "第 %d 圈｜%s" % [car.lap + 1, _fmt_time(car.lap_time())]
 	info += "\n上一圈 %s｜最佳 %s" % [_fmt_time(car.last_lap), _fmt_time(car.best_lap)]
 	info += "\n速度 %d km/h" % roundi(car.speed * 3.6)
-	info += "\n撞車 %d 次" % driver.stats["crash"]
+	info += "\n撞牆 %d 次｜撞車 %d 次" % [driver.stats["crash"], driver.stats["car_hit"]]
+	info += "\n名次 %d / %d" % [_position(), world.ais.size() + 1]
+	if Engine.time_scale < 1.0:
+		info += "\n⏱ 子彈時間"
 	if _predicted_crash:
-		info += "\n⚠ 照目前路書會撞！"
+		info += "\n⚠ 照目前指令會撞！"
 	info += "\n賽道 %s" % ("手工" if track_seed < 0 else "#%d" % track_seed)
 	if demo:
 		info += "\n示範模式（F1 關閉）"
 	if show_debug:
-		info += "\n— 除錯 —\n目標 %d km/h｜油門 %.2f 煞車 %.2f\n執行 %s｜已轉 %d°\n滑移 %.2f｜草地 %s｜里程 %d m" % [
+		info += "\n— 除錯 —\n目標 %d km/h｜油門 %.2f 煞車 %.2f\n離中心 %.1f m｜方向差 %d°\n滑移 %.2f｜草地 %s｜里程 %d m" % [
 			roundi(driver.dbg.get("v_plan", 0.0) * 3.6), car.cmd_throttle, car.cmd_brake,
-			driver.executing.describe(false) if driver.executing != null else "—", roundi(driver.exec_turned),
-			car.slip, car.on_grass, roundi(driver.odo)]
+			car.lateral, roundi(rad_to_deg(track.heading_error(car.yaw, car.idx))),
+			car.slip, car.on_grass, roundi(driver.s_car)]
 	hud_info.text = info
+
+
+## 名次：依（圈數, 賽道進度）排。
+func _position() -> int:
+	var mine := car.lap * track.length + car.progress
+	var pos := 1
+	for a in world.ais:
+		if a.car.lap * track.length + a.car.progress > mine:
+			pos += 1
+	return pos
+
+
+func _make_kart(col: Color) -> Node3D:
+	var node := Node3D.new()
+	add_child(node)
+	_box(Vector3(1.9, 0.55, 4.2), Vector3(0, 0.55, 0), col, node)
+	_box(Vector3(1.5, 0.45, 1.8), Vector3(0, 1.0, 0.3), Color(0.15, 0.17, 0.22), node)
+	for z in [-1.3, 1.3]:
+		for x in [-1.0, 1.0]:
+			_box(Vector3(0.35, 0.7, 0.7), Vector3(x, 0.35, z), Color(0.05, 0.05, 0.05), node)
+	return node
 
 
 # ---------- 紀錄 ----------

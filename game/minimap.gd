@@ -9,6 +9,8 @@ var track: Track
 var driver: Driver
 var predicted := PackedVector2Array()
 var predicted_crash := -1
+var ai_predicted: Array = []
+var ai_cars: Array = []  ## AiCar
 
 var _lo := Vector2.ZERO
 var _scale := 1.0
@@ -45,22 +47,11 @@ func _draw() -> void:
 	draw_polyline(line, Color(0.55, 0.55, 0.6), 4.0, true)
 
 	var font := get_theme_font("font", "Label")
-	for cid in track.corners.size():
-		var c: Dictionary = track.corners[cid]
-		var note := driver.note_for(cid)
-		var col := Color(0.3, 0.9, 1.0) if note != null else Color(0.95, 0.95, 0.95, 0.8)
-		var seg := PackedVector2Array()
-		var span := int(track.dist_along(c["start"], c["end"]) / track.ds)
-		for k in range(0, span + 1, 2):
-			seg.append(_to_map(track.pts[(c["start"] + k) % track.n]))
-		if seg.size() >= 2:
-			draw_polyline(seg, col, 4.0, true)
-		if note != null:
-			var mid: int = (c["start"] + span / 2) % track.n
-			# 標籤放在彎道外側
-			var out := -track.right(mid) * float(c["dir"])
-			var p := _to_map(track.pts[mid] + out * 28.0) - Vector2(10, -4)
-			draw_string(font, p, note.describe(false), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.6, 1.0, 1.0))
+	# 指令開始的位置
+	for m in driver.maneuver_starts():
+		var p := _to_map(m["pos"])
+		draw_circle(p, 3.0, Color(1.0, 0.9, 0.3))
+		draw_string(font, p + Vector2(5, 4), m["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.95, 0.6))
 
 	if predicted.size() >= 2:
 		var pl := PackedVector2Array()
@@ -70,6 +61,9 @@ func _draw() -> void:
 		if predicted_crash >= 0:
 			draw_circle(pl[-1], 4.0, Color(1, 0.2, 0.15))
 
+	for k in ai_cars.size():
+		var a: AiCar = ai_cars[k]
+		draw_circle(_to_map(a.car.pos), 4.0, a.color)
 	var car := driver.car
 	var cp := _to_map(car.pos)
 	var f := car.forward()

@@ -1,8 +1,11 @@
 class_name PaceNote
 extends RefCounted
-## 一條路書。用角度報彎：「右90」= 往右轉 90 度；「左45」；「右迴轉」= 180 度。
-## 車手照字面執行：轉你說的方向、你說的角度（容許 −25%～+30%），並用那個角度的標準速度過彎。
+## 一條路書（駕駛指令）。車手完全照字面執行，不看路。
+##   corner：「100後右90」= 再開 100 m，開始往右轉 90 度（轉彎半徑依角度，見 radius()）
+##   lane  ：「靠左」「50後靠右2公尺」= 平移車線（預設 3 m）
+##   pass  ：「從左超車」= 往左平移 4 m 超過前車，超過後回來
 ## dir：1 = 左、-1 = 右（與 Track 相同）。
+## dist：從講的當下車子的位置量；同一句話裡的第二條以後，從上一條做完的地方量（after_prev）。
 
 ## 標準角度。賽道上每個彎都歸到最接近的一類（研究用的正確答案）。
 const ANGLES := [30, 45, 60, 90, 135, 180]
@@ -13,8 +16,13 @@ const ANGLE_HI := 1.3  ## 最多轉到報的角度的 130%（切彎時車頭會�
 const MODS := {
 	"tightens": "收緊", "opens": "放寬", "dont_cut": "別切", "caution": "小心", "into": "接",
 }
+const LANE_DEFAULT := 3.0  ## 「靠左」沒講幾公尺
+const LANE_SMALL := 1.5  ## 「靠左一點」「左左左」
+const PASS_SHIFT := 4.0  ## 超車時平移的距離
 
-var kind := "corner"  ## corner 或 straight
+var kind := "corner"  ## corner／lane／pass／straight
+var amount := 0.0  ## lane：平移幾公尺
+var after_prev := false  ## dist 從同一句話的上一條做完的地方算
 var dir := 0
 var angle := 90  ## 報的角度（度）
 var angle_given := true  ## 玩家有沒有講角度（沒講就當 90）
@@ -61,6 +69,24 @@ func r_min() -> float:
 	return R_MIN[angle_class(angle)]
 
 
+## 車手照這條路書轉彎時用的半徑：依角度在標準表上內插（角度越大越急），收緊 ×0.75、放寬 ×1.5。
+func radius() -> float:
+	var a := clampf(float(angle), ANGLES[0], ANGLES[-1])
+	var r: float = R_MIN[ANGLES[-1]]
+	for i in ANGLES.size() - 1:
+		var a0: float = ANGLES[i]
+		var a1: float = ANGLES[i + 1]
+		if a <= a1:
+			var t := log(a / a0) / log(a1 / a0)
+			r = exp(lerpf(log(R_MIN[ANGLES[i]]), log(R_MIN[ANGLES[i + 1]]), t))
+			break
+	if has_mod("tightens"):
+		r *= 0.75
+	if has_mod("opens"):
+		r *= 1.5
+	return r
+
+
 ## 標準角度的下一級（step = +1 更大、-1 更小）。
 static func step_angle(a: int, step: int) -> int:
 	var i: int = ANGLES.find(angle_class(a))
@@ -82,21 +108,28 @@ static func angle_text(a: int) -> String:
 
 func describe(with_dist := true) -> String:
 	var s: String
+	var side := "左" if dir > 0 else "右"
 	if kind == "straight":
 		s = "直線"
+	elif kind == "lane":
+		s = "靠%s %s m" % [side, String.num(snappedf(amount, 0.5))]
+	elif kind == "pass":
+		s = "從%s超車" % side
 	else:
 		s = ("左" if dir > 0 else "右") + angle_text(angle)
 		if not angle_given:
 			s += "?"
 	for m in mods:
 		s += " " + MODS[m]
-	if dist >= 0.0 and with_dist:
-		s = "%d 後 %s" % [roundi(dist), s] if kind == "corner" else "%s %d" % [s, roundi(dist)]
+	if dist > 0.0 and with_dist:
+		s = "%s%d 後 %s" % ["再 " if after_prev else "", roundi(dist), s]
+	elif dist == 0.0 and with_dist and kind == "corner":
+		s = ("接 " if after_prev else "馬上 ") + s
 	return s
 
 
 func to_dict() -> Dictionary:
 	return {
 		"kind": kind, "dir": dir, "angle": angle, "angle_given": angle_given,
-		"mods": mods.duplicate(), "dist": dist,
+		"mods": mods.duplicate(), "dist": dist, "amount": amount, "after_prev": after_prev,
 	}
