@@ -89,8 +89,8 @@ func _ready() -> void:
 		demo = true
 	if args.has("say"):
 		_submit(str(args["say"]))
-	if args.has("f5_at") and next_seed < 0:  # 測試換賽道
-		_f5_later(int(args["f5_at"]))
+	if args.has("keys") and next_seed < 0:  # 測試按鍵：--keys "F2@60,F5@200"（第幾幀按）
+		_press_keys_later(str(args["keys"]))
 	if args.has("type"):  # 測試子彈時間：輸入框先放著這段字
 		_type_later(str(args["type"]), int(args.get("type_at", 200)))
 	if args.has("screenshot"):
@@ -120,7 +120,18 @@ func _poll_track_gen() -> void:
 	_gen_thread = null
 	next_track = t
 	next_seed = _gen_seed
-	get_tree().reload_current_scene()
+	_reload()
+
+
+## 重新載入場景（延到這一幀結束，避免之後的程式碰到已經離開場景樹的節點）。
+func _reload() -> void:
+	if _reloading:
+		return
+	_reloading = true
+	get_tree().reload_current_scene.call_deferred()
+
+
+var _reloading := false
 
 
 func _exit_tree() -> void:
@@ -129,10 +140,28 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 
-func _f5_later(frame: int) -> void:
-	for i in frame:
-		await get_tree().process_frame
-	_change_track()
+## 測試用：在指定的幀送出真的按鍵事件（走 _input，跟玩家按一樣）。
+## 用 Engine 的計數，場景重新載入後也繼續。
+static func _press_keys_later(spec: String) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var plan := []
+	for item in spec.split(","):
+		var kv := item.split("@")
+		plan.append([OS.find_keycode_from_string(kv[0]), int(kv[1])])
+	var frame := 0
+	for kp in plan:
+		while frame < kp[1]:
+			await tree.process_frame
+			frame += 1
+		var ev := InputEventKey.new()
+		ev.keycode = kp[0]
+		ev.pressed = true
+		print("按鍵 %s（第 %d 幀）" % [OS.get_keycode_string(kp[0]), frame])
+		Input.parse_input_event(ev)
+		await tree.process_frame
+		var up := ev.duplicate()
+		up.pressed = false
+		Input.parse_input_event(up)
 
 
 func _type_later(text: String, frame: int) -> void:
@@ -177,13 +206,15 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
+	if event.keycode in [KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F11, KEY_ESCAPE]:
+		get_viewport().set_input_as_handled()  # 要在重新載入場景之前（之後這個節點就不在樹上了）
 	match event.keycode:
 		KEY_F1:
 			demo = not demo
 		KEY_F2:
 			next_seed = track_seed
 			next_track = track
-			get_tree().reload_current_scene()
+			_reload()
 		KEY_F3:
 			show_debug = not show_debug
 		KEY_F4:
@@ -195,9 +226,6 @@ func _input(event: InputEvent) -> void:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		KEY_ESCAPE:
 			get_tree().quit()
-		_:
-			return
-	get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(_event: InputEvent) -> void:
