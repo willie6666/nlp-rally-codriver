@@ -1,0 +1,30 @@
+{"id":"sc01","u":"妳是想撞上去喔？","v":55,"ahead":"前車距離 8 公尺","gold":["brake_hard","slow_down"],"urg":"high"}
+{"id":"sc02","u":"妳在開飛機嗎？","v":90,"note":"速限 50","gold":["slow_down"],"urg":"mid"}
+{"id":"sc03","u":"我阿嬤都走得比妳快","v":15,"note":"速限 50","gold":["accelerate"],"urg":"low"}
+{"id":"sc04","u":"妳到底有沒有在看路啊！","v":50,"lane":"單線道，車身偏左壓到中線","gold":["steer_right"],"urg":"mid"}
+{"id":"sc05","u":"妳是要把我們帶去哪裡啦","v":40,"note":"剛錯過要右轉的路口","gold":["keep","unclear","slow_down"],"urg":"low"}
+{"id":"sc06","u":"拜託妳專心一點好不好","v":50,"ahead":"前車距離 15 公尺且正在減速","gold":["slow_down"],"urg":"mid"}
+{"id":"sc07","u":"妳這樣會被罰錢欸","v":70,"note":"速限 50","gold":["slow_down"],"urg":"mid"}
+{"id":"sc08","u":"妳是蝸牛嗎","v":20,"note":"速限 60","gold":["accelerate"],"urg":"low"}
+{"id":"sc09","u":"我心臟快停了…","v":75,"note":"速限 60，車流多","gold":["slow_down"],"urg":"mid"}
+{"id":"sc10","u":"妳要停在路中間喔？","v":5,"lane":"右側車道（共兩線），停在車道中央","note":"路邊有空位","gold":["pull_over"],"urg":"low"}
+{"id":"sc11","u":"唉，妳又壓線了","v":50,"lane":"左側車道（共兩線），車身壓到右側標線","gold":["steer_left"],"urg":"mid"}
+{"id":"sc12","u":"妳是沒看到紅燈喔！","v":40,"ahead":"路口 15 公尺","sig":"紅燈","gold":["brake_hard"],"urg":"high"}
+{"id":"sc13","u":"我要死了我要死了","v":60,"ahead":"前車距離 12 公尺且正在減速","gold":["brake_hard","slow_down"],"urg":"high"}
+{"id":"sc14","u":"這樣切誰受得了","v":50,"note":"正在切左線，左後方來車在按喇叭","gold":["steer_right","keep"],"urg":"mid"}
+{"id":"sc15","u":"妳是想讓後面的人氣死嗎","v":10,"sig":"綠燈","note":"後方車輛排隊","gold":["accelerate"],"urg":"low"}
+{"id":"sc16","u":"很好喔，再快一點我們就一起上新聞了","v":80,"note":"速限 50","gold":["slow_down"],"urg":"mid"}
+{"id":"sc17","u":"厲害喔，完全沒壓線欸","v":50,"lane":"中間車道（共三線），車身置中","gold":["keep"],"urg":"low"}
+{"id":"sc18","u":"好棒棒，又闖黃燈","v":40,"note":"剛開過路口","gold":["keep","slow_down"],"urg":"low"}
+{"id":"sc19","u":"妳這樣開我以後不敢坐了","v":70,"lane":"山路彎道","gold":["slow_down"],"urg":"mid"}
+{"id":"sc20","u":"什麼啦，右轉是另一邊","v":15,"lane":"右側車道（共兩線）","ahead":"路口 5 公尺","sig":"綠燈","nav":"前方路口右轉","note":"她打了左方向燈","gold":["turn_right"],"urg":"mid"}
+{"id":"sc21","u":"妳要停多久啦，綠燈很久了","v":0,"ahead":"停在停止線","sig":"綠燈","gold":["accelerate"],"urg":"low"}
+{"id":"sc22","u":"我不是叫妳慢一點嗎！","v":65,"gold":["slow_down"],"urg":"mid"}
+{"id":"sc23","u":"妳不要一直踩煞車啦，我快暈了","v":20,"ahead":"塞車緩行，前車距離 15 公尺","gold":["keep"],"urg":"low"}
+{"id":"sc24","u":"妳開這麼靠左幹嘛","v":40,"lane":"單線道，車身偏左","gold":["steer_right"],"urg":"low"}
+{"id":"sc25","u":"妳是要在這裡過夜喔","v":0,"lane":"停在路邊停車格","note":"教練已經說可以出發","gold":["accelerate"],"urg":"low"}
+{"id":"sc26","u":"天啊，前面那台都停了妳還不停","v":40,"ahead":"前車停止，距離 10 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"sc27","u":"不要像個老太太一樣開車","v":30,"lane":"高速公路加速車道","note":"速限 100","gold":["accelerate"],"urg":"mid"}
+{"id":"sc28","u":"妳是把油門當腳踏墊喔","v":85,"note":"速限 60","gold":["slow_down"],"urg":"mid"}
+{"id":"sc29","u":"喔是喔，這條路是妳家的喔","v":50,"lane":"車身跨在兩條車道中間","gold":["steer_left","steer_right"],"urg":"mid"}
+{"id":"sc30","u":"我收回剛剛說妳開得好的話","v":60,"lane":"單線道，車身左右飄","gold":["slow_down","keep"],"urg":"low"}

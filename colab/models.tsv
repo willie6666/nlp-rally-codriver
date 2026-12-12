@@ -1,0 +1,7 @@
+# name	repo	file	fmt	退路參數（顯存不夠時改用）
+qwen4b	ggml-org/Qwen3.5-4B-GGUF	Qwen3.5-4B-Q8_0.gguf	apus	-
+apus4b	apus-ailab/APUS-Reflex-4B-GGUF	APUS-OpenJev-v1-4B-Q8_0.gguf	apus	-
+qwen9b	unsloth/Qwen3.5-9B-GGUF	Qwen3.5-9B-Q8_0.gguf	apus	-
+apus9b	apus-ailab/APUS-Reflex-9B-GGUF	APUS-OpenJev-v1-9B-Q8_0.gguf	apus	-
+openjev27b	openjev/openjev-GGUF	OpenJev-Q4_K_M.gguf	openjev	-
+apus35b	apus-ailab/APUS-Reflex-35B-A3B-GGUF	APUS-OpenJev-v1-35B-A3B-Q4_K_M.gguf	apus	--cpu-moe

@@ -1,0 +1,30 @@
+{"id":"em01","u":"停！","v":40,"ahead":"行人突然走出，距離 10 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"em02","u":"小心！","v":50,"note":"右側車輛突然切入前方","gold":["brake_hard","slow_down"],"urg":"high"}
+{"id":"em03","u":"煞！","v":45,"ahead":"前車急煞，距離 12 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"em04","u":"左！左！","v":50,"lane":"單線道，車身偏右快撞到路邊停的車","gold":["steer_left"],"urg":"high"}
+{"id":"em05","u":"右！","v":50,"lane":"單線道","ahead":"對向車越線，在左前方","gold":["steer_right"],"urg":"high"}
+{"id":"em06","u":"狗！","v":35,"ahead":"狗從左邊衝出，距離 10 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"em07","u":"紅燈！","v":50,"ahead":"路口 25 公尺","sig":"剛轉紅燈","gold":["brake_hard","slow_down"],"urg":"high"}
+{"id":"em08","u":"停停停停停","v":20,"ahead":"施工路障，距離 8 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"em09","u":"不要動！","v":0,"ahead":"停在停止線","sig":"紅燈","note":"車子開始往前滑","gold":["keep","brake_hard"],"urg":"high"}
+{"id":"em10","u":"快煞車","v":60,"ahead":"車禍車輛停在車道上，距離 30 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"em11","u":"回來回來回來","v":60,"lane":"單線道，車身越過中線","ahead":"對向有來車","gold":["steer_right"],"urg":"high"}
+{"id":"em12","u":"閃左邊","v":40,"ahead":"右前方有掉落物，左側淨空","gold":["steer_left","lane_left"],"urg":"high"}
+{"id":"em13","u":"等一下！","v":15,"ahead":"正要右轉，斑馬線上有行人","gold":["brake_hard"],"urg":"high"}
+{"id":"em14","u":"腳踩下去！","v":50,"ahead":"前車停止，距離 10 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"em15","u":"哇哇哇哇","v":50,"ahead":"前方機車摔車，距離 15 公尺","gold":["brake_hard","slow_down"],"urg":"high"}
+{"id":"em16","u":"貓貓貓","v":30,"ahead":"貓從右邊衝出，距離 8 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"em17","u":"危險！","v":40,"ahead":"路口側面來車闖紅燈","gold":["brake_hard"],"urg":"high"}
+{"id":"em18","u":"往右閃","v":50,"note":"左側大貨車往這邊擠過來，右側有空間","gold":["steer_right"],"urg":"high"}
+{"id":"em19","u":"停住","v":15,"lane":"停車場通道","ahead":"有人從車間走出，距離 5 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"em20","u":"不要過！","v":30,"ahead":"平交道柵欄正在放下，距離 20 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"em21","u":"慢慢慢慢慢","v":60,"ahead":"急彎 30 公尺","gold":["slow_down","brake_hard"],"urg":"high"}
+{"id":"em22","u":"STOP","v":40,"ahead":"停車再開標誌，路口 15 公尺，橫向有來車","gold":["brake_hard","slow_down"],"urg":"high"}
+{"id":"em23","u":"煞車！！！","v":80,"lane":"高速公路中間車道","ahead":"前方車陣急停，距離 40 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"em24","u":"左邊有車！","v":50,"note":"正在切左線，左後方有來車","gold":["steer_right","keep"],"urg":"high"}
+{"id":"em25","u":"右邊有人！","v":20,"ahead":"正在右轉，機車從右側直行過來","gold":["brake_hard"],"urg":"high"}
+{"id":"em26","u":"小孩！","v":30,"ahead":"小孩追球從路邊衝出，距離 10 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"em27","u":"減速減速","v":80,"lane":"高速公路中間車道","ahead":"前方車流變慢，距離 50 公尺","gold":["slow_down","brake_hard"],"urg":"high"}
+{"id":"em28","u":"穩住！方向盤抓好","v":60,"note":"車身突然劇烈抖動","gold":["keep","slow_down"],"urg":"high"}
+{"id":"em29","u":"不要切！","v":50,"note":"正在切右線，右後方有機車","gold":["steer_left","keep"],"urg":"high"}
+{"id":"em30","u":"前面！前面！","v":45,"ahead":"前車突然停下，距離 10 公尺","gold":["brake_hard"],"urg":"high"}

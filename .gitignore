@@ -1,0 +1,12 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Python 虛擬環境（由 shell.nix 建立）
+.venv/
+
+# 遊戲產生的狀態資料
+data/*.jsonl
+
+# 舊版程式備份（改用 git 版本紀錄）
+backup/

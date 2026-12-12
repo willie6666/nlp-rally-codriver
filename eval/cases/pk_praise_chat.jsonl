@@ -1,0 +1,30 @@
+{"id":"pk01","u":"很好，就是這樣","v":50,"gold":["keep"],"urg":"low"}
+{"id":"pk02","u":"不錯喔，很穩","v":60,"gold":["keep"],"urg":"low"}
+{"id":"pk03","u":"今天天氣真好欸","v":40,"gold":["keep"],"urg":"low"}
+{"id":"pk04","u":"妳最近考試準備得怎樣","v":50,"gold":["keep"],"urg":"low"}
+{"id":"pk05","u":"對，這個速度剛好","v":50,"gold":["keep"],"urg":"low"}
+{"id":"pk06","u":"嗯，車道維持得很好","v":60,"gold":["keep"],"urg":"low"}
+{"id":"pk07","u":"不用急，我們時間很多","v":50,"note":"速限 50","gold":["keep","slow_down"],"urg":"low"}
+{"id":"pk08","u":"妳看那邊的夕陽","v":60,"gold":["keep"],"urg":"low"}
+{"id":"pk09","u":"可以，保持跟前車的距離","v":50,"ahead":"前車距離 30 公尺","gold":["keep"],"urg":"low"}
+{"id":"pk10","u":"我們聽個音樂好了","v":40,"gold":["keep"],"urg":"low"}
+{"id":"pk11","u":"好，現在什麼都不用做","v":0,"ahead":"停在停止線","sig":"紅燈","gold":["keep"],"urg":"low"}
+{"id":"pk12","u":"繼續往前開就對了","v":40,"lane":"單線道直路","gold":["keep"],"urg":"low"}
+{"id":"pk13","u":"這個距離 OK","v":50,"ahead":"前車距離 25 公尺","gold":["keep"],"urg":"low"}
+{"id":"pk14","u":"哈哈妳剛剛那個表情好好笑","v":40,"gold":["keep"],"urg":"low"}
+{"id":"pk15","u":"等紅燈的時候放輕鬆","v":0,"ahead":"停在停止線","sig":"紅燈","gold":["keep"],"urg":"low"}
+{"id":"pk16","u":"對，就這條路一直開","v":60,"gold":["keep"],"urg":"low"}
+{"id":"pk17","u":"嗯…晚餐要吃什麼","v":50,"gold":["keep"],"urg":"low"}
+{"id":"pk18","u":"很好，轉得很順","v":25,"note":"剛完成右轉","gold":["keep","accelerate"],"urg":"low"}
+{"id":"pk19","u":"沒錯，維持在這個車道","v":70,"gold":["keep"],"urg":"low"}
+{"id":"pk20","u":"我覺得妳進步很多欸","v":50,"gold":["keep"],"urg":"low"}
+{"id":"pk21","u":"安全帶有繫好吧","v":0,"ahead":"停在停止線","sig":"紅燈","gold":["keep"],"urg":"low"}
+{"id":"pk22","u":"前面還很遠，不用切","v":50,"lane":"右側車道（共兩線）","nav":"2 公里後左轉","gold":["keep"],"urg":"low"}
+{"id":"pk23","u":"好，等這台車過去","v":0,"ahead":"停在路口，橫向有車通過","gold":["keep"],"urg":"low"}
+{"id":"pk24","u":"嗯，這樣的跟車距離很標準","v":60,"ahead":"前車距離 35 公尺","gold":["keep"],"urg":"low"}
+{"id":"pk25","u":"不錯，煞車很柔","v":10,"ahead":"前車停止，距離 8 公尺","note":"正在平順減速","gold":["keep","slow_down"],"urg":"low"}
+{"id":"pk26","u":"放輕鬆，肩膀不要那麼緊","v":40,"gold":["keep"],"urg":"low"}
+{"id":"pk27","u":"妳知道這條路以前是稻田嗎","v":50,"gold":["keep"],"urg":"low"}
+{"id":"pk28","u":"等一下回家記得跟媽說","v":40,"gold":["keep"],"urg":"low"}
+{"id":"pk29","u":"這首歌好好聽","v":50,"gold":["keep"],"urg":"low"}
+{"id":"pk30","u":"好，現在路況很單純","v":60,"gold":["keep"],"urg":"low"}

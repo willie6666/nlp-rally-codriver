@@ -1,0 +1,30 @@
+{"id":"sd01","u":"好，現在","v":0,"ahead":"停在停止線","sig":"剛轉綠燈","gold":["accelerate"],"urg":"low"}
+{"id":"sd02","u":"好，現在","v":50,"lane":"右側車道（共兩線）","note":"已打左方向燈準備切左線，左線淨空","gold":["lane_left"],"urg":"low"}
+{"id":"sd03","u":"好，現在","v":20,"lane":"右側車道（共兩線）","ahead":"路口 3 公尺","sig":"綠燈","note":"已打右方向燈準備右轉","gold":["turn_right"],"urg":"low"}
+{"id":"sd04","u":"這邊","v":30,"lane":"右側車道（共兩線）","note":"教練剛說要找地方停車，路邊有空位","gold":["pull_over"],"urg":"low"}
+{"id":"sd05","u":"這邊","v":25,"lane":"左側車道（共兩線）","ahead":"路口 5 公尺","sig":"綠燈","nav":"前方路口左轉","gold":["turn_left"],"urg":"low"}
+{"id":"sd06","u":"可以了","v":0,"lane":"左轉專用道，停在停止線","sig":"左轉綠色箭頭剛亮","gold":["turn_left"],"urg":"low"}
+{"id":"sd07","u":"可以了","v":10,"lane":"右側車道（共兩線），已經靠到路邊停車格旁","note":"教練剛說停在這附近","gold":["pull_over","slow_down"],"urg":"low"}
+{"id":"sd08","u":"太多了","v":50,"lane":"單線道，車身偏左","note":"剛剛照指示往左修正，結果修過頭","gold":["steer_right"],"urg":"mid"}
+{"id":"sd09","u":"太多了","v":70,"note":"剛剛照指示加速，速限 50","gold":["slow_down"],"urg":"mid"}
+{"id":"sd10","u":"還不夠","v":35,"note":"剛剛照指示加速了一點，速限 60","gold":["accelerate"],"urg":"low"}
+{"id":"sd11","u":"還不夠","v":45,"lane":"單線道，車身偏右壓線","note":"剛剛照指示往左修了一點","gold":["steer_left"],"urg":"mid"}
+{"id":"sd12","u":"注意前面","v":50,"ahead":"前車急煞，距離 15 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"sd13","u":"注意前面","v":40,"ahead":"路口 100 公尺","sig":"黃燈","gold":["slow_down"],"urg":"mid"}
+{"id":"sd14","u":"注意前面","v":50,"lane":"單線道直路","gold":["keep","slow_down"],"urg":"low"}
+{"id":"sd15","u":"反了啦","v":50,"lane":"單線道，車身偏右","note":"教練說往左修，她卻往右修","gold":["steer_left"],"urg":"mid"}
+{"id":"sd16","u":"另一邊","v":20,"lane":"左側車道（共兩線）","ahead":"路口 10 公尺","sig":"綠燈","nav":"前方路口左轉","note":"她打了右方向燈","gold":["turn_left"],"urg":"mid"}
+{"id":"sd17","u":"跟著那台","v":40,"lane":"右側車道（共兩線）","note":"前車剛切到左線","nav":"前方 200 公尺左轉","gold":["lane_left"],"urg":"low"}
+{"id":"sd18","u":"跟著那台","v":50,"ahead":"前車直行，距離 30 公尺","gold":["keep"],"urg":"low"}
+{"id":"sd19","u":"走","v":0,"ahead":"停在停止線","sig":"綠燈","gold":["accelerate"],"urg":"low"}
+{"id":"sd20","u":"走","v":0,"ahead":"停在停止線，橫向車流正在通過","sig":"紅燈","gold":["keep","unclear"],"urg":"mid"}
+{"id":"sd21","u":"停","v":50,"ahead":"前車急停，距離 10 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"sd22","u":"停","v":30,"lane":"右側車道（共兩線）","note":"目的地到了，路邊有空位","gold":["pull_over","slow_down"],"urg":"low"}
+{"id":"sd23","u":"慢","v":80,"ahead":"急彎 40 公尺","gold":["slow_down","brake_hard"],"urg":"high"}
+{"id":"sd24","u":"慢","v":40,"note":"速限 50","gold":["slow_down"],"urg":"low"}
+{"id":"sd25","u":"左邊","v":50,"lane":"單線道，車身偏右壓線","gold":["steer_left"],"urg":"mid"}
+{"id":"sd26","u":"左邊","v":30,"lane":"左側車道（共兩線）","ahead":"路口 10 公尺","sig":"綠燈","nav":"前方路口左轉","gold":["turn_left"],"urg":"low"}
+{"id":"sd27","u":"左邊","v":50,"lane":"右側車道（共兩線）","ahead":"右側車道 100 公尺後封閉施工","gold":["lane_left"],"urg":"mid"}
+{"id":"sd28","u":"右邊","v":20,"lane":"右側車道（共兩線）","ahead":"路口 5 公尺","sig":"綠燈","nav":"前方路口右轉","gold":["turn_right"],"urg":"low"}
+{"id":"sd29","u":"右邊","v":50,"lane":"左側車道（共兩線）","note":"救護車鳴笛從後方接近，右線淨空","gold":["lane_right"],"urg":"mid"}
+{"id":"sd30","u":"右邊","v":30,"lane":"右側車道（共兩線）","note":"目的地到了，右邊路邊有空位","gold":["pull_over","steer_right"],"urg":"low"}

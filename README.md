@@ -1,0 +1,15 @@
+# NLP 拉力領航（研究用）
+
+用中文自然語言當「領航員」指揮車手的 Godot 4 小遊戲。研究目的：之後用自架的語言模型取代規則解析器，
+把玩家的話轉成駕駛計畫。非商業、研究用。
+
+- `game/`：遊戲本體（Godot 4，GL Compatibility）。玩法、指令、基準測試見 [game/README.md](game/README.md)
+- `eval/`：模型理解指令的評測資料與腳本
+- `finetune/`：微調計畫
+- `colab/`：在 Colab 上跑模型伺服器／評測的腳本
+- `shell.nix`：NixOS 開發環境
+
+```bash
+nix-shell
+godot --path . res://game/rally.tscn
+```

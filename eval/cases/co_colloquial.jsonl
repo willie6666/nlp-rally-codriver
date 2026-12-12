@@ -1,0 +1,30 @@
+{"id":"co01","u":"欸欸欸太快了啦","v":70,"note":"速限 50","gold":["slow_down"],"urg":"mid"}
+{"id":"co02","u":"齁，妳可以再快一點嗎","v":30,"note":"速限 60","gold":["accelerate"],"urg":"low"}
+{"id":"co03","u":"好啦好啦慢慢來就好","v":50,"ahead":"前車距離 30 公尺","gold":["keep","slow_down"],"urg":"low"}
+{"id":"co04","u":"蛤妳要往哪裡去，回來回來","v":50,"lane":"單線道，車身偏左壓到中線","gold":["steer_right"],"urg":"mid"}
+{"id":"co05","u":"那個那個，右邊右邊","v":40,"lane":"單線道，車身偏左","gold":["steer_right"],"urg":"mid"}
+{"id":"co06","u":"唉唷踩下去啦，後面都在等","v":0,"ahead":"停在停止線","sig":"綠燈已亮 5 秒","gold":["accelerate"],"urg":"low"}
+{"id":"co07","u":"呃…我們在這邊停一下好了","v":35,"lane":"右側車道（共兩線）","note":"路邊有空位","gold":["pull_over"],"urg":"low"}
+{"id":"co08","u":"OK OK 很穩，就這樣","v":50,"gold":["keep"],"urg":"low"}
+{"id":"co09","u":"欸妳壓線了啦","v":50,"lane":"右側車道（共兩線），車身壓到右側標線","gold":["steer_left"],"urg":"mid"}
+{"id":"co10","u":"幹嘛開那麼慢啦","v":25,"note":"速限 50","gold":["accelerate"],"urg":"low"}
+{"id":"co11","u":"等等等等等","v":40,"ahead":"行人正走上斑馬線，距離 15 公尺","gold":["brake_hard","slow_down"],"urg":"high"}
+{"id":"co12","u":"啊不是要右轉嗎","v":25,"lane":"右側車道（共兩線）","ahead":"路口 10 公尺","sig":"綠燈","nav":"前方路口右轉","gold":["turn_right"],"urg":"mid"}
+{"id":"co13","u":"嘿對對對，左邊那條","v":45,"note":"教練剛剛說要切到左線，左線淨空","gold":["lane_left"],"urg":"low"}
+{"id":"co14","u":"好喔現在可以切了","v":50,"lane":"右側車道（共兩線）","note":"已打左方向燈，左線淨空","gold":["lane_left"],"urg":"low"}
+{"id":"co15","u":"妳是不是有點太靠近前面那台","v":50,"ahead":"前車距離 10 公尺","gold":["slow_down"],"urg":"mid"}
+{"id":"co16","u":"嗯嗯，可以，加一點點油","v":35,"gold":["accelerate"],"urg":"low"}
+{"id":"co17","u":"欸那邊有位子，停那邊","v":20,"lane":"右側車道（共兩線）","ahead":"右前方 15 公尺有停車格","gold":["pull_over"],"urg":"low"}
+{"id":"co18","u":"沒事沒事，繼續","v":40,"gold":["keep"],"urg":"low"}
+{"id":"co19","u":"哇靠紅燈欸","v":40,"ahead":"路口 20 公尺","sig":"剛轉紅燈","gold":["brake_hard","slow_down"],"urg":"high"}
+{"id":"co20","u":"左邊左邊左邊","v":40,"lane":"單線道，車身偏右壓到路肩線","gold":["steer_left"],"urg":"mid"}
+{"id":"co21","u":"拜託不要再加速了","v":65,"note":"速限 50","gold":["slow_down","keep"],"urg":"mid"}
+{"id":"co22","u":"呃，妳剛剛錯過路口了，沒關係直走","v":40,"note":"剛開過要轉的路口","gold":["keep"],"urg":"low"}
+{"id":"co23","u":"快快快黃燈","v":50,"ahead":"路口 5 公尺，已來不及安全停下","sig":"剛轉黃燈","gold":["keep","accelerate"],"urg":"mid"}
+{"id":"co24","u":"嘖，靠右一點啦，那台機車","v":40,"note":"左側有機車貼很近","gold":["steer_right"],"urg":"mid"}
+{"id":"co25","u":"乖，前面右轉喔","v":30,"lane":"右側車道（共兩線）","ahead":"路口 25 公尺","sig":"綠燈","gold":["turn_right","slow_down"],"urg":"low"}
+{"id":"co26","u":"啊啊啊停停停","v":30,"ahead":"小孩從路邊衝出，距離 8 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"co27","u":"那個…可以切回右線了","v":60,"lane":"左側車道（共兩線）","note":"剛超完車，右線淨空","gold":["lane_right"],"urg":"low"}
+{"id":"co28","u":"唉，又飄到左邊了","v":45,"lane":"單線道，車身偏左","gold":["steer_right"],"urg":"mid"}
+{"id":"co29","u":"穩穩的，不要急","v":15,"ahead":"塞車緩行，前車距離 10 公尺","gold":["keep","slow_down"],"urg":"low"}
+{"id":"co30","u":"欸好像可以開快一點點耶","v":40,"note":"速限 60","gold":["accelerate"],"urg":"low"}

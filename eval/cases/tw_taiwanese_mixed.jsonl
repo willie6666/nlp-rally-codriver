@@ -1,0 +1,30 @@
+{"id":"tw01","u":"駛較緊咧","v":30,"note":"速限 50","gold":["accelerate"],"urg":"low"}
+{"id":"tw02","u":"沓沓仔駛就好","v":60,"gold":["slow_down","keep"],"urg":"low"}
+{"id":"tw03","u":"斡正爿","v":25,"lane":"右側車道（共兩線）","ahead":"路口 10 公尺","sig":"綠燈","gold":["turn_right"],"urg":"low"}
+{"id":"tw04","u":"頭前斡倒爿","v":30,"lane":"左側車道（共兩線）","ahead":"路口 25 公尺","sig":"綠燈","gold":["turn_left","slow_down"],"urg":"low"}
+{"id":"tw05","u":"擋咧擋咧！","v":45,"ahead":"前車急停，距離 12 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"tw06","u":"催落去啦","v":0,"ahead":"停在停止線","sig":"綠燈","gold":["accelerate"],"urg":"low"}
+{"id":"tw07","u":"莫催啦，速限五十","v":70,"gold":["slow_down"],"urg":"mid"}
+{"id":"tw08","u":"靠邊仔停一下","v":30,"lane":"右側車道（共兩線）","note":"路邊有空位","gold":["pull_over"],"urg":"low"}
+{"id":"tw09","u":"好勢好勢，按呢就好","v":50,"gold":["keep"],"urg":"low"}
+{"id":"tw10","u":"傷倚倒爿矣","v":50,"lane":"單線道，車身偏左","gold":["steer_right"],"urg":"mid"}
+{"id":"tw11","u":"傷倚正爿矣","v":50,"lane":"單線道，車身偏右","gold":["steer_left"],"urg":"mid"}
+{"id":"tw12","u":"頭前有警察，沓沓仔","v":70,"note":"速限 60","gold":["slow_down"],"urg":"mid"}
+{"id":"tw13","u":"閃！閃！","v":40,"ahead":"前方 15 公尺有掉落物，左側淨空","gold":["steer_left","brake_hard","lane_left"],"urg":"high"}
+{"id":"tw14","u":"後壁的車咧揤喇叭","v":20,"sig":"綠燈","note":"速限 50","gold":["accelerate"],"urg":"low"}
+{"id":"tw15","u":"無代誌，繼續駛","v":40,"gold":["keep"],"urg":"low"}
+{"id":"tw16","u":"哎唷，險險仔挵著","v":30,"ahead":"前車停止，距離 5 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"tw17","u":"換去倒爿彼線","v":50,"lane":"右側車道（共兩線）","note":"左線淨空","gold":["lane_left"],"urg":"low"}
+{"id":"tw18","u":"換去正爿彼線","v":50,"lane":"左側車道（共兩線）","note":"右線淨空","gold":["lane_right"],"urg":"low"}
+{"id":"tw19","u":"較慢咧啦","v":60,"gold":["slow_down"],"urg":"mid"}
+{"id":"tw20","u":"這馬會使行矣","v":0,"ahead":"停在停止線","sig":"綠燈","gold":["accelerate"],"urg":"low"}
+{"id":"tw21","u":"停落來！","v":30,"ahead":"行人走出，距離 10 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"tw22","u":"Brake 啦 brake！","v":40,"ahead":"前車停止，距離 15 公尺","gold":["brake_hard"],"urg":"high"}
+{"id":"tw23","u":"OK 啦，speed 保持","v":50,"gold":["keep"],"urg":"low"}
+{"id":"tw24","u":"turn right 啦，這個路口","v":20,"lane":"右側車道（共兩線）","ahead":"路口 5 公尺","sig":"綠燈","gold":["turn_right"],"urg":"low"}
+{"id":"tw25","u":"妳 too fast 了啦","v":75,"note":"速限 50","gold":["slow_down"],"urg":"mid"}
+{"id":"tw26","u":"切 left lane","v":40,"lane":"右側車道（共兩線）","note":"左線淨空","gold":["lane_left"],"urg":"low"}
+{"id":"tw27","u":"parking 在右邊那格","v":15,"lane":"右側車道（共兩線）","ahead":"右前方 10 公尺有停車格","gold":["pull_over"],"urg":"low"}
+{"id":"tw28","u":"哪會駛遮爾慢","v":20,"note":"速限 50","gold":["accelerate"],"urg":"low"}
+{"id":"tw29","u":"莫按呢切啦","v":50,"note":"正在切右線，右後方有來車","gold":["steer_left","keep"],"urg":"mid"}
+{"id":"tw30","u":"頭前紅燈，沓沓仔停","v":40,"ahead":"路口 50 公尺","sig":"紅燈","gold":["slow_down"],"urg":"low"}
