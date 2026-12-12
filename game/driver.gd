@@ -42,6 +42,8 @@ var path_vcap := PackedFloat32Array()
 var _pi := 0
 var _dirty := true
 var _last: Dictionary = {}  ## 最近一條指令（修正用）
+## 車手在等回答（指令講不完整）：{actions: 還沒做的, prev_end, slot: dir/angle/dist, s_said, t_ms}
+var question: Dictionary = {}
 
 var _override := ""
 var _override_until := -INF
@@ -70,20 +72,45 @@ func reset() -> void:
 	_crash_until = -INF
 	_bumps_seen = car.bumps
 	_last = {}
+	question = {}
 	_rebase_at_car()
 
 
 # ---------------- 指令 ----------------
 
 func apply(actions: Array) -> void:
-	var prev_end := -1.0
-	for a in actions:
+	if not question.is_empty():
+		if actions.size() == 1 and actions[0]["type"] == "fix" and actions[0]["fix"] == "cancel":
+			question = {}
+			_say("好，算了")
+			return
+		for a in actions:  # 講了新的指令 → 不等那個回答了
+			if a["type"] == "note" or (a["type"] == "fix" and a["fix"] == "clear"):
+				question = {}
+				break
+	_run(actions, -1.0)
+
+
+func _run(actions: Array, prev_end: float) -> void:
+	for i in actions.size():
+		var a: Dictionary = actions[i]
 		match a["type"]:
 			"note":
-				if a["note"].replace:
-					prev_end = _replace(a["note"])
-				else:
-					prev_end = _add_note(a["note"], prev_end)
+				var note: PaceNote = a["note"]
+				if note.replace:
+					_take_over_last(note)
+				var slot := missing(note)
+				if slot != "":
+					# 講不完整：這條和同一句後面的先留著，問清楚再做
+					question = {"actions": actions.slice(i), "prev_end": prev_end, "slot": slot,
+						"s_said": s_car, "t_ms": Time.get_ticks_msec()}
+					if slot == "dist":
+						stats["no_dist"] += 1
+					stats["asked"] = int(stats.get("asked", 0)) + 1
+					_say(_question_text(note, slot))
+					_log("ask", {"slot": slot, "note": note.to_dict()})
+					return
+				prev_end = _add_note(note, prev_end)
 			"cmd":
 				_command(a["cmd"])
 			"fix":
@@ -94,14 +121,63 @@ func apply(actions: Array) -> void:
 				_say(str(a.get("say", "蛤？")))
 
 
+## 還缺什麼：「dir」左右、「angle」角度（轉彎）、「dist」距離；都有了回傳 ""。
+static func missing(note: PaceNote) -> String:
+	if note.kind in ["corner", "lane", "pass"] and note.dir == 0:
+		return "dir"
+	if note.kind == "corner" and not note.angle_given:
+		return "angle"
+	if note.kind != "straight" and note.dist < 0.0:
+		return "dist"
+	return ""
+
+
+func _question_text(note: PaceNote, slot: String) -> String:
+	var side := "左" if note.dir > 0 else "右"
+	match slot:
+		"dir":
+			return "左還是右？"
+		"angle":
+			return "%s轉幾度？" % side
+	return "%s，多遠？" % note.describe(false)
+
+
+func asking() -> bool:
+	return not question.is_empty()
+
+
+func question_note() -> PaceNote:
+	return question["actions"][0]["note"] if asking() else null
+
+
+## 回答車手的問題：ans 可能有 dir、angle、dist。補好之後接著做；還缺就再問。
+func answer(ans: Dictionary) -> void:
+	var q := question
+	question = {}
+	var note: PaceNote = q["actions"][0]["note"]
+	if ans.has("dir"):
+		note.dir = int(ans["dir"])
+	if ans.has("angle"):
+		note.angle = int(ans["angle"])
+		note.angle_given = true
+	if ans.has("dist"):
+		note.dist = float(ans["dist"])  # 從回答的這一刻算
+		note.after_prev = false
+	elif note.dist > 0.0 and not note.after_prev:
+		note.dist = maxf(note.dist - (s_car - q["s_said"]), 0.0)  # 原本講的距離從講的那一刻算
+	_run(q["actions"], q["prev_end"])
+
+
+func drop_question(say := "算了，當我沒問") -> void:
+	if asking():
+		question = {}
+		_say(say)
+
+
 ## 加一條指令；回傳它做完時的里程（同一句話的下一條從這裡量）。
 func _add_note(note: PaceNote, prev_end: float) -> float:
 	if note.kind == "straight":
 		_say("直走，收到")
-		return prev_end
-	if note.dist < 0.0:
-		stats["no_dist"] += 1
-		_say("多遠？要講距離，例如「100後%s」" % note.describe(false))
 		return prev_end
 	started = true
 	_stopped = false
@@ -123,10 +199,10 @@ func _add_note(note: PaceNote, prev_end: float) -> float:
 
 
 ## 「改成右40」：取代上一條。上一條還沒開始 → 沒講距離就沿用它的開始點；已經在做了 → 停掉，從現在開始。
-func _replace(note: PaceNote) -> float:
-	note.replace = false
+## 沒有可以改的就當成新的一條。
+func _take_over_last(note: PaceNote) -> void:
 	if _last.is_empty() or not _last in maneuvers:
-		return _add_note(note, -1.0)  # 沒有可以改的，當成新的一條
+		return
 	var old_s0: float = _last["s0"]
 	maneuvers.erase(_last)
 	_last = {}
@@ -138,9 +214,6 @@ func _replace(note: PaceNote) -> float:
 	elif note.dist < 0.0:
 		note.dist = old_s0 - s_car
 	_dirty = true
-	var end := _add_note(note, -1.0)
-	_say("改成 " + note.describe())
-	return end
 
 
 ## 正在做的指令全部停掉（已經轉的角度保留），從車子現在的位置和方向重新算路線。
@@ -460,6 +533,7 @@ func _check_crash() -> void:
 		car.set_pose(track.pts[i], track.yaws[i], 0.0)
 		maneuvers.clear()
 		_last = {}
+		question = {}
 		_rebase_at_car()
 		_say("放回路上了，重新報吧")
 

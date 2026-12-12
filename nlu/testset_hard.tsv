@@ -7,8 +7,8 @@
 往左閃	lane L 3 @0
 閃右邊	lane R 3 @0
 貼左邊	lane L 3 @0
-靠邊一點	ask
-轉！	ask
+靠邊一點	lane ? 1.5 @0
+轉！	turn ? ? @-
 快快快	cmd go
 剎住	cmd brake_hard
 油門放掉	cmd slow

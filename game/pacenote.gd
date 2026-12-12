@@ -109,7 +109,7 @@ static func angle_text(a: int) -> String:
 
 func describe(with_dist := true) -> String:
 	var s: String
-	var side := "左" if dir > 0 else "右"
+	var side := "左" if dir > 0 else ("右" if dir < 0 else "？")
 	if kind == "straight":
 		s = "直線"
 	elif kind == "lane":
@@ -117,7 +117,7 @@ func describe(with_dist := true) -> String:
 	elif kind == "pass":
 		s = "從%s超車" % side
 	else:
-		s = ("左" if dir > 0 else "右") + angle_text(angle)
+		s = ("左" if dir > 0 else ("右" if dir < 0 else "轉")) + angle_text(angle)
 		if not angle_given:
 			s += "?"
 	for m in mods:

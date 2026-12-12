@@ -7,7 +7,7 @@ actions 的格式和 game/note_parser.gd 的 parse() 一樣（JSON 版），遊�
   {"type": "note", "note": {kind, dir, angle, angle_given, mods, dist, amount, after_prev}}
   {"type": "cmd", "cmd": brake_hard|stop|slow|go}
   {"type": "fix", "fix": cancel|flip|tighter|looser|earlier|later}
-  {"type": "ask", "say": "左還是右？"}       ← 模型不確定時，車手回問
+  note 的 dir = 0                          ← 方向沒講或模型不確定：車手回問「左還是右？」
   {"type": "chat"}
 """
 
@@ -138,10 +138,10 @@ def assemble(clauses, answers):
             out.append({"type": "cmd", "cmd": CMD_OF_KIND[kind]})
         elif kind in ("corner", "lane", "pass", "straight"):
             d, p = a["dir"]
+            dir_ = -1 if d == "right" else 1
             if kind in ("corner", "lane") and (d == "none" or p < ASK_THRESHOLD):
-                out.append({"type": "ask", "say": "左還是右？"})
-                continue
-            note = {"kind": kind, "dir": -1 if d == "right" else 1, "angle": ANGLE_DEFAULT,
+                dir_ = 0  # 方向沒講或不確定 → 車手會問「左還是右？」（其他已知的先留著）
+            note = {"kind": kind, "dir": dir_, "angle": ANGLE_DEFAULT,
                     "angle_given": True, "mods": [], "dist": -1.0, "amount": 0.0, "after_prev": False}
             if kind == "corner":
                 ang = next((v for v, r in roles if r == "angle"), None)

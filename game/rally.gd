@@ -25,6 +25,9 @@ const TICK_EVERY := 50.0  ## 預定路線上每幾公尺標一個距離
 
 static var next_seed := -1  ## 換賽道／重來時，重新載入場景前先記下種子
 static var next_track: Track = null  ## 已經產生好的賽道（重新載入後直接用，不用再等）
+const QUESTION_TIMEOUT_MS := 12000  ## 車手問了沒人回答，真實時間多久後放棄
+const INPUT_HINT := "輸入指令（打字時子彈時間），Enter 送出"
+var _was_asking := false
 var _gen_thread: Thread
 
 var world: RaceWorld
@@ -211,7 +214,16 @@ func _process(delta: float) -> void:
 		return
 	# 子彈時間：正在打字（輸入框有字，或輸入法正在選字）時，時間變得非常慢
 	var typing := input_box.has_focus() and (not input_box.text.is_empty() or input_box.has_ime_text())
-	Engine.time_scale = SLOWMO if typing or nlu.busy() else 1.0  # 等模型回覆時也維持子彈時間
+	# 等模型回覆、車手在等你回答時也維持子彈時間
+	Engine.time_scale = SLOWMO if typing or nlu.busy() or driver.asking() else 1.0
+	if driver.asking():
+		if Time.get_ticks_msec() - int(driver.question["t_ms"]) > QUESTION_TIMEOUT_MS:
+			driver.drop_question()
+		elif not _was_asking:
+			input_box.grab_focus()
+	_was_asking = driver.asking()
+	input_box.placeholder_text = ("車手在問「%s」直接回答就好（例如 100、現在、右、45）" % driver.speech
+		if driver.asking() else INPUT_HINT)
 	car_node.position = Vector3(car.pos.x, 0, car.pos.y)
 	car_node.rotation.y = car.yaw
 	for w in front_wheels:
@@ -266,6 +278,16 @@ func _submit(text: String, by_demo := false) -> void:
 	if text.is_empty():
 		return
 	var context := _gold_context()  # 說出口的當下（模型回覆前）
+	# 車手在等回答：簡短的回答直接補進去（不經過解析器）
+	if driver.asking() and not by_demo:
+		var ans := NoteParser.parse_answer(text, driver.question_note(), driver.question["slot"])
+		if not ans.is_empty():
+			var asked: String = driver.question["slot"]
+			driver.answer(ans)
+			parse_label.text = "［回答］「%s」→ %s" % [text, _answer_text(ans)]
+			_write_log({"kind": "input", "text": text, "parser": "answer", "asked": asked, "answer": ans,
+				"context": context})
+			return
 	var rule := NoteParser.parse(text)
 	if nlu_mode != "laya" or by_demo:
 		_apply(text, rule, "rule", context, {})
@@ -280,6 +302,17 @@ func _submit(text: String, by_demo := false) -> void:
 		else:
 			_nlu_status = "%s → 改用規則" % info.get("error", "失敗")
 			_apply(text, rule, "rule_fallback", context, info))
+
+
+func _answer_text(ans: Dictionary) -> String:
+	var parts := []
+	if ans.has("dir"):
+		parts.append("左" if ans["dir"] > 0 else "右")
+	if ans.has("angle"):
+		parts.append("%d 度" % ans["angle"])
+	if ans.has("dist"):
+		parts.append("馬上" if ans["dist"] == 0.0 else "%d m 後" % roundi(ans["dist"]))
+	return "補上 " + "、".join(parts)
 
 
 func _apply(text: String, actions: Array, parser: String, context: Dictionary, info: Dictionary, rule := []) -> void:
@@ -500,7 +533,7 @@ func _build_rally_hud() -> void:
 	var hb := HBoxContainer.new()
 	vb.add_child(hb)
 	input_box = LineEdit.new()
-	input_box.placeholder_text = "輸入指令（打字時子彈時間），Enter 送出"
+	input_box.placeholder_text = INPUT_HINT
 	input_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	input_box.keep_editing_on_text_submit = true
 	input_box.text_submitted.connect(_on_input_submitted)
@@ -534,7 +567,7 @@ func _update_hud() -> void:
 		sp.visible = true
 		speech_label.text = "車手：「準備好了，說『出發』！」"
 	else:
-		sp.visible = car.time - driver.speech_time < SPEECH_SECONDS and not driver.speech.is_empty()
+		sp.visible = (car.time - driver.speech_time < SPEECH_SECONDS or driver.asking()) and not driver.speech.is_empty()
 		speech_label.text = "車手：「%s」" % driver.speech
 
 	# 右上資訊

@@ -2,7 +2,8 @@
 
   turn L 90 @100       100 後左轉 90 度（距離從現在算）
   turn R 45 +0         同一句的上一條做完後，緊接著右轉 45（+N = 再 N m）
-  turn R ? @-          右轉，沒講角度、沒講距離
+  turn R ? @-          右轉，沒講角度、沒講距離（車手會回問）
+  turn ? 90 @-         沒講方向（L/R 寫成 ?，車手會問左還是右）
   turn L 90 @0 tightens caution   修飾語放最後
   turn R 40 @- replace 「改成右40」：取代上一條（任何路書都可以在最後加 replace）
   lane L 3 @0          往左平移 3 m
@@ -36,7 +37,7 @@ def parse(s):
             note = {"replace": rep, "kind": {"turn": "corner"}.get(k, k), "dir": 0, "angle": 90, "angle_given": True,
                     "mods": [], "dist": 0.0, "amount": 0.0, "after_prev": False}
             if k == "turn":
-                note["dir"] = 1 if t[1] == "L" else -1
+                note["dir"] = {"L": 1, "R": -1}.get(t[1], 0)
                 if t[2] == "?":
                     note["angle_given"] = False
                 else:
@@ -44,11 +45,11 @@ def parse(s):
                 note["dist"], note["after_prev"] = _when(t[3])
                 note["mods"] = t[4:]
             elif k == "lane":
-                note["dir"] = 1 if t[1] == "L" else -1
+                note["dir"] = {"L": 1, "R": -1}.get(t[1], 0)
                 note["amount"] = float(t[2])
                 note["dist"], note["after_prev"] = _when(t[3])
             elif k == "pass":
-                note["dir"] = 1 if t[1] == "L" else -1
+                note["dir"] = {"L": 1, "R": -1}.get(t[1], 0)
                 note["dist"], note["after_prev"] = _when(t[2])
             out.append({"type": "note", "note": note})
         elif k in ("cmd", "fix"):
@@ -74,7 +75,7 @@ def show(actions):
     for x in actions:
         if x["type"] == "note":
             n = x["note"]
-            side = "L" if n["dir"] > 0 else "R"
+            side = "L" if n["dir"] > 0 else ("R" if n["dir"] < 0 else "?")
             if n["kind"] == "corner":
                 ang = str(n["angle"]) if n["angle_given"] else "?"
                 parts.append(" ".join([f"turn {side} {ang} {_w(n)}"] + list(n["mods"])))

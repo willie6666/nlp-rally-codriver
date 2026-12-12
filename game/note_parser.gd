@@ -57,6 +57,11 @@ const FILLERS := ["啦", "喔", "欸", "耶", "呀", "啊", "阿", "吧", "嘛",
 static var _re_dir := RegEx.create_from_string("(左|右)")
 static var _re_dirangle := RegEx.create_from_string("(左|右)(?:邊|側|手)?\\s*(?:([0-9]+|[零〇一二兩两三四五六七八九十百]+)(?![0-9]*\\s*(?:公尺|米|m|之後|以後|後|點|下|些))\\s*度?)?")
 static var _re_lane := RegEx.create_from_string("(?:靠|偏|移|往|換到|切到)\\s*(左|右)|(左|右)邊?(?:靠|移)")
+## 沒講方向的轉彎（「轉90」「100後轉彎」）：角度 = 「轉」後面的數字或「N度」
+static var _re_turn_angle := RegEx.create_from_string("(?:轉|彎)\\s*([0-9]+|[零〇一二兩两三四五六七八九十百]+)(?![0-9]*\\s*(?:公尺|米|m|之後|以後|後))\\s*度?|([0-9]+|[零〇一二兩两三四五六七八九十百]+)\\s*度")
+## 回答裡的數字：單位決定是角度還是距離
+static var _re_ans_num := RegEx.create_from_string("([0-9]+|[零〇一二兩两三四五六七八九十百]+)\\s*(度|公尺|米|m)?\\s*(之後|以後|後)?")
+const ANSWER_FILLER := "轉彎邊側手的是在再大概約吧啦喔欸耶呀啊阿嘛哦好，,。.、！!？? ~～"
 static var _re_num := RegEx.create_from_string("([0-9]+|[零〇一二兩两三四五六七八九十百]+)\\s*(公尺|米|m)?\\s*(之後|以後|後)?")
 
 
@@ -138,6 +143,11 @@ static func _parse(text: String) -> Array:
 			var cmd := _match_cmd(s)
 			if cmd != "":
 				out.append({"type": "cmd", "cmd": cmd})
+			elif _has_any(s, ["靠邊", "靠一邊", "閃邊", "閃一邊", "讓開", "讓一下"]):
+				out.append({"type": "note", "note": _lane_note(0, _lane_amount(s), maxf(_find_distance(s), 0.0))})
+			elif ("轉" in s or "彎" in s) and (_re_num.search(s) != null or _angle_word(s) > 0 \
+					or _strip_fillers(s).length() <= 3):
+				out.append({"type": "note", "note": _dirless_corner(s)})  # 車手會問左還是右
 			else:
 				var d := _find_distance(s)
 				if d > 0.0:
@@ -198,6 +208,105 @@ static func _parse(text: String) -> Array:
 	if out.is_empty():
 		out.append({"type": "chat"})
 	return out
+
+
+static func _dirless_corner(s: String) -> PaceNote:
+	var n := PaceNote.new()
+	n.dir = 0
+	var rest := s
+	var m := _re_turn_angle.search(s)
+	var ang := -1
+	if m != null:
+		ang = cn_number(m.get_string(1) + m.get_string(2))
+		rest = s.substr(0, m.get_start()) + " " + s.substr(m.get_end())
+	if ang < ANGLE_MIN or ang > ANGLE_MAX:
+		ang = _angle_word(s)
+	if ang > 0:
+		n.angle = ang
+	else:
+		n.angle = 90
+		n.angle_given = false
+	n.dist = _find_distance(rest)
+	return n
+
+
+## 回答車手的問題（「多遠？」→「100」「現在」；「左還是右？」→「右」；「幾度？」→「45」）。
+## note = 車手手上那條沒講完整的路書，slot = 正在問的（dir/angle/dist）。
+## 回傳 {dir?, angle?, dist?}；看起來不是回答（是別的指令）就回傳 {}。
+static func parse_answer(text: String, note: PaceNote, slot: String) -> Dictionary:
+	var t := text.strip_edges()
+	for i in FULLWIDTH.length():
+		t = t.replace(FULLWIDTH[i], str(i))
+	t = t.replace("左右", "")  # 「100左右」= 大概 100
+	if t.is_empty() or _match_cmd(t) != "" or _match_any(t, FIX_WORDS) != "" or _has_any(t, CLEAR_WORDS):
+		return {}
+	var corner := note.kind == "corner"
+	if corner and (_re_lane.search(t) != null or _has_any(t, PASS_WORDS)):
+		return {}
+	if not corner and ("轉" in t or "彎" in t or "度" in t):
+		return {}
+	var ans := {}
+	var rest := t
+	for w in NOW_WORDS:
+		if w in rest:
+			ans["dist"] = 0.0
+			rest = rest.replace(w, " ")
+	if corner:
+		for pair in ANGLE_WORDS:
+			if pair[0] in rest:
+				ans["angle"] = pair[1]
+				rest = rest.replace(pair[0], " ")
+				break
+	var bare := []  # [值, 是否緊接在方向後面]
+	for m in _re_ans_num.search_all(rest):
+		var v := cn_number(m.get_string(1))
+		if v <= 0:
+			continue
+		if m.get_string(2) == "度":
+			ans["angle"] = v
+		elif not m.get_string(2).is_empty() or not m.get_string(3).is_empty():
+			ans["dist"] = float(v)
+		else:
+			var before := rest.substr(0, m.get_start()).strip_edges().trim_suffix("轉").trim_suffix("邊").strip_edges()
+			bare.append([v, before.ends_with("左") or before.ends_with("右")])
+	rest = _re_ans_num.sub(rest, " ", true)
+	var has_l := "左" in rest
+	var has_r := "右" in rest
+	if has_l and has_r:
+		return {}
+	if has_l or has_r:
+		ans["dir"] = 1 if has_l else -1
+	for ch in "左右" + ANSWER_FILLER:
+		rest = rest.replace(ch, "")
+	if not rest.is_empty():
+		return {}  # 還有別的字：不是單純的回答
+	# 沒有單位的數字：方向後面的是角度；其他先給正在問的，再給其他還缺的
+	for b in bare:
+		var v: int = b[0]
+		var slots := []
+		if b[1] and corner:
+			slots.append("angle")
+		if slot in ["angle", "dist"]:
+			slots.append(slot)
+		if corner and not note.angle_given:
+			slots.append("angle")
+		if note.dist < 0.0:
+			slots.append("dist")
+		for sl in slots:
+			if ans.has(sl):
+				continue
+			if sl == "angle" and (v < ANGLE_MIN or v > ANGLE_MAX):
+				continue
+			ans[sl] = v if sl == "angle" else float(v)
+			break
+	# 跟已經講過的不一樣（「左轉幾度？」→「右轉」「150後右90」）= 新的指令，不是回答
+	if ans.has("dir") and note.dir != 0 and ans["dir"] != note.dir:
+		return {}
+	if ans.has("angle") and corner and note.angle_given and ans["angle"] != note.angle:
+		return {}
+	if ans.has("dist") and note.dist >= 0.0 and not note.after_prev and ans["dist"] != note.dist:
+		return {}
+	return ans
 
 
 static func _lane_note(dir: int, amount: float, dist: float) -> PaceNote:
