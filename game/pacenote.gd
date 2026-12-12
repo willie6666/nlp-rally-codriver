@@ -117,9 +117,10 @@ func describe(with_dist := true) -> String:
 	elif kind == "pass":
 		s = "從%s超車" % side
 	else:
-		s = ("左" if dir > 0 else ("右" if dir < 0 else "轉")) + angle_text(angle)
-		if not angle_given:
-			s += "?"
+		if angle_given:
+			s = ("左" if dir > 0 else ("右" if dir < 0 else "轉")) + angle_text(angle)
+		else:
+			s = ("左轉" if dir > 0 else ("右轉" if dir < 0 else "轉彎"))  # 沒講多急：照 90 度轉
 	for m in mods:
 		s += " " + MODS[m]
 	if dist > 0.0 and with_dist:

@@ -46,6 +46,18 @@ const STRAIGHTEN_WORDS := ["打直", "拉直", "回正", "擺正", "轉正", "�
 ## 「改成右40」：後面的指令取代上一條
 static var _re_replace := RegEx.create_from_string("^(?:不是[，,]?\\s*)?(?:改成|改為|換成|改)")
 const NOW_WORDS := ["現在", "馬上", "立刻", "直接", "這裡"]
+## 沒講數字的距離：「前面右轉」「等一下左轉」→ 固定的預設距離（看預測路線再用「遠一點／近一點」調）
+const VAGUE_DIST := [["等一下", 100.0], ["等等", 100.0], ["待會", 100.0], ["再過去", 100.0],
+	["前面", 50.0], ["前方", 50.0], ["前頭", 50.0]]
+## 微調上一條（整句只有這些）：「多一點」「少一點」「遠一點後才右轉」「近一點就右轉」；「很多」= 兩倍
+const NUDGE_WORDS := [
+	["tighter", ["多轉一點", "轉多一點", "多一點", "多一些", "多點", "不夠"]],
+	["looser", ["少轉一點", "轉少一點", "少一點", "少一些", "少點", "太多了", "太多"]],
+	["later", ["遠一點", "遠一些", "遠點", "過去一點", "晚一點", "晚點"]],
+	["earlier", ["近一點", "近一些", "近點", "早一點", "早點"]],
+]
+const NUDGE_BIG := {"tighter": "多很多", "looser": "少很多", "later": "遠很多", "earlier": "近很多"}
+const NUDGE_FILLER := "左右邊轉彎就才再後的要那個啦喔欸吧呀啊阿嘛哦一下，,。.！!？? "
 const STRAIGHT_WORDS := ["直線", "直的", "直路", "平的", "全油", "踩到底", "全速"]
 const CMD_WORDS := [
 	["stop", ["停車", "停下", "停"]],
@@ -68,6 +80,9 @@ static var _re_num := RegEx.create_from_string("([0-9]+|[零〇一二兩两三�
 
 
 static func parse(text: String) -> Array:
+	var nudges := nudge(text)
+	if not nudges.is_empty():
+		return nudges
 	if _has_any(text, STRAIGHTEN_WORDS):
 		return [{"type": "fix", "fix": "straighten"}]
 	if _has_any(text, CLEAR_WORDS):
@@ -205,6 +220,8 @@ static func _parse(text: String) -> Array:
 			first = false
 			if n.dist < 0.0 and (now or n.kind != "corner"):
 				n.dist = 0.0  # 「現在右90」；平移、超車沒講距離 = 馬上
+			elif n.dist < 0.0:
+				n.dist = vague_dist(text)  # 「前面右轉」
 		else:
 			n.after_prev = true
 			if n.dist < 0.0:
@@ -212,6 +229,34 @@ static func _parse(text: String) -> Array:
 	if out.is_empty():
 		out.append({"type": "chat"})
 	return out
+
+
+## 整句只有微調詞 → [{fix}...]（「很多」放兩次）；不是就回傳 []。
+static func nudge(text: String) -> Array:
+	var rest := text.strip_edges()
+	var out := []
+	for kv in NUDGE_WORDS:
+		var big: String = NUDGE_BIG[kv[0]]
+		var n := 0
+		if big in rest:
+			rest = rest.replace(big, " ")
+			n = 2
+		for w in kv[1]:
+			if w in rest:
+				rest = rest.replace(w, " ")
+				n = maxi(n, 1)
+		for i in n:
+			out.append({"type": "fix", "fix": kv[0]})
+	for ch in NUDGE_FILLER:
+		rest = rest.replace(ch, "")
+	return out if rest.is_empty() else []
+
+
+static func vague_dist(text: String) -> float:
+	for kv in VAGUE_DIST:
+		if kv[0] in text:
+			return kv[1]
+	return -1.0
 
 
 static func _dirless_corner(s: String) -> PaceNote:
@@ -242,7 +287,7 @@ static func parse_answer(text: String, note: PaceNote, slot: String) -> Dictiona
 	for i in FULLWIDTH.length():
 		t = t.replace(FULLWIDTH[i], str(i))
 	t = t.replace("左右", "")  # 「100左右」= 大概 100
-	if t.is_empty() or _match_cmd(t) != "" or _match_any(t, FIX_WORDS) != "" or _has_any(t, CLEAR_WORDS) \
+	if t.is_empty() or not nudge(t).is_empty() or _match_cmd(t) != "" or _match_any(t, FIX_WORDS) != "" or _has_any(t, CLEAR_WORDS) \
 			or _has_any(t, STRAIGHTEN_WORDS):
 		return {}
 	var corner := note.kind == "corner"
@@ -256,6 +301,11 @@ static func parse_answer(text: String, note: PaceNote, slot: String) -> Dictiona
 		if w in rest:
 			ans["dist"] = 0.0
 			rest = rest.replace(w, " ")
+	for kv in VAGUE_DIST:
+		if kv[0] in rest:
+			if not ans.has("dist"):
+				ans["dist"] = kv[1]
+			rest = rest.replace(kv[0], " ")
 	if corner:
 		for pair in ANGLE_WORDS:
 			if pair[0] in rest:
@@ -266,6 +316,8 @@ static func parse_answer(text: String, note: PaceNote, slot: String) -> Dictiona
 	for m in _re_ans_num.search_all(rest):
 		var v := cn_number(m.get_string(1))
 		if v <= 0:
+			if v == 0 and m.get_string(2) != "度":
+				ans["dist"] = 0.0  # 「0」= 現在
 			continue
 		if m.get_string(2) == "度":
 			ans["angle"] = v
@@ -350,7 +402,10 @@ static func _parse_corner(sub: String, excl: bool) -> Dictionary:
 	if ang < 0:
 		ang = _angle_word(rest)
 	# 沒有角度、有「一點／一下」→ 馬上平移一點，不是轉彎
-	if ang < 0 and _has_any(rest, NUDGE_HINTS) and _find_distance(rest) < 0.0:
+	var rest_nv := rest
+	for kv in VAGUE_DIST:
+		rest_nv = rest_nv.replace(kv[0], " ")  # 「等一下左轉」的「一下」不是「一點」
+	if ang < 0 and _has_any(rest_nv, NUDGE_HINTS) and _find_distance(rest) < 0.0:
 		return {"lane": _lane_note(dir, PaceNote.LANE_SMALL, 0.0)}
 	var note := PaceNote.new()
 	note.dir = dir

@@ -98,3 +98,9 @@
 100後轉彎	turn ? ? @100
 打直	fix straighten
 回正回正	fix straighten
+前面右轉	turn R ? @50
+等一下左轉	turn L ? @100
+多一點	fix tighter
+少一點	fix looser
+遠一點後才右轉	fix later
+近一點就右轉	fix earlier

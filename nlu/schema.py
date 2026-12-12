@@ -113,6 +113,8 @@ def relevant(kind, clause):
 
 def assemble(clauses, answers):
     """answers[i] = {題目: (選項, 機率)}，和 clauses 一一對應。回傳 actions。"""
+    from pre import vague_dist
+    vague = vague_dist("".join(c.text for c in clauses))
     out = []
     pending_dist = None
     now = False
@@ -184,6 +186,8 @@ def assemble(clauses, answers):
             first = False
             if n["dist"] < 0 and (now or n["kind"] != "corner"):
                 n["dist"] = 0.0
+            elif n["dist"] < 0 and vague is not None:
+                n["dist"] = vague  # 「前面右轉」
         else:
             n["after_prev"] = True
             if n["dist"] < 0:

@@ -17,7 +17,8 @@ const FOLLOW_GAP := 7.0  ## 跟車距離（車尾到車頭）
 const CAR_LEN := 4.2
 const LANE_ACCEL := 8.0  ## 平移車線時的側向加速度上限（決定平移要多長）
 const CRASH_PAUSE := 1.5
-const FIX_SHIFT := 10.0  ## 「早一點／晚一點」一次移多少公尺
+const FIX_SHIFT := 15.0  ## 「遠一點／近一點」一次移多少公尺
+const FIX_ANGLE := 15  ## 「多一點／少一點」一次加減幾度
 
 # ---- 可調參數 ----
 const NOW_DIST := 5.0  ## 距離這麼近（「現在」「1」）就算立刻
@@ -126,8 +127,6 @@ func _run(actions: Array, prev_end: float) -> void:
 static func missing(note: PaceNote) -> String:
 	if note.kind in ["corner", "lane", "pass"] and note.dir == 0:
 		return "dir"
-	if note.kind == "corner" and not note.angle_given:
-		return "angle"
 	if note.kind != "straight" and note.dist < 0.0:
 		return "dist"
 	return ""
@@ -140,7 +139,7 @@ func _question_text(note: PaceNote, slot: String) -> String:
 			return "左還是右？"
 		"angle":
 			return "%s轉幾度？" % side
-	return "%s，多遠？" % note.describe(false)
+	return "%s，什麼時候轉？" % note.describe(false)
 
 
 func asking() -> bool:
@@ -344,14 +343,15 @@ func _fix(fix: String) -> void:
 		"tighter", "looser":
 			var step := 1 if fix == "tighter" else -1
 			if m["kind"] == "corner":
-				note.angle = PaceNote.step_angle(note.angle, step)
+				note.angle = clampi(note.angle + step * FIX_ANGLE, 5, 180)
+				note.angle_given = true
 			elif m["kind"] == "lane":
 				note.amount = maxf(note.amount + step, 0.5)
 			_say(("多一點，" if step > 0 else "少一點，") + note.describe(false))
 		"earlier", "later":
 			var d := -FIX_SHIFT if fix == "earlier" else FIX_SHIFT
 			m["s0"] = maxf(m["s0"] + d, s_car + 1.0)
-			_say(("提早 %d m" if d < 0 else "延後 %d m") % roundi(FIX_SHIFT))
+			_say(("近一點，%s" if d < 0 else "遠一點，%s") % note.describe(false))
 	if m in maneuvers:
 		_shape(m)
 		_sort()

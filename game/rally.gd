@@ -222,7 +222,7 @@ func _process(delta: float) -> void:
 		elif not _was_asking:
 			input_box.grab_focus()
 	_was_asking = driver.asking()
-	input_box.placeholder_text = ("車手在問「%s」直接回答就好（例如 100、現在、右、45）" % driver.speech
+	input_box.placeholder_text = ("車手在問「%s」直接回答就好（例如 現在、前面、等一下、右）" % driver.speech
 		if driver.asking() else INPUT_HINT)
 	car_node.position = Vector3(car.pos.x, 0, car.pos.y)
 	car_node.rotation.y = car.yaw
