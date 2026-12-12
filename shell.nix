@@ -26,6 +26,8 @@ pkgs.mkShell {
   UV_PYTHON_DOWNLOADS = "never";
 
   shellHook = ''
+    # torch 的 CUDA 要找到 NixOS 的顯示卡驅動（libcuda.so）
+    export LD_LIBRARY_PATH=/run/opengl-driver/lib:$LD_LIBRARY_PATH
     if [ ! -d .venv ]; then
       echo ">> 建立 .venv"
       uv venv --quiet --python ${python}/bin/python3 .venv

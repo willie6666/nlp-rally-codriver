@@ -56,7 +56,10 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if args.has("parsetest"):
-		RallyBench.parse_test()
+		if args.has("parsefile"):
+			RallyBench.parse_file(str(args["parsefile"]), str(args.get("parseout", "user://parsed.jsonl")))
+		else:
+			RallyBench.parse_test()
 		get_tree().quit()
 		return
 	if args.has("selftest"):

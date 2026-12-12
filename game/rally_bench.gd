@@ -53,6 +53,24 @@ static func run_one(track: Track, kind: String, n_ai := 0) -> Dictionary:
 		"vmax": roundi(vmax * 3.6), "events": w.driver.events}
 
 
+## 規則解析器批次解析（給 nlu/eval.py 比較用）：一行一句 → 一行 JSON（actions，和 nlu 同格式）。
+static func parse_file(inp: String, outp: String) -> void:
+	var f := FileAccess.open(inp, FileAccess.READ)
+	var o := FileAccess.open(outp, FileAccess.WRITE)
+	while not f.eof_reached():
+		var line := f.get_line()
+		if line.strip_edges().is_empty():
+			continue
+		var acts := []
+		for a in NoteParser.parse(line):
+			var d: Dictionary = a.duplicate()
+			if d.has("note"):
+				d["note"] = d["note"].to_dict()
+			acts.append(d)
+		o.store_line(JSON.stringify({"text": line, "actions": acts}))
+	o.close()
+
+
 ## 解析器自我測試：印出每句的解析結果。
 static func parse_test() -> void:
 	var samples := [

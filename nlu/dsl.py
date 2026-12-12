@@ -1,0 +1,87 @@
+"""短指令語言（DSL）↔ actions。給人寫標準答案、看結果用。
+
+  turn L 90 @100       100 後左轉 90 度（距離從現在算）
+  turn R 45 +0         同一句的上一條做完後，緊接著右轉 45（+N = 再 N m）
+  turn R ? @-          右轉，沒講角度、沒講距離
+  turn L 90 @0 tightens caution   修飾語放最後
+  lane L 3 @0          往左平移 3 m
+  pass R @0            從右超車
+  straight             直線
+  cmd brake_hard | cmd stop | cmd slow | cmd go
+  fix cancel | fix flip | fix tighter | fix looser | fix earlier | fix later
+  ask                  車手回問（左還是右？）
+  chat                 閒聊
+多條用「;」分開。
+"""
+
+
+def _when(tok):
+    if tok == "@-":
+        return -1.0, False
+    return float(tok[1:]), tok[0] == "+"
+
+
+def parse(s):
+    out = []
+    for part in s.split(";"):
+        t = part.split()
+        if not t:
+            continue
+        k = t[0]
+        if k in ("turn", "lane", "pass", "straight"):
+            note = {"kind": {"turn": "corner"}.get(k, k), "dir": 0, "angle": 90, "angle_given": True,
+                    "mods": [], "dist": 0.0, "amount": 0.0, "after_prev": False}
+            if k == "turn":
+                note["dir"] = 1 if t[1] == "L" else -1
+                if t[2] == "?":
+                    note["angle_given"] = False
+                else:
+                    note["angle"] = int(t[2])
+                note["dist"], note["after_prev"] = _when(t[3])
+                note["mods"] = t[4:]
+            elif k == "lane":
+                note["dir"] = 1 if t[1] == "L" else -1
+                note["amount"] = float(t[2])
+                note["dist"], note["after_prev"] = _when(t[3])
+            elif k == "pass":
+                note["dir"] = 1 if t[1] == "L" else -1
+                note["dist"], note["after_prev"] = _when(t[2])
+            out.append({"type": "note", "note": note})
+        elif k in ("cmd", "fix"):
+            out.append({"type": k, k: t[1]})
+        elif k == "ask":
+            out.append({"type": "ask", "say": "左還是右？"})
+        elif k == "chat":
+            out.append({"type": "chat"})
+        else:
+            raise ValueError(f"看不懂的 DSL：{part!r}")
+    return out
+
+
+def _w(n):
+    d = n["dist"]
+    if d < 0:
+        return "@-"
+    return ("+" if n["after_prev"] else "@") + f"{d:g}"
+
+
+def show(actions):
+    parts = []
+    for x in actions:
+        if x["type"] == "note":
+            n = x["note"]
+            side = "L" if n["dir"] > 0 else "R"
+            if n["kind"] == "corner":
+                ang = str(n["angle"]) if n["angle_given"] else "?"
+                parts.append(" ".join([f"turn {side} {ang} {_w(n)}"] + list(n["mods"])))
+            elif n["kind"] == "lane":
+                parts.append(f"lane {side} {n['amount']:g} {_w(n)}")
+            elif n["kind"] == "pass":
+                parts.append(f"pass {side} {_w(n)}")
+            else:
+                parts.append("straight")
+        elif x["type"] in ("cmd", "fix"):
+            parts.append(f"{x['type']} {x[x['type']]}")
+        else:
+            parts.append(x["type"])
+    return "; ".join(parts)

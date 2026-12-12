@@ -358,4 +358,6 @@ static func describe(actions: Array) -> String:
 				parts.append("修正［%s］" % FIX_ZH[a["fix"]])
 			"chat":
 				parts.append("（沒聽懂，當作閒聊）")
+			"ask":
+				parts.append("（車手回問：%s）" % a.get("say", ""))
 	return "、".join(parts)

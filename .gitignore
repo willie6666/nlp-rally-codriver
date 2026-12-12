@@ -10,3 +10,6 @@ data/*.jsonl
 
 # 舊版程式備份（改用 git 版本紀錄）
 backup/
+data/nlu/
+nlu/ckpt*/
+__pycache__/

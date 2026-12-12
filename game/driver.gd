@@ -88,6 +88,8 @@ func apply(actions: Array) -> void:
 				_fix(a["fix"])
 			"chat":
 				_say("蛤？")
+			"ask":
+				_say(str(a.get("say", "蛤？")))
 
 
 ## 加一條指令；回傳它做完時的里程（同一句話的下一條從這裡量）。

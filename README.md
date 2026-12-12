@@ -9,7 +9,8 @@
 ![打字時的子彈時間畫面](data/rally10.png)
 
 - `game/`：遊戲本體（Godot 4，GL Compatibility）。玩法、指令、基準測試見 [game/README.md](game/README.md)
-- `eval/`：模型理解指令的評測資料與腳本
+- `nlu/`：Laya 編碼器分類模型解析玩家的話（前處理、合成資料、微調、本機服務、評測），見 [nlu/README.md](nlu/README.md)
+- `eval/`：早期直接操控版的模型評測
 - `finetune/`：接上語言模型的計畫（[PLAN.md](finetune/PLAN.md)）
 - `colab/`：在 Colab 上跑模型伺服器／評測的腳本
 - `shell.nix`：NixOS 開發環境

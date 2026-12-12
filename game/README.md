@@ -59,6 +59,7 @@ godot --path .              # 開始玩
 |---|---|
 | F1 | 示範模式：自動領航員幫你講（看看「講得好」是什麼樣子） |
 | F5 | 換一條隨機賽道（背景產生，要幾秒，右上角會顯示「產生新賽道中…」，遊戲照跑） |
+| F6 | 切換解析器：規則／Laya 模型（要先開 `python nlu/server.py`，見 [nlu/README.md](../nlu/README.md)） |
 | F11 | 全螢幕／視窗（視窗可以直接拖曳調整大小） |
 | F2 / F3 / F4 / Esc | 重來（同一條賽道）／除錯資訊／切換鏡頭（追車、整張地圖）／離開 |
 
@@ -139,7 +140,8 @@ godot --headless --path . -- --parsetest
 | `main.gd` | 場景、鏡頭、HUD、鍵盤開發模式、錄製、命令列模式 |
 | `datagen.gd` | headless 資料產生與自我測試（直接操控） |
 | `pacenote.gd` | 指令資料結構（轉彎、平移、超車）、角度 → 轉彎半徑 |
-| `note_parser.gd` | 規則式指令解析器（之後換成模型） |
+| `note_parser.gd` | 規則式指令解析器（基準線、模型的備援） |
+| `nlu_client.gd` | 呼叫本機 NLU 服務（Laya），逾時或失敗就改用規則 |
 | `driver.gd` | 車手：指令 → 計畫路線、追線、跟車、超車、撞牆復位 |
 | `race_world.gd` | 一場比賽：玩家的車、AI 車、車和車的碰撞、預測 |
 | `ai_car.gd` | AI 車 |

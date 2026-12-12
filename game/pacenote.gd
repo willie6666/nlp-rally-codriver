@@ -133,3 +133,18 @@ func to_dict() -> Dictionary:
 		"kind": kind, "dir": dir, "angle": angle, "angle_given": angle_given,
 		"mods": mods.duplicate(), "dist": dist, "amount": amount, "after_prev": after_prev,
 	}
+
+
+## to_dict() 的反向（語言模型服務回傳的 JSON → PaceNote）。
+static func from_dict(d: Dictionary) -> PaceNote:
+	var p := PaceNote.new()
+	p.kind = str(d.get("kind", "corner"))
+	p.dir = int(d.get("dir", 0))
+	p.angle = int(d.get("angle", 90))
+	p.angle_given = bool(d.get("angle_given", true))
+	for m in d.get("mods", []):
+		p.mods.append(str(m))
+	p.dist = float(d.get("dist", -1.0))
+	p.amount = float(d.get("amount", 0.0))
+	p.after_prev = bool(d.get("after_prev", false))
+	return p
