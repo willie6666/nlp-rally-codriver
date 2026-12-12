@@ -10,7 +10,7 @@
 
 - `game/`：遊戲本體（Godot 4，GL Compatibility）。玩法、指令、基準測試見 [game/README.md](game/README.md)
 - `eval/`：模型理解指令的評測資料與腳本
-- `finetune/`：微調計畫
+- `finetune/`：接上語言模型的計畫（[PLAN.md](finetune/PLAN.md)）
 - `colab/`：在 Colab 上跑模型伺服器／評測的腳本
 - `shell.nix`：NixOS 開發環境
 
