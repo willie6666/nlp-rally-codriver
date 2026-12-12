@@ -89,3 +89,8 @@
 全速前進	straight
 好啦好啦	chat
 右轉直角 五十後	turn R 90 @50
+改成右40	turn R 40 @- replace
+換成100後左60	turn L 60 @100 replace
+不是 改成靠右	lane R 3 @0 replace
+現在改直走	fix clear
+不要轉了	fix clear

@@ -23,6 +23,7 @@ const PASS_SHIFT := 4.0  ## 超車時平移的距離
 var kind := "corner"  ## corner／lane／pass／straight
 var amount := 0.0  ## lane：平移幾公尺
 var after_prev := false  ## dist 從同一句話的上一條做完的地方算
+var replace := false  ## 「改成右40」：取代上一條（沒講距離就沿用上一條的開始點）
 var dir := 0
 var angle := 90  ## 報的角度（度）
 var angle_given := true  ## 玩家有沒有講角度（沒講就當 90）
@@ -125,6 +126,8 @@ func describe(with_dist := true) -> String:
 		s = "%s%d 後 %s" % ["再 " if after_prev else "", roundi(dist), s]
 	elif dist == 0.0 and with_dist and kind == "corner":
 		s = ("接 " if after_prev else "馬上 ") + s
+	if replace:
+		s = "改成 " + s
 	return s
 
 
@@ -132,6 +135,7 @@ func to_dict() -> Dictionary:
 	return {
 		"kind": kind, "dir": dir, "angle": angle, "angle_given": angle_given,
 		"mods": mods.duplicate(), "dist": dist, "amount": amount, "after_prev": after_prev,
+		"replace": replace,
 	}
 
 
@@ -147,4 +151,5 @@ static func from_dict(d: Dictionary) -> PaceNote:
 	p.dist = float(d.get("dist", -1.0))
 	p.amount = float(d.get("amount", 0.0))
 	p.after_prev = bool(d.get("after_prev", false))
+	p.replace = bool(d.get("replace", false))
 	return p

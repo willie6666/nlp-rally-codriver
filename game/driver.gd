@@ -80,7 +80,10 @@ func apply(actions: Array) -> void:
 	for a in actions:
 		match a["type"]:
 			"note":
-				prev_end = _add_note(a["note"], prev_end)
+				if a["note"].replace:
+					prev_end = _replace(a["note"])
+				else:
+					prev_end = _add_note(a["note"], prev_end)
 			"cmd":
 				_command(a["cmd"])
 			"fix":
@@ -117,6 +120,35 @@ func _add_note(note: PaceNote, prev_end: float) -> float:
 	else:
 		_say("%s，收到" % note.describe())
 	return m["s0"] + m["len"]
+
+
+## 「改成右40」：取代上一條。上一條還沒開始 → 沒講距離就沿用它的開始點；已經在做了 → 停掉，從現在開始。
+func _replace(note: PaceNote) -> float:
+	note.replace = false
+	if _last.is_empty() or not _last in maneuvers:
+		return _add_note(note, -1.0)  # 沒有可以改的，當成新的一條
+	var old_s0: float = _last["s0"]
+	maneuvers.erase(_last)
+	_last = {}
+	note.after_prev = false
+	if old_s0 <= s_car:
+		_stop_current()
+		if note.dist < 0.0:
+			note.dist = 0.0
+	elif note.dist < 0.0:
+		note.dist = old_s0 - s_car
+	_dirty = true
+	var end := _add_note(note, -1.0)
+	_say("改成 " + note.describe())
+	return end
+
+
+## 正在做的指令全部停掉（已經轉的角度保留），從車子現在的位置和方向重新算路線。
+func _stop_current() -> void:
+	for m in maneuvers.duplicate():
+		if m["s0"] <= s_car:
+			maneuvers.erase(m)
+	_rebase_at_car()
 
 
 func _sort() -> void:
@@ -180,6 +212,12 @@ func _command(cmd: String) -> void:
 
 
 func _fix(fix: String) -> void:
+	if fix == "clear":  # 「不要轉了」「改直走」：全部取消，正在做的也停，直直開
+		maneuvers.clear()
+		_last = {}
+		_rebase_at_car()
+		_say("好，全部取消，直直開")
+		return
 	if _last.is_empty() or not _last in maneuvers:
 		_say("要改哪一個？")
 		return
@@ -189,6 +227,8 @@ func _fix(fix: String) -> void:
 		_say("來不及了，已經在做了！")
 		return
 	match fix:
+		"clear":
+			pass  # 上面已處理
 		"cancel":
 			maneuvers.erase(m)
 			_last = {}

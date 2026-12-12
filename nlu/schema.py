@@ -193,6 +193,14 @@ def assemble(clauses, answers):
     return out
 
 
+def mark_replace(actions):
+    """「改成…」：第一條路書取代上一條。"""
+    for x in actions:
+        if x["type"] == "note":
+            x["note"]["replace"] = True
+            break
+
+
 def canon(actions):
     """比較用：去掉不影響行為的欄位差異。"""
     res = []
@@ -204,7 +212,7 @@ def canon(actions):
                     (n["angle"] if n["angle_given"] else None) if k == "corner" else None,
                     tuple(sorted(n["mods"])) if k == "corner" else (),
                     round(float(n["dist"]), 1), round(float(n["amount"]), 1) if k == "lane" else 0.0,
-                    bool(n["after_prev"]))
+                    bool(n["after_prev"]), bool(n.get("replace", False)))
         elif x["type"] == "cmd":
             item = ("cmd", x["cmd"])
         elif x["type"] == "fix":

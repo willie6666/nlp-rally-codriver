@@ -4,11 +4,13 @@
   turn R 45 +0         同一句的上一條做完後，緊接著右轉 45（+N = 再 N m）
   turn R ? @-          右轉，沒講角度、沒講距離
   turn L 90 @0 tightens caution   修飾語放最後
+  turn R 40 @- replace 「改成右40」：取代上一條（任何路書都可以在最後加 replace）
   lane L 3 @0          往左平移 3 m
   pass R @0            從右超車
   straight             直線
   cmd brake_hard | cmd stop | cmd slow | cmd go
   fix cancel | fix flip | fix tighter | fix looser | fix earlier | fix later
+  fix clear            全部取消（正在做的也停），直直開
   ask                  車手回問（左還是右？）
   chat                 閒聊
 多條用「;」分開。
@@ -29,7 +31,9 @@ def parse(s):
             continue
         k = t[0]
         if k in ("turn", "lane", "pass", "straight"):
-            note = {"kind": {"turn": "corner"}.get(k, k), "dir": 0, "angle": 90, "angle_given": True,
+            rep = "replace" in t
+            t = [x for x in t if x != "replace"]
+            note = {"replace": rep, "kind": {"turn": "corner"}.get(k, k), "dir": 0, "angle": 90, "angle_given": True,
                     "mods": [], "dist": 0.0, "amount": 0.0, "after_prev": False}
             if k == "turn":
                 note["dir"] = 1 if t[1] == "L" else -1
@@ -80,6 +84,8 @@ def show(actions):
                 parts.append(f"pass {side} {_w(n)}")
             else:
                 parts.append("straight")
+            if n.get("replace"):
+                parts[-1] += " replace"
         elif x["type"] in ("cmd", "fix"):
             parts.append(f"{x['type']} {x[x['type']]}")
         else:

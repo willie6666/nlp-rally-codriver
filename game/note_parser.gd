@@ -39,6 +39,10 @@ const FIX_WORDS := {
 	"later": ["晚一點", "晚點", "延後", "再晚"],
 }
 const PASS_WORDS := ["超車", "超過", "超他", "超越", "超前"]
+## 「不要轉了」「改直走」：全部取消（正在做的也停）
+const CLEAR_WORDS := ["不要轉", "別轉", "不轉了", "改直走", "直走", "回正", "全部取消", "都取消", "通通取消", "全取消"]
+## 「改成右40」：後面的指令取代上一條
+static var _re_replace := RegEx.create_from_string("^(?:不是[，,]?\\s*)?(?:改成|改為|換成|改)")
 const NOW_WORDS := ["現在", "馬上", "立刻", "直接", "這裡"]
 const STRAIGHT_WORDS := ["直線", "直的", "直路", "平的", "全油", "踩到底", "全速"]
 const CMD_WORDS := [
@@ -57,6 +61,23 @@ static var _re_num := RegEx.create_from_string("([0-9]+|[零〇一二兩两三�
 
 
 static func parse(text: String) -> Array:
+	if _has_any(text, CLEAR_WORDS):
+		return [{"type": "fix", "fix": "clear"}]
+	var replace := false
+	var rm := _re_replace.search(text.strip_edges())
+	if rm != null:
+		replace = true
+		text = text.strip_edges().substr(rm.get_end())
+	var out := _parse(text)
+	if replace:
+		for a in out:
+			if a["type"] == "note":
+				a["note"].replace = true
+				break
+	return out
+
+
+static func _parse(text: String) -> Array:
 	var out := []
 	var pending_dist := -1.0
 	var pending_into := false
@@ -345,7 +366,7 @@ static func _segments(t: String) -> Array:
 static func describe(actions: Array) -> String:
 	const CMD_ZH := {"brake_hard": "急煞", "stop": "停車", "slow": "減速", "go": "加速",
 		"nudge_left": "往左偏", "nudge_right": "往右偏"}
-	const FIX_ZH := {"cancel": "取消上一條", "flip": "上一條左右對調", "tighter": "上一條角度加大", "looser": "上一條角度減小",
+	const FIX_ZH := {"clear": "全部取消、直直開", "cancel": "取消上一條", "flip": "上一條左右對調", "tighter": "上一條角度加大", "looser": "上一條角度減小",
 		"earlier": "上一條提早 10 m", "later": "上一條延後 10 m"}
 	var parts: Array[String] = []
 	for a in actions:

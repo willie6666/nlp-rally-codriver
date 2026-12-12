@@ -23,6 +23,9 @@ class LayaNLU:
 
     def parse(self, text):
         t0 = time.perf_counter()
+        intent, text = pre.edit_intent(text)
+        if intent == "clear":
+            return {"actions": [{"type": "fix", "fix": "clear"}], "clauses": [], "ms": 0.0}
         clauses = pre.split(text)
         utt = pre.normalize(text)
         answers, detail = [], []
@@ -33,4 +36,6 @@ class LayaNLU:
             detail.append({"text": c.text, "numbers": [n.value for n in c.numbers],
                            "answers": {k: [v[0], round(v[1], 3)] for k, v in a.items()}})
         actions = schema.assemble(clauses, answers)
+        if intent == "replace":
+            schema.mark_replace(actions)
         return {"actions": actions, "clauses": detail, "ms": round((time.perf_counter() - t0) * 1000, 1)}
