@@ -16,9 +16,8 @@
 | `shell.nix` | NixOS 開發環境（Python、uv、CUDA 驅動路徑、Colab CLI） |
 
 ```bash
-godot --path .                                  # 玩（規則解析器）
-nix-shell --run "python nlu/server.py"          # 另開一個終端機：Laya 服務（要先照 nlu/README.md 微調）
-godot --path . -- --nlu laya                    # 用 Laya 解析
+godot --path .                  # 玩（規則解析器；按 F6 換 Laya）
+godot --path . -- --nlu laya    # 一開始就用 Laya（遊戲會自己啟動 NLU 服務；模型要先照 nlu/README.md 微調好）
 ```
 
 目前結果（整句完全正確）：人寫評測句規則 90.0%、Laya 97.8%；刻意用新說法寫的困難句規則 53.3%、Laya 83.3%；

@@ -10,7 +10,9 @@ GET  /health → {"ok": true, "ckpt": ..., "device": ...}
 
 import argparse
 import json
+import os
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from nlu import DEFAULT_CKPT, LayaNLU
@@ -54,13 +56,25 @@ def make_handler(model, ckpt):
     return H
 
 
+def _watch_parent(pid):
+    while True:
+        time.sleep(2)
+        try:
+            os.kill(pid, 0)
+        except OSError:
+            os._exit(0)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", default=DEFAULT_CKPT)
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--device")
+    ap.add_argument("--parent-pid", type=int, help="這個程式結束時服務也跟著結束（遊戲自動啟動時用）")
     args = ap.parse_args()
+    if args.parent_pid:
+        threading.Thread(target=_watch_parent, args=(args.parent_pid,), daemon=True).start()
     model = LayaNLU(args.ckpt, args.device)
     srv = ThreadingHTTPServer((args.host, args.port), make_handler(model, args.ckpt))
     print(f"NLU 服務就緒：http://{args.host}:{args.port}（{args.ckpt}，{model.device}）", flush=True)

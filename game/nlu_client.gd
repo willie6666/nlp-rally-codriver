@@ -2,11 +2,22 @@ class_name NluClient
 extends Node
 ## 把玩家的話送到本機 NLU 服務（nlu/server.py，Laya 編碼器分類模型），拿回 actions。
 ## 服務沒開、逾時或回傳壞掉時回報失敗，由呼叫端改用規則解析器。
+## ensure_server()：服務沒開就在背景自動啟動（nix-shell + python nlu/server.py，載入約 20 秒），
+## 服務帶著遊戲的 PID，遊戲結束它也跟著結束。輸出寫到 data/nlu_server.log。
 ##
 ## 用法：client.parse(text, func(ok: bool, actions: Array, info: Dictionary): ...)
 ##   actions 和 NoteParser.parse() 同格式（note 已轉成 PaceNote）；info 有 ms、clauses、error。
 
 const TIMEOUT_MS := 1500  ## 真實時間（不受子彈時間影響）
+const START_TIMEOUT_MS := 180000  ## 自動啟動最多等多久（第一次要下載模型會比較久）
+const LOG_PATH := "res://data/nlu_server.log"
+
+enum Server { UNKNOWN, CHECKING, STARTING, READY, FAILED }
+## 換賽道／重來會重新載入場景，服務狀態要留著
+static var server := Server.UNKNOWN
+static var server_pid := -1
+static var _start_ms := 0
+static var server_error := ""
 
 var url := "http://127.0.0.1:8765"
 var _http: HTTPRequest
@@ -14,6 +25,8 @@ var _busy := false
 var _t0 := 0
 var _cb: Callable
 var _queue: Array = []  ## 前一句還沒回來時先排隊
+var _health: HTTPRequest
+var _health_at := 0  ## 下次檢查的時間（啟動中每秒一次）
 
 
 func _ready() -> void:
@@ -21,6 +34,78 @@ func _ready() -> void:
 	_http.use_threads = true
 	add_child(_http)
 	_http.request_completed.connect(_on_done)
+	_health = HTTPRequest.new()
+	_health.timeout = 1.0
+	add_child(_health)
+	_health.request_completed.connect(_on_health)
+	if server == Server.CHECKING:
+		server = Server.UNKNOWN  # 上一個場景的檢查沒做完
+
+
+## 確保服務在跑：先問 /health，沒回應就自動啟動。
+func ensure_server() -> void:
+	if server in [Server.UNKNOWN, Server.FAILED]:
+		server = Server.CHECKING
+		_probe()
+	elif server == Server.STARTING:
+		_health_at = 0
+
+
+func server_ready() -> bool:
+	return server == Server.READY
+
+
+func status_text() -> String:
+	match server:
+		Server.CHECKING:
+			return "檢查 NLU 服務…"
+		Server.STARTING:
+			return "⏳ Laya 載入中 %d 秒（先用規則）" % ((Time.get_ticks_msec() - _start_ms) / 1000)
+		Server.FAILED:
+			return "Laya 啟動失敗：%s（用規則；F6 再試）" % server_error
+	return ""
+
+
+func _probe() -> void:
+	if _health.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		return
+	if _health.request(url + "/health") != OK:
+		_on_health(HTTPRequest.RESULT_CANT_CONNECT, 0, PackedStringArray(), PackedByteArray())
+
+
+func _on_health(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
+	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
+		server = Server.READY
+		return
+	if server == Server.CHECKING:
+		_start_server()
+	elif server == Server.STARTING:
+		if server_pid > 0 and not OS.is_process_running(server_pid):
+			_fail("服務程式結束了，看 data/nlu_server.log")
+		elif Time.get_ticks_msec() - _start_ms > START_TIMEOUT_MS:
+			_fail("等了 %d 秒還沒好，看 data/nlu_server.log" % (START_TIMEOUT_MS / 1000))
+
+
+func _start_server() -> void:
+	var dir := ProjectSettings.globalize_path("res://")
+	var log_path := ProjectSettings.globalize_path(LOG_PATH)
+	var cmd := "cd '%s' && exec nix-shell --run 'exec python nlu/server.py --parent-pid %d' > '%s' 2>&1" % [
+		dir, OS.get_process_id(), log_path]
+	server_pid = OS.create_process("bash", ["-c", cmd])
+	if server_pid <= 0:
+		_fail("沒辦法執行 bash／nix-shell")
+		return
+	server = Server.STARTING
+	_start_ms = Time.get_ticks_msec()
+	_health_at = Time.get_ticks_msec() + 1000
+
+
+func _fail(msg: String) -> void:
+	server = Server.FAILED
+	server_error = msg
+	if server_pid > 0 and OS.is_process_running(server_pid):
+		OS.kill(server_pid)
+	server_pid = -1
 
 
 func busy() -> bool:
@@ -28,6 +113,10 @@ func busy() -> bool:
 
 
 func parse(text: String, cb: Callable) -> void:
+	if not server_ready():
+		ensure_server()
+		cb.call(false, [], {"error": status_text() if server != Server.UNKNOWN else "NLU 服務沒開", "ms": 0})
+		return
 	_queue.append([text, cb])
 	_next()
 
@@ -46,6 +135,9 @@ func _next() -> void:
 
 
 func _process(_delta: float) -> void:
+	if server == Server.STARTING and Time.get_ticks_msec() >= _health_at:
+		_health_at = Time.get_ticks_msec() + 1000
+		_probe()
 	if _busy and Time.get_ticks_msec() - _t0 > TIMEOUT_MS:
 		_http.cancel_request()
 		_finish(false, [], {"error": "NLU 服務逾時（> %d ms）" % TIMEOUT_MS})
@@ -55,6 +147,8 @@ func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedB
 	if not _busy:
 		return
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+		if result == HTTPRequest.RESULT_CANT_CONNECT:
+			server = Server.UNKNOWN  # 服務不見了：下一句會重新檢查／啟動
 		_finish(false, [], {"error": "NLU 服務沒回應（result %d, HTTP %d）" % [result, code]})
 		return
 	var d = JSON.parse_string(body.get_string_from_utf8())

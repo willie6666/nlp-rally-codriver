@@ -5,7 +5,7 @@
 
 ```bash
 godot --path .                    # 開始玩（規則解析器）
-godot --path . -- --nlu laya      # 用 Laya 解析（先開服務：nix-shell --run "python nlu/server.py"）
+godot --path . -- --nlu laya      # 用 Laya 解析（遊戲會自己在背景啟動 NLU 服務，載入約 20 秒）
 ```
 
 ## 玩法
@@ -68,7 +68,7 @@ godot --path . -- --nlu laya      # 用 Laya 解析（先開服務：nix-shell -
 | F3 | 除錯資訊 |
 | F4 | 切換鏡頭（追車、整張地圖） |
 | F5 | 換一條隨機賽道（背景產生，要幾秒，右上角會顯示「產生新賽道中…」，遊戲照跑） |
-| F6 | 切換解析器：規則／Laya（右上角顯示目前用哪個、延遲，或改用規則的原因） |
+| F6 | 切換解析器：規則／Laya。切到 Laya 時服務沒開，遊戲會自己啟動（nix-shell + `python nlu/server.py`，約 20 秒，期間先用規則）；遊戲結束服務也跟著結束。右上角顯示載入進度、延遲或改用規則的原因；服務輸出在 `data/nlu_server.log` |
 | F11 | 全螢幕／視窗（視窗可以直接拖曳調整大小） |
 | Esc | 離開 |
 

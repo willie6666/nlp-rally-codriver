@@ -98,6 +98,8 @@ func _ready() -> void:
 	add_child(nlu)
 	nlu_mode = str(args.get("nlu", "rule"))
 	nlu.url = str(args.get("nlu_url", nlu.url))
+	if nlu_mode == "laya":
+		nlu.ensure_server()
 	cam_yaw = car.yaw
 	if args.has("at"):
 		var i := int(float(args["at"]) / track.ds) % track.n
@@ -248,6 +250,8 @@ func _input(event: InputEvent) -> void:
 		KEY_F6:
 			nlu_mode = "laya" if nlu_mode == "rule" else "rule"
 			_nlu_status = ""
+			if nlu_mode == "laya":
+				nlu.ensure_server()
 		KEY_F11:
 			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -549,8 +553,12 @@ func _update_hud() -> void:
 	if demo:
 		info += "\n示範模式（F1 關閉）"
 	info += "\n解析：%s（F6 切換）" % ("Laya 模型" if nlu_mode == "laya" else "規則")
-	if not _nlu_status.is_empty() and nlu_mode == "laya":
-		info += "\n" + _nlu_status
+	if nlu_mode == "laya":
+		var st := nlu.status_text()
+		if not st.is_empty():
+			info += "\n" + st
+		elif not _nlu_status.is_empty():
+			info += "\n" + _nlu_status
 	if nlu.busy():
 		info += "\n🤔 模型解析中…"
 	if show_debug:

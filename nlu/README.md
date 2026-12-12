@@ -78,7 +78,7 @@ python nlu/eval.py                                    # testset.tsv
 python nlu/eval.py --tsv nlu/testset_hard2.tsv
 python nlu/eval.py --synthetic data/nlu/dev_v2_utt.jsonl --show
 
-# 開服務，然後在遊戲按 F6（或 godot --path . -- --nlu laya）
+# 遊戲按 F6 會自己啟動服務（帶 --parent-pid，遊戲結束就結束）；想讓它一直開著就手動開：
 python nlu/server.py
 ```
 
