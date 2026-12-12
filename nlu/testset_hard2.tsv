@@ -1,0 +1,31 @@
+# 第二組困難評測句：在看到 v2 結果之前寫的，用詞避開 gen.py（v2）與 testset_hard.tsv。不拿來訓練。
+一百八十之後向右九十度	turn R 90 @180
+過橋以後六十米向左打四十五	turn L 45 @60
+左側直角，距離一百	turn L 90 @100
+差不多一百公尺往左甩一個直角	turn L 90 @100
+一百後右六十 小心邊坡	turn R 60 @100 caution
+五十後右四五 一路收緊	turn R 45 @50 tightens
+向右	ask
+往哪轉都行	chat
+往左擠	lane L 3 @0
+車身往右一點	lane R 1.5 @0
+左邊再靠過去兩米	lane L 2 @0
+等一下一百米左邊超過去	pass L @100
+從他右側過	pass R @0
+煞住煞住	cmd brake_hard
+鬆開油門	cmd slow
+停下	cmd stop
+衝衝衝	cmd go
+起步	cmd go
+你又轉太急了	fix looser
+不夠不夠再多一點	fix tighter
+剛剛報太早了	fix later
+說太晚了	fix earlier
+我是說另一邊	fix flip
+上一句作廢	fix cancel
+哈囉	chat
+真的假的	chat
+這彎好恐怖	chat
+六十後右九十接著左九十	turn R 90 @60; turn L 90 +0
+先靠右再五十左轉九十	lane R 3 @0; turn L 90 +50
+煞車然後靠左	cmd brake_hard; lane L 3 @0

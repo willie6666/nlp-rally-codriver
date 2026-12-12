@@ -115,6 +115,10 @@ def c_corner(first):
     lab["dir"] = side
     s = SIDE[side]
     slots = []
+    if R.random() < 0.06:  # 沒講方向（車手會回問）
+        lab["dir"] = "none"
+        pre_txt = dist_text(slots) if R.random() < 0.4 else ""
+        return pre_txt + R.choice(["轉", "轉彎", "要轉了", "準備轉", "彎", "轉轉轉", "快轉", "該轉了"]), lab, slots
     pre_txt = ""
     r = R.random()
     if r < 0.6:
@@ -161,6 +165,14 @@ def c_lane(first):
     lab["dir"] = side
     s = SIDE[side]
     slots = []
+    if R.random() < 0.06:
+        lab["dir"] = "none"
+        lab["lane_size"] = R.choice(["normal", "small"])
+        return R.choice(["靠邊", "往旁邊移", "躲一下", "讓一下", "偏一點", "靠過去"]), lab, slots
+    if R.random() < 0.12:  # 其他平移動詞
+        v = R.choice([f"躲到{s}邊", f"{s}邊讓開", f"擠到{s}邊", f"挪到{s}邊", f"{s}邊一點"])
+        lab["lane_size"] = "small" if v.endswith("一點") else "normal"
+        return v, lab, slots
     pre_txt = ""
     if R.random() < 0.35:
         pre_txt = dist_text(slots)
@@ -218,12 +230,18 @@ def c_fix(first):
     lab = blank()
     lab["kind"] = "fix"
     f, words = R.choice([
-        ("cancel", ["不是", "不是啦", "錯了", "取消", "算了", "講錯了", "說錯", "剛剛那個不算", "不對不對"]),
-        ("flip", ["反了", "相反", "另一邊啦", "反過來", "方向反了", "反了反了", "是另一邊"]),
-        ("tighter", ["更急", "再急一點", "轉多一點", "多轉一點", "角度大一點", "比較急", "再多轉"]),
-        ("looser", ["沒那麼急", "緩一點", "轉少一點", "少轉一點", "角度小一點", "比較緩", "沒那麼多"]),
-        ("earlier", ["早一點", "提早", "早點", "再早一點", "要早點轉", "提早一點"]),
-        ("later", ["晚一點", "晚點", "延後", "再晚一點", "晚點轉", "等一下再轉"]),
+        ("cancel", ["不是", "不是啦", "錯了", "取消", "算了", "講錯了", "說錯", "剛剛那個不算", "不對不對",
+                    "那句不算", "剛才的作廢", "收回", "剛剛的不要"]),
+        ("flip", ["反了", "相反", "另一邊啦", "反過來", "方向反了", "反了反了", "是另一邊", "錯邊了", "邊反了",
+                  "不對是另一側", "左右弄反了"]),
+        ("tighter", ["更急", "再急一點", "轉多一點", "多轉一點", "角度大一點", "比較急", "再多轉",
+                     "轉不夠", "轉太小", "還不夠轉", "少轉了", "不夠急"]),
+        ("looser", ["沒那麼急", "緩一點", "轉少一點", "少轉一點", "角度小一點", "比較緩", "沒那麼多",
+                    "轉超過了", "轉過頭了", "轉太大", "多轉了", "太急了"]),
+        ("earlier", ["早一點", "提早", "早點", "再早一點", "要早點轉", "提早一點",
+                     "轉得太晚", "晚了", "太慢轉了", "轉太晚了"]),
+        ("later", ["晚一點", "晚點", "延後", "再晚一點", "晚點轉", "等一下再轉",
+                   "轉得太早", "早了", "太早了", "轉太早了"]),
     ])
     lab["fix"] = f
     return R.choice(words), lab, []
@@ -246,19 +264,21 @@ def c_dist(first):
     slots = []
     d = rand_dist()
     n = num(d, "dist", slots)
-    return pick(f"{n}後", f"再{n}", f"{n}公尺後", f"大概{n}後", f"{n}米之後"), lab, slots
+    return pick(f"{n}後", f"再{n}", f"{n}公尺後", f"大概{n}後", f"{n}米之後", f"{n}公尺", f"{n}米",
+                f"在{n}公尺後", f"{n}", f"距離{n}"), lab, slots
 
 
 KINDS = [
     (c_corner, 30), (c_lane, 14), (c_pass, 6), (c_fix, 9), (c_mod, 3),
     (lambda f: c_simple("straight", ["直線", "直的", "全油", "踩到底", "直線全速", "直路", "全速"]), 3),
     (lambda f: c_simple("brake", ["煞車", "煞", "急煞", "煞煞煞", "踩煞車", "快煞車", "剎"]), 4),
-    (lambda f: c_simple("slow", ["慢一點", "減速", "收油", "慢點", "放慢", "開慢一點", "太快了"]), 4),
+    (lambda f: c_simple("slow", ["慢一點", "減速", "收油", "慢點", "放慢", "開慢一點", "太快了", "鬆油門", "放油", "油收一點"]), 4),
     (lambda f: c_simple("stop", ["停車", "停下來", "停", "停下", "先停"]), 2),
-    (lambda f: c_simple("go", ["出發", "衝", "加速", "快一點", "走吧", "開車", "繼續", "快點", "催下去"]), 4),
+    (lambda f: c_simple("go", ["出發", "衝", "加速", "快一點", "走吧", "開車", "繼續", "快點", "催下去", "快", "油門踩下去", "全力加速", "GO"]), 4),
     (lambda f: c_simple("chat", ["讚", "好險", "你很爛欸", "哈哈", "加油", "不錯喔", "嗯", "好", "那個", "怎麼辦",
                                  "我看不到", "這什麼路", "太神啦", "OK", "好喔", "厲害", "蛤", "等等我想一下",
-                                 "這台車好難開", "幹", "好像不太對", "你在幹嘛"]), 6),
+                                 "這台車好難開", "幹", "好像不太對", "你在幹嘛",
+                                 "靠北", "靠夭", "你在搞什麼", "完了啦", "哇", "天啊", "還行", "好恐怖"]), 6),
 ]
 FILL_END = ["", "", "", "喔", "啦", "！", "欸", "吧"]
 
@@ -271,9 +291,11 @@ def utterance():
         if i == 0 and fn is c_dist:
             continue
         parts.append(fn(i == 0))
-    # 只有距離的子句放在轉彎前面或後面（「一百後，左90」「左45，一百後」）
-    if R.random() < 0.05 and parts and parts[-1][1]["kind"] == "corner" and not parts[-1][2]:
-        parts.insert(R.choice([len(parts) - 1, len(parts)]), c_dist(False))
+    # 只有距離的子句放在轉彎前面或後面（「一百後，左90」「左45，一百後」「右90 100」）
+    last = parts[-1] if parts else None
+    if last and last[1]["kind"] == "corner" and last[1]["dir"] != "none" and not any(r == "dist" for _, r in last[2]):
+        if R.random() < 0.15:
+            parts.append(c_dist(False))
     text = ""
     for i, (t, lab, slots) in enumerate(parts):
         if i > 0:

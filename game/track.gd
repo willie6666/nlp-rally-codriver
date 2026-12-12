@@ -197,20 +197,6 @@ func project(pos: Vector2, hint := -1) -> int:
 	return best
 
 
-## 從 pos 沿 yaw 方向前進，幾公尺後會撞牆；max_d 內不會撞就回傳 -1。
-func wall_ahead(pos: Vector2, yaw: float, hint: int, max_d: float, lim: float) -> float:
-	var fwd := Vector2(-sin(yaw), -cos(yaw))
-	var h := hint
-	var d := 1.0
-	while d <= max_d:
-		var p := pos + fwd * d
-		h = project(p, h)
-		if absf(lateral(p, h)) > lim + 0.2:  # 已貼牆但平行時不算
-			return d
-		d += 1.0
-	return -1.0
-
-
 ## 目前所在或前方下一個彎道的資訊。
 func corner_info(i: int) -> Dictionary:
 	var c := _next_corner[i]

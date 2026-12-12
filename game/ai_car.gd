@@ -13,7 +13,6 @@ var _stuck := 0.0
 
 func _init(t: Track, start_dist: float, lane_m: float, pace_f: float, vmax: float, col: Color) -> void:
 	car = CarSim.new(t)
-	car.auto_drive = true
 	var i := int(start_dist / t.ds) % t.n
 	car.set_pose(t.pts[i] + t.right(i) * lane_m, t.yaws[i], 0.0)
 	lane = lane_m

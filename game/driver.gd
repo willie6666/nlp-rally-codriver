@@ -59,7 +59,6 @@ var dbg := {}
 func _init(c: CarSim) -> void:
 	car = c
 	track = c.track
-	car.auto_drive = true
 	reset()
 
 

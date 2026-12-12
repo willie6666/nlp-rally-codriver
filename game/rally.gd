@@ -1,4 +1,4 @@
-extends "res://game/main.gd"
+extends Node3D
 ## 拉力領航模式（主場景）：玩家是領航員；車手不看路、不會自己回到路中間，只照玩家講的指令開。
 ## 打字時時間變得非常慢（子彈時間），可以看預定路線（藍色帶子＋距離刻度）決定要怎麼講。
 ## 指令用打字輸入；解析器有兩種（F6 切換）：規則（NoteParser）或 Laya 編碼器分類模型（nlu/server.py）。
@@ -12,9 +12,11 @@ extends "res://game/main.gd"
 ##   --say "右三"          開場先送一句
 ##   --screenshot out.png [--frames 300] [--events]（結束時印出車手事件）
 ##   --nlu laya [--nlu_url http://127.0.0.1:8765]  用 Laya 解析（先開 nlu/server.py）
-## 其他（--bench、--parsetest、--datagen …）沿用 main.gd。
-
-const CLI_MODES := ["datagen", "selftest", "trackinfo", "bench", "parsetest"]
+##
+## 命令列工具（不開畫面，加 --headless）：
+##   --bench [--seed 2] [--ai 3] [--only oracle]   不同品質路書的圈速比較（rally_bench.gd）
+##   --parsetest [--parsefile in.txt --parseout out.jsonl]   規則解析器自我測試／批次解析
+##   --trackinfo [--seed 2]                          印出賽道資訊
 const SPEECH_SECONDS := 3.5
 const PREDICT_SECONDS := 8.0
 const PREDICT_EVERY_MS := 120  ## 預測路線多久更新一次（真實時間）
@@ -39,6 +41,15 @@ var _plan_view := 0.0  ## 0 = 貼近車子，1 = 打字時拉高往前看
 var _predicted_crash := false
 var track_seed := 2
 
+var track: Track
+var car: CarSim
+var car_node: Node3D
+var front_wheels: Array[Node3D] = []
+var cam: Camera3D
+var cam_yaw := 0.0
+var chase_cam := true
+var hud_info: Label
+
 var notes_label: Label
 var speech_label: Label
 var parse_label: Label
@@ -57,10 +68,9 @@ var _laps_logged := 0
 
 func _ready() -> void:
 	var args := _parse_args(OS.get_cmdline_user_args())
-	for m in CLI_MODES:
-		if args.has(m):
-			super()
-			return
+	if _run_cli(args):
+		get_tree().quit()
+		return
 	if args.has("classic"):
 		track = Track.new()
 		track_seed = -1
@@ -200,7 +210,12 @@ func _process(delta: float) -> void:
 	# 子彈時間：正在打字（輸入框有字，或輸入法正在選字）時，時間變得非常慢
 	var typing := input_box.has_focus() and (not input_box.text.is_empty() or input_box.has_ime_text())
 	Engine.time_scale = SLOWMO if typing or nlu.busy() else 1.0  # 等模型回覆時也維持子彈時間
-	super(delta)
+	car_node.position = Vector3(car.pos.x, 0, car.pos.y)
+	car_node.rotation.y = car.yaw
+	for w in front_wheels:
+		w.rotation.y = -car.wheel_angle()
+	_update_camera(delta)
+	_update_hud()
 	for k in ai_nodes.size():
 		var ac: CarSim = world.ais[k].car
 		ai_nodes[k].position = Vector3(ac.pos.x, 0, ac.pos.y)
@@ -238,10 +253,6 @@ func _input(event: InputEvent) -> void:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		KEY_ESCAPE:
 			get_tree().quit()
-
-
-func _unhandled_input(_event: InputEvent) -> void:
-	pass  # 直接操控的鍵盤指令在拉力模式不用
 
 
 # ---------- 輸入 ----------
@@ -602,3 +613,136 @@ func _screenshot(path: String, frames: int) -> void:
 		for e in driver.events:
 			print(JSON.stringify(e))
 	get_tree().quit()
+
+
+# ---------- 場景與 HUD 共用 ----------
+
+
+func _build_world() -> void:
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.55, 0.72, 0.88)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.75, 0.78, 0.85)
+	e.ambient_light_energy = 0.6
+	env.environment = e
+	add_child(env)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55, -35, 0)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 150.0
+	add_child(sun)
+
+	var view := TrackView.new()
+	add_child(view)
+	view.build(track)
+
+	cam = Camera3D.new()
+	cam.fov = 55.0
+	cam.far = 2000.0
+	add_child(cam)
+	cam.make_current()
+
+
+func _box(size: Vector3, pos: Vector3, color: Color, parent: Node3D) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.position = pos
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	mi.material_override = m
+	parent.add_child(mi)
+	return mi
+
+
+func _build_car() -> void:
+	car_node = Node3D.new()
+	add_child(car_node)
+	# 車頭朝 -z
+	_box(Vector3(1.9, 0.55, 4.2), Vector3(0, 0.55, 0), Color(0.85, 0.2, 0.15), car_node)
+	_box(Vector3(1.5, 0.45, 1.8), Vector3(0, 1.0, 0.3), Color(0.15, 0.17, 0.22), car_node)
+	_box(Vector3(1.9, 0.08, 0.5), Vector3(0, 0.95, 1.9), Color(0.1, 0.1, 0.1), car_node)  # 尾翼
+	for z in [-1.3, 1.3]:
+		for x in [-1.0, 1.0]:
+			var pivot := Node3D.new()
+			pivot.position = Vector3(x, 0.35, z)
+			car_node.add_child(pivot)
+			_box(Vector3(0.35, 0.7, 0.7), Vector3.ZERO, Color(0.05, 0.05, 0.05), pivot)
+			if z < 0:
+				front_wheels.append(pivot)
+
+
+## HUD 根節點（含中文字型）。
+func _make_hud_root() -> Control:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(["Noto Sans CJK TC", "Noto Sans TC", "Noto Sans CJK SC", "sans-serif"])
+	var theme := Theme.new()
+	theme.default_font = font
+	theme.default_font_size = 18
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = theme
+	layer.add_child(root)
+	return root
+
+
+func _panel_label(parent: Control, pos: Vector2) -> Label:
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0, 0, 0, 0.55)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(10)
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.position = pos
+	parent.add_child(panel)
+	var label := Label.new()
+	panel.add_child(label)
+	return label
+
+
+static func _fmt_time(t: float) -> String:
+	if is_inf(t):
+		return "--:--.--"
+	return "%d:%05.2f" % [int(t) / 60, fmod(t, 60.0)]
+
+
+static func _parse_args(args: PackedStringArray) -> Dictionary:
+	var out := {}
+	var i := 0
+	while i < args.size():
+		var a := args[i]
+		if a.begins_with("--"):
+			var key := a.substr(2)
+			if i + 1 < args.size() and not args[i + 1].begins_with("--"):
+				out[key] = args[i + 1]
+				i += 1
+			else:
+				out[key] = true
+		i += 1
+	return out
+
+
+## 命令列工具；有處理就回傳 true（呼叫端接著結束程式）。
+static func _run_cli(args: Dictionary) -> bool:
+	if args.has("bench"):
+		RallyBench.run(args)
+	elif args.has("parsetest"):
+		if args.has("parsefile"):
+			RallyBench.parse_file(str(args["parsefile"]), str(args.get("parseout", "user://parsed.jsonl")))
+		else:
+			RallyBench.parse_test()
+	elif args.has("trackinfo"):
+		var t := Track.generate(int(args["seed"])) if args.has("seed") else Track.new()
+		if args.has("seed"):
+			print("種子 %d" % t.seed_used)
+		print(t.summary())
+	else:
+		return false
+	return true

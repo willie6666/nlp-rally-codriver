@@ -1,6 +1,6 @@
 class_name NoteParser
 extends RefCounted
-## 規則式路書解析器（打字版，先拿來驗證玩法）。之後換成 System One 模型時，輸出格式不變。
+## 規則式路書解析器：基準線，也是 Laya 模型（nlu/）的備援。兩者輸出格式相同。
 ##
 ## parse() 回傳 Array[Dictionary]，每個元素是：
 ##   {"type": "note", "note": PaceNote}

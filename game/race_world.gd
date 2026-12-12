@@ -81,7 +81,6 @@ static func copy_car(src: CarSim, dst: CarSim) -> void:
 func clone() -> RaceWorld:
 	var w := RaceWorld.new(track, 0, false)
 	copy_car(car, w.car)
-	w.car.auto_drive = true
 	for a in ais:
 		w.ais.append(a.clone())
 	w.driver = driver.clone_onto(w.car, w.ais.map(func(x): return x.car))

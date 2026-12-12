@@ -13,7 +13,7 @@ CN_CHARS = "零〇一二兩两三四五六七八九十百"
 FULLWIDTH = str.maketrans("０１２３４５６７８９，。！？；：", "0123456789,.!?;:")
 
 # 「一點」「一下」「一直」…裡的「一」不是數字
-NOT_NUMBER_AFTER = "點点下些直樣起定邊半會"
+NOT_NUMBER_AFTER = "點点下些直樣起定邊半會側台個次"
 RE_NUM = re.compile(rf"[0-9]+|[{CN_CHARS}]+")
 
 # 子句分隔：標點、連接詞。「接」本身留在下一段開頭（表示緊接著）。
@@ -117,7 +117,7 @@ def _split_by_dirs(s: str) -> list:
         # 角度緊接方向字（「左90」）不能被當成下一段的距離：至少要留一個數字給前一段
         if m:
             head = s[a + 1:a + 1 + m.start()]
-            if re.search(r"[0-9]", head) or re.search(r"(後|過)\s*$", m.group()):
+            if re.search(r"[0-9]", head) or re.search(r"(後|過)\s*$", m.group()) or m.group().startswith("再"):
                 k = a + 1 + m.start()
         cuts.append(k)
     parts, pos = [], 0
@@ -176,6 +176,8 @@ def split(text: str) -> list:
         for s in _split_spaces(seg):
             s = _numbers_to_arabic(s)
             for p in _split_by_dirs(s):
+                if not _strip_fill(p).strip("再接著"):
+                    continue  # 只剩連接詞（「再接右60」切開後的「再」）
                 clauses.append(Clause(p, _find_numbers(p), excl))
     return clauses
 

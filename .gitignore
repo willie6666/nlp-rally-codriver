@@ -1,15 +1,12 @@
-# Godot 4+ specific ignores
+# Godot
 .godot/
 /android/
 
-# Python 虛擬環境（由 shell.nix 建立）
+# Python
 .venv/
+__pycache__/
 
-# 遊戲產生的狀態資料
+# 遊玩紀錄、產生的訓練資料、微調好的模型（都可以重新產生）
 data/*.jsonl
-
-# 舊版程式備份（改用 git 版本紀錄）
-backup/
 data/nlu/
 nlu/ckpt*/
-__pycache__/

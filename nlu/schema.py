@@ -122,7 +122,10 @@ def assemble(clauses, answers):
         roles = [(n.value, a[f"n{i}"][0]) for i, n in enumerate(c.numbers[:MAX_NUMBERS])]
         dist = next((float(v) for v, r in roles if r == "dist"), None)
         if kind == "fix":
-            out.append({"type": "fix", "fix": a["fix"][0]})
+            if a["fix"][0] == "none":
+                continue  # 判成修正、但說不出哪一種 → 當閒聊
+            else:
+                out.append({"type": "fix", "fix": a["fix"][0]})
         elif kind == "mod":
             last = next((x for x in reversed(out) if x["type"] == "note"), None)
             m = a["mod"][0]
