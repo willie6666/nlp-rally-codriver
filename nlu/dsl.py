@@ -13,6 +13,7 @@
   fix cancel | fix flip | fix tighter | fix looser | fix earlier | fix later
   fix clear            全部取消（正在做的也停），直直開
   fix straighten       打直：只停掉正在轉的彎
+  answer R @50         回答車手的問題（只有有講的部分：answer R、answer @0）
   ask                  車手回問（左還是右？）
   chat                 閒聊
 多條用「;」分開。
@@ -53,6 +54,14 @@ def parse(s):
                 note["dir"] = {"L": 1, "R": -1}.get(t[1], 0)
                 note["dist"], note["after_prev"] = _when(t[2])
             out.append({"type": "note", "note": note})
+        elif k == "answer":
+            a = {"type": "answer"}
+            for x in t[1:]:
+                if x in ("L", "R"):
+                    a["dir"] = 1 if x == "L" else -1
+                elif x.startswith("@"):
+                    a["dist"] = float(x[1:])
+            out.append(a)
         elif k in ("cmd", "fix"):
             out.append({"type": k, k: t[1]})
         elif k == "ask":
@@ -88,6 +97,13 @@ def show(actions):
                 parts.append("straight")
             if n.get("replace"):
                 parts[-1] += " replace"
+        elif x["type"] == "answer":
+            p = ["answer"]
+            if "dir" in x:
+                p.append("L" if x["dir"] > 0 else "R")
+            if "dist" in x:
+                p.append(f"@{x['dist']:g}")
+            parts.append(" ".join(p))
         elif x["type"] in ("cmd", "fix"):
             parts.append(f"{x['type']} {x[x['type']]}")
         else:

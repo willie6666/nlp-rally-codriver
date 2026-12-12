@@ -1,0 +1,44 @@
+# 第三版保留評測句：在產生 v3 訓練資料之前寫的，之後不照錯誤改資料。第三欄 = 車手剛問了什麼（dir／dist）。
+前面要右轉	turn R ? @50
+等等往左轉	turn L ? @100
+待會右轉喔	turn R ? @100
+前方左彎	turn L ? @50
+等一下右邊急彎	turn R 90 @100
+現在左轉	turn L ? @0
+再多轉一點	fix tighter
+多一點點	fix tighter
+轉太多了少一點	fix looser
+少很多	fix looser; fix looser
+多轉很多	fix tighter; fix tighter
+遠一點再轉	fix later
+再遠一點點	fix later
+近一點	fix earlier
+早一點點轉	fix earlier
+晚一點才轉	fix later
+近一點再左轉	fix earlier
+遠很多	fix later; fix later
+方向盤打直	fix straighten
+回正一下	fix straighten
+拉直拉直	fix straighten
+全部都不要了	fix clear
+剛剛講的都取消	fix clear
+改右邊60	turn R 60 @- replace
+不對，改成左45	turn L 45 @- replace
+換成150後右轉	turn R ? @150 replace
+改成靠左一點	lane L 1.5 @0 replace
+改從右邊超	pass R @0 replace
+現在	answer @0	dist
+就現在	answer @0	dist
+前面	answer @50	dist
+等一下	answer @100	dist
+0	answer @0	dist
+八十	answer @80	dist
+大概一百五	answer @150	dist
+馬上啦	answer @0	dist
+前面右轉	turn R ? @50	dist
+右	answer R	dir
+左邊	answer L	dir
+往右	answer R	dir
+右邊啦	answer R	dir
+左 前面	answer L @50	dir
+煞車	cmd brake_hard	dir

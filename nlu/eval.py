@@ -26,19 +26,19 @@ def load_tsv(path):
     for line in open(path):
         if line.startswith("#") or not line.strip():
             continue
-        text, gold = line.rstrip("\n").split("\t")
-        cases.append((text, dsl.parse(gold)))
+        cols = line.rstrip("\n").split("\t")
+        cases.append((cols[0], dsl.parse(cols[1]), cols[2] if len(cols) > 2 and cols[2] else None))
     return cases
 
 
 def load_jsonl(path):
-    return [(d["text"], d["gold"]) for d in map(json.loads, open(path))]
+    return [(d["text"], d["gold"], d.get("asked")) for d in map(json.loads, open(path))]
 
 
-def rule_parse(texts):
+def rule_parse(cases):
     with tempfile.TemporaryDirectory() as td:
         inp, out = Path(td) / "in.txt", Path(td) / "out.jsonl"
-        inp.write_text("\n".join(texts) + "\n")
+        inp.write_text("".join(f"{t}\t{a or ''}\n" for t, _, a in cases))
         subprocess.run(["godot", "--headless", "--path", str(ROOT), "--", "--parsetest",
                         "--parsefile", str(inp), "--parseout", str(out)],
                        check=True, capture_output=True)
@@ -47,10 +47,12 @@ def rule_parse(texts):
 
 def kind_of(gold):
     kinds = {x["note"]["kind"] if x["type"] == "note" else x["type"] for x in gold}
+    if len(kinds) == 1 and "fix" in kinds:
+        return "修正"
     if len(gold) > 1:
         return "多條"
     return {"corner": "轉彎", "lane": "平移", "pass": "超車", "straight": "直線", "cmd": "速度",
-            "fix": "修正", "chat": "閒聊", "ask": "回問"}.get(kinds.pop(), "其他")
+            "fix": "修正", "chat": "閒聊", "ask": "回問", "answer": "回答"}.get(kinds.pop(), "其他")
 
 
 def main():
@@ -61,15 +63,14 @@ def main():
     ap.add_argument("--show", action="store_true")
     args = ap.parse_args()
     cases = load_jsonl(args.synthetic) if args.synthetic else load_tsv(args.tsv)
-    texts = [t for t, _ in cases]
-    rule = rule_parse(texts)
+    rule = rule_parse(cases)
     model = LayaNLU(args.ckpt)
-    laya_out = [model.parse(t) for t in texts]
+    laya_out = [model.parse(t, a) for t, _, a in cases]
 
     by_kind = {}
     ms = []
     wrong = []
-    for (text, gold), r, l in zip(cases, rule, laya_out):
+    for (text, gold, asked), r, l in zip(cases, rule, laya_out):
         g = schema.canon(gold)
         ok_r = schema.canon(r) == g
         ok_l = schema.canon(l["actions"]) == g
@@ -80,7 +81,7 @@ def main():
         s[1] += ok_r
         s[2] += ok_l
         if not ok_l or not ok_r:
-            wrong.append((text, dsl.show(gold), dsl.show(r) if not ok_r else "✓", dsl.show(l["actions"]) if not ok_l else "✓"))
+            wrong.append((text + (f"（車手問 {asked}）" if asked else ""), dsl.show(gold), dsl.show(r) if not ok_r else "✓", dsl.show(l["actions"]) if not ok_l else "✓"))
 
     n = len(cases)
     tot_r = sum(v[1] for v in by_kind.values())

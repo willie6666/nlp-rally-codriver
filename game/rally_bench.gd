@@ -61,13 +61,14 @@ static func parse_file(inp: String, outp: String) -> void:
 		var line := f.get_line()
 		if line.strip_edges().is_empty():
 			continue
+		var cols := line.split("\t")
 		var acts := []
-		for a in NoteParser.parse(line):
+		for a in NoteParser.parse_with_question(cols[0], cols[1] if cols.size() > 1 else ""):
 			var d: Dictionary = a.duplicate()
 			if d.has("note"):
 				d["note"] = d["note"].to_dict()
 			acts.append(d)
-		o.store_line(JSON.stringify({"text": line, "actions": acts}))
+		o.store_line(JSON.stringify({"text": cols[0], "actions": acts}))
 	o.close()
 
 

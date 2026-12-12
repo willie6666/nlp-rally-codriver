@@ -23,60 +23,6 @@ FILLERS = set("啦喔欸耶呀啊阿吧嘛哦呢嗯唷 ")
 DIRS = "左右"
 
 
-# 「不要轉了」「改直走」：全部取消（規則判斷，不問模型）；「改成右40」：後面的指令取代上一條
-CLEAR_WORDS = ("不要轉", "別轉", "不轉了", "改直走", "直走", "全部取消", "都取消", "通通取消", "全取消")
-# 「打直」：只停掉正在轉的彎
-STRAIGHTEN_WORDS = ("打直", "拉直", "回正", "擺正", "轉正", "別再轉", "不要再轉", "停止轉", "停轉")
-RE_REPLACE = re.compile(r"^(?:不是[，,]?\s*)?(?:改成|改為|換成|改)")
-
-
-# 沒講數字的距離 → 固定預設值（和 game/note_parser.gd 的 VAGUE_DIST 一樣）
-VAGUE_DIST = (("等一下", 100.0), ("等等", 100.0), ("待會", 100.0), ("再過去", 100.0),
-              ("前面", 50.0), ("前方", 50.0), ("前頭", 50.0))
-# 整句只有微調詞（和 game/note_parser.gd 的 NUDGE_WORDS 一樣）
-NUDGE_WORDS = (
-    ("tighter", ("多轉一點", "轉多一點", "多一點", "多一些", "多點", "不夠")),
-    ("looser", ("少轉一點", "轉少一點", "少一點", "少一些", "少點", "太多了", "太多")),
-    ("later", ("遠一點", "遠一些", "遠點", "過去一點", "晚一點", "晚點")),
-    ("earlier", ("近一點", "近一些", "近點", "早一點", "早點")),
-)
-NUDGE_BIG = {"tighter": "多很多", "looser": "少很多", "later": "遠很多", "earlier": "近很多"}
-NUDGE_FILLER = "左右邊轉彎就才再後的要那個啦喔欸吧呀啊阿嘛哦一下，,。.！!？? "
-
-
-def vague_dist(text):
-    return next((d for w, d in VAGUE_DIST if w in text), None)
-
-
-def nudge(text):
-    """整句只有微調詞 →「多一點」「遠一點後才右轉」→ [fix...]（「很多」放兩次）；不是就回傳 []。"""
-    rest, out = text.strip(), []
-    for fix, words in NUDGE_WORDS:
-        n = 0
-        if NUDGE_BIG[fix] in rest:
-            rest, n = rest.replace(NUDGE_BIG[fix], " "), 2
-        for w in words:
-            if w in rest:
-                rest, n = rest.replace(w, " "), max(n, 1)
-        out += [{"type": "fix", "fix": fix}] * n
-    for ch in NUDGE_FILLER:
-        rest = rest.replace(ch, "")
-    return out if not rest else []
-
-
-def edit_intent(text: str):
-    """回傳 ("straighten", text)、("clear", text)、("replace", 去掉「改成」的 text) 或 (None, text)。"""
-    t = text.strip()
-    if any(w in t for w in STRAIGHTEN_WORDS):
-        return "straighten", t
-    if any(w in t for w in CLEAR_WORDS):
-        return "clear", t
-    m = RE_REPLACE.match(t)
-    if m:
-        return "replace", t[m.end():]
-    return None, t
-
-
 @dataclass
 class Number:
     value: int

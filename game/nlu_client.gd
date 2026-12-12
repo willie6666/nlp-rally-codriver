@@ -112,12 +112,13 @@ func busy() -> bool:
 	return _busy or not _queue.is_empty()
 
 
-func parse(text: String, cb: Callable) -> void:
+## asked = 車手剛問的（"dir"／"dist"，沒有就 ""），模型會判斷這句是回答還是新的指令。
+func parse(text: String, cb: Callable, asked := "") -> void:
 	if not server_ready():
 		ensure_server()
 		cb.call(false, [], {"error": status_text() if server != Server.UNKNOWN else "NLU 服務沒開", "ms": 0})
 		return
-	_queue.append([text, cb])
+	_queue.append([text, cb, asked])
 	_next()
 
 
@@ -129,7 +130,7 @@ func _next() -> void:
 	_busy = true
 	_t0 = Time.get_ticks_msec()
 	var err := _http.request(url + "/parse", ["Content-Type: application/json"], HTTPClient.METHOD_POST,
-		JSON.stringify({"text": item[0]}))
+		JSON.stringify({"text": item[0], "asked": item[2] if not item[2].is_empty() else null}))
 	if err != OK:
 		_finish(false, [], {"error": "連不上 NLU 服務（%s）" % error_string(err)})
 

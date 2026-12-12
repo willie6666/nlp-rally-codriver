@@ -231,6 +231,23 @@ static func _parse(text: String) -> Array:
 	return out
 
 
+## 車手剛問了 slot（dir／dist）時的規則解析：簡短回答 → [{"type": "answer", ...}]，不然照一般解析。
+## note = 車手手上那條；評測時沒有就用一條空白轉彎。
+static func parse_with_question(text: String, slot: String, note: PaceNote = null) -> Array:
+	if slot.is_empty():
+		return parse(text)
+	if note == null:
+		note = PaceNote.new()
+		note.dir = 0 if slot == "dir" else 1
+		note.angle_given = false
+		note.dist = -1.0
+	var ans := parse_answer(text, note, slot)
+	if ans.is_empty():
+		return parse(text)
+	ans["type"] = "answer"
+	return [ans]
+
+
 ## 整句只有微調詞 → [{fix}...]（「很多」放兩次）；不是就回傳 []。
 static func nudge(text: String) -> Array:
 	var rest := text.strip_edges()
@@ -536,7 +553,7 @@ static func describe(actions: Array) -> String:
 	const CMD_ZH := {"brake_hard": "急煞", "stop": "停車", "slow": "減速", "go": "加速",
 		"nudge_left": "往左偏", "nudge_right": "往右偏"}
 	const FIX_ZH := {"straighten": "打直（停掉正在轉的彎）", "clear": "全部取消、直直開", "cancel": "取消上一條", "flip": "上一條左右對調", "tighter": "上一條角度加大", "looser": "上一條角度減小",
-		"earlier": "上一條提早 10 m", "later": "上一條延後 10 m"}
+		"earlier": "上一條提早 15 m", "later": "上一條延後 15 m"}
 	var parts: Array[String] = []
 	for a in actions:
 		match a["type"]:
@@ -550,4 +567,11 @@ static func describe(actions: Array) -> String:
 				parts.append("（沒聽懂，當作閒聊）")
 			"ask":
 				parts.append("（車手回問：%s）" % a.get("say", ""))
+			"answer":
+				var p := []
+				if a.has("dir"):
+					p.append("左" if a["dir"] > 0 else "右")
+				if a.has("dist"):
+					p.append("馬上" if a["dist"] == 0.0 else "%d m 後" % roundi(a["dist"]))
+				parts.append("回答［%s］" % "、".join(p))
 	return "、".join(parts)

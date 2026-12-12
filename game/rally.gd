@@ -278,17 +278,10 @@ func _submit(text: String, by_demo := false) -> void:
 	if text.is_empty():
 		return
 	var context := _gold_context()  # 說出口的當下（模型回覆前）
-	# 車手在等回答：簡短的回答直接補進去（不經過解析器）
-	if driver.asking() and not by_demo:
-		var ans := NoteParser.parse_answer(text, driver.question_note(), driver.question["slot"])
-		if not ans.is_empty():
-			var asked: String = driver.question["slot"]
-			driver.answer(ans)
-			parse_label.text = "［回答］「%s」→ %s" % [text, _answer_text(ans)]
-			_write_log({"kind": "input", "text": text, "parser": "answer", "asked": asked, "answer": ans,
-				"context": context})
-			return
-	var rule := NoteParser.parse(text)
+	# 車手在等回答：規則版先試著當成簡短回答；Laya 版把問題一起送給模型判斷
+	var asked: String = driver.question["slot"] if driver.asking() and not by_demo else ""
+	var rule := NoteParser.parse_with_question(text, asked, driver.question_note() if not asked.is_empty() else null)
+	context["asked"] = asked
 	if nlu_mode != "laya" or by_demo:
 		_apply(text, rule, "rule", context, {})
 		return
@@ -301,18 +294,7 @@ func _submit(text: String, by_demo := false) -> void:
 			_apply(text, acts, "laya", context, info, rule)
 		else:
 			_nlu_status = "%s → 改用規則" % info.get("error", "失敗")
-			_apply(text, rule, "rule_fallback", context, info))
-
-
-func _answer_text(ans: Dictionary) -> String:
-	var parts := []
-	if ans.has("dir"):
-		parts.append("左" if ans["dir"] > 0 else "右")
-	if ans.has("angle"):
-		parts.append("%d 度" % ans["angle"])
-	if ans.has("dist"):
-		parts.append("馬上" if ans["dist"] == 0.0 else "%d m 後" % roundi(ans["dist"]))
-	return "補上 " + "、".join(parts)
+			_apply(text, rule, "rule_fallback", context, info), asked)
 
 
 func _apply(text: String, actions: Array, parser: String, context: Dictionary, info: Dictionary, rule := []) -> void:

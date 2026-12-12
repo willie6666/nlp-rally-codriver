@@ -121,6 +121,11 @@ func _run(actions: Array, prev_end: float) -> void:
 				_say("蛤？")
 			"ask":
 				_say(str(a.get("say", "蛤？")))
+			"answer":
+				if asking():
+					answer(a)
+					return  # 回答之後的東西由 answer() 接著做
+				_say("蛤？我又沒問")
 
 
 ## 還缺什麼：「dir」左右、「angle」角度（轉彎）、「dist」距離；都有了回傳 ""。

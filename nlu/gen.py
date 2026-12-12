@@ -87,22 +87,48 @@ def rand_angle():
     return R.randrange(10, 175, 5)
 
 
-def dist_text(slots):
+def dist_text(slots, lab=None):
     d = rand_dist()
     n = num(d, "dist", slots)
-    return wpick([
+    t = wpick([
         (f"{n}後", 5), (f"{n}公尺後", 2), (f"{n}米後", 1), (f"{n}m後", 0.5), (f"再{n}", 1.5),
         (f"{n}之後", 1), (f"過{n}", 0.5), (f"大概{n}後", 0.5), (f"{n} ", 1.5), (f"再{n}公尺", 0.7),
         (f"{n}以後", 0.5), (f"等一下{n}後", 0.3), (f"前面{n}", 0.4),
     ])
+    if lab is not None:  # 有數字時數字優先，但詞還是照實標
+        lab["when"] = "soon" if t.startswith("等一下") else ("ahead" if t.startswith("前面") else "none")
+    return t
 
 
 NOW_WORDS = ["現在", "馬上", "立刻", "直接", "這裡"]
+AHEAD_WORDS = ["前面", "前方", "前頭", "前面要", "在前面", "前面那邊"]
+SOON_WORDS = ["等一下", "待會", "等等", "待會兒", "再過去", "等下", "晚點"]
+REPLACE_WORDS = ["改成", "換成", "改", "改為", "改成要", "那改成", "改一下", "換"]
+
+
+def when_text(lab, first):
+    """沒有數字的時機詞：現在／前面／等一下。回傳文字（可能空）。"""
+    r = R.random()
+    if r < 0.35 and first:
+        lab["when"] = "now"
+        return R.choice(NOW_WORDS)
+    if r < 0.7:
+        lab["when"] = "ahead"
+        return R.choice(AHEAD_WORDS)
+    lab["when"] = "soon"
+    return R.choice(SOON_WORDS)
+
+
+def maybe_replace(text, lab, first):
+    if first and R.random() < 0.08:
+        lab["edit"] = "replace"
+        return R.choice(REPLACE_WORDS) + text
+    return text
 
 
 def blank():
     return {"kind": "chat", "dir": "none", "angle_word": "none", "lane_size": "normal",
-            "mod": "none", "fix": "none", "now": "no"}
+            "mod": "none", "fix": "none", "fix_size": "normal", "when": "none", "edit": "new"}
 
 
 # ---------------------------------------------------------------- 各種子句
@@ -117,15 +143,14 @@ def c_corner(first):
     slots = []
     if R.random() < 0.06:  # 沒講方向（車手會回問）
         lab["dir"] = "none"
-        pre_txt = dist_text(slots) if R.random() < 0.4 else ""
+        pre_txt = dist_text(slots, lab) if R.random() < 0.4 else ""
         return pre_txt + R.choice(["轉", "轉彎", "要轉了", "準備轉", "彎", "轉轉轉", "快轉", "該轉了"]), lab, slots
     pre_txt = ""
     r = R.random()
-    if r < 0.6:
-        pre_txt = dist_text(slots)
-    elif r < 0.75 and first:
-        pre_txt = R.choice(NOW_WORDS)
-        lab["now"] = "yes"
+    if r < 0.5:
+        pre_txt = dist_text(slots, lab)
+    elif r < 0.8:
+        pre_txt = when_text(lab, first)
     # 角度：數字、形容詞，或都沒有
     r = R.random()
     if r < 0.65:
@@ -154,7 +179,7 @@ def c_corner(first):
                              ("dont_cut", ["別切", "不要切"]), ("caution", ["小心", "注意"])])
         lab["mod"] = m
         mod = R.choice(words)
-    text = pre_txt + turn + mod
+    text = maybe_replace(pre_txt + turn + mod, lab, first)
     return text, lab, slots
 
 
@@ -175,10 +200,10 @@ def c_lane(first):
         return v, lab, slots
     pre_txt = ""
     if R.random() < 0.35:
-        pre_txt = dist_text(slots)
+        pre_txt = dist_text(slots, lab)
     elif R.random() < 0.15 and first:
         pre_txt = R.choice(NOW_WORDS)
-        lab["now"] = "yes"
+        lab["when"] = "now"
     verb = wpick([(f"靠{s}", 5), (f"往{s}移", 1.5), (f"偏{s}", 1.5), (f"往{s}", 1), (f"{s}移", 1),
                   (f"換到{s}邊", 0.7), (f"切到{s}邊", 0.5), (f"{s}邊靠", 1), (f"靠{s}邊", 1.5), (f"往{s}邊靠", 0.7)])
     r = R.random()
@@ -201,14 +226,15 @@ def c_lane(first):
     if not slots and R.random() < 0.12:
         text = s * R.choice([1, 2, 3]) + R.choice(["", "邊", ""])
         lab["lane_size"] = "small"
-    return text, lab, slots
+        return text, lab, slots
+    return maybe_replace(text, lab, first), lab, slots
 
 
 def c_pass(first):
     lab = blank()
     lab["kind"] = "pass"
     slots = []
-    pre_txt = dist_text(slots) if R.random() < 0.2 else ""
+    pre_txt = dist_text(slots, lab) if R.random() < 0.2 else ""
     if R.random() < 0.85:
         side = R.choice(["left", "right"])
         lab["dir"] = side
@@ -217,7 +243,7 @@ def c_pass(first):
                    (f"{s}邊超車", 2), (f"走{s}邊超過他", 1), (f"從{s}超越", 0.7), (f"{s}側超前", 0.5)])
     else:
         v = pick("超車", "超過去", "超他", "超過前面那台", "超前")
-    return pre_txt + v, lab, slots
+    return maybe_replace(pre_txt + v, lab, first), lab, slots
 
 
 def c_simple(kind, words):
@@ -229,22 +255,75 @@ def c_simple(kind, words):
 def c_fix(first):
     lab = blank()
     lab["kind"] = "fix"
-    f, words = R.choice([
+    side = R.choice(["left", "right"])
+    sd = SIDE[side]
+    f, words, big = R.choice([
         ("cancel", ["不是", "不是啦", "錯了", "取消", "算了", "講錯了", "說錯", "剛剛那個不算", "不對不對",
-                    "那句不算", "剛才的作廢", "收回", "剛剛的不要"]),
+                    "那句不算", "剛才的作廢", "收回", "剛剛的不要", "不對"], []),
         ("flip", ["反了", "相反", "另一邊啦", "反過來", "方向反了", "反了反了", "是另一邊", "錯邊了", "邊反了",
-                  "不對是另一側", "左右弄反了"]),
+                  "不對是另一側", "左右弄反了"], []),
         ("tighter", ["更急", "再急一點", "轉多一點", "多轉一點", "角度大一點", "比較急", "再多轉",
-                     "轉不夠", "轉太小", "還不夠轉", "少轉了", "不夠急"]),
+                     "轉不夠", "轉太小", "還不夠轉", "少轉了", "不夠急", "多一點", "再多一點", "多一些", "多點",
+                     "不夠", "還不夠", f"{sd}轉多一點", "再多一點點", "多一點點"],
+         ["多很多", "多轉很多", "再多很多", "多轉超多", "差很多再多轉"]),
         ("looser", ["沒那麼急", "緩一點", "轉少一點", "少轉一點", "角度小一點", "比較緩", "沒那麼多",
-                    "轉超過了", "轉過頭了", "轉太大", "多轉了", "太急了"]),
-        ("earlier", ["早一點", "提早", "早點", "再早一點", "要早點轉", "提早一點",
-                     "轉得太晚", "晚了", "太慢轉了", "轉太晚了"]),
-        ("later", ["晚一點", "晚點", "延後", "再晚一點", "晚點轉", "等一下再轉",
-                   "轉得太早", "早了", "太早了", "轉太早了"]),
+                    "轉超過了", "轉過頭了", "轉太大", "多轉了", "太急了", "少一點", "少一些", "少點", "太多了",
+                    "轉太多", "再少一點", f"{sd}轉少一點", "少一點點"],
+         ["少很多", "少轉很多", "轉太多了少很多", "少超多"]),
+        ("earlier", ["早一點", "提早", "早點", "再早一點", "要早點轉", "提早一點", "轉得太晚", "晚了",
+                     "太慢轉了", "轉太晚了", "近一點", "再近一點", "近一點就轉", f"近一點就{sd}轉", "近一些",
+                     "近點", f"早一點{sd}轉"],
+         ["近很多", "早很多", "近超多"]),
+        ("later", ["晚一點", "晚點", "延後", "再晚一點", "晚點轉", "等一下再轉", "轉得太早", "早了", "太早了",
+                   "轉太早了", "遠一點", "再遠一點", "遠一點再轉", f"遠一點後才{sd}轉", "遠一些", "遠點",
+                   "過去一點再轉", f"晚一點才{sd}轉"],
+         ["遠很多", "晚很多", "遠超多", "再遠很多"]),
+        ("straighten", ["打直", "回正", "拉直", "擺正", "方向盤打直", "別再轉了", "不要再轉", "停止轉彎", "轉正",
+                        "打直打直", "回正回正", "先打直", "車頭擺正", "別轉了打直"], []),
+        ("clear", ["不要轉了", "改直走", "全部取消", "都取消", "通通不要", "全部不要了", "剛剛的全部取消",
+                   "直走就好", "全部作廢", "剛剛說的都不算", "都不要轉"], []),
     ])
     lab["fix"] = f
-    return R.choice(words), lab, []
+    if big and R.random() < 0.3:
+        lab["fix_size"] = "big"
+        t = R.choice(big)
+    else:
+        t = R.choice(words)
+    if sd in t:
+        lab["dir"] = side
+    return t, lab, []
+
+
+def c_answer(asked):
+    """回答車手剛問的：asked = "dir"（左還是右？）或 "dist"（什麼時候轉？）。"""
+    lab = blank()
+    lab["kind"] = "answer"
+    slots = []
+    if asked == "dir":
+        side = R.choice(["left", "right"])
+        lab["dir"] = side
+        sd = SIDE[side]
+        t = R.choice([sd, f"{sd}邊", f"往{sd}", f"{sd}啦", f"{sd}邊啦", f"{sd}轉", f"往{sd}邊", f"是{sd}",
+                      f"{sd}{sd}", f"{sd}邊喔"])
+        parts = [(t, lab, slots)]
+        if R.random() < 0.25:  # 順便講什麼時候（切開後是第二段回答）
+            lab2, slots2 = dict(blank(), kind="answer"), []
+            if R.random() < 0.5:
+                t2 = when_text(lab2, True)
+            else:
+                n = num(rand_dist(), "dist", slots2)
+                t2 = R.choice([f"{n}後", f"再{n}", f"{n}公尺後"])
+            parts.append((t2, lab2, slots2))
+        return parts
+    if R.random() < 0.55:
+        w = when_text(lab, True)
+        t = w + R.choice(["", "", "啦", "喔", "就好", "吧"]) if R.random() < 0.8 else R.choice(["就", "就是"]) + w
+        return [(t, lab, slots)]
+    if R.random() < 0.12:
+        slots.append((0, "dist"))
+        return [("0", lab, slots)]
+    n = num(rand_dist(), "dist", slots)
+    return [(R.choice([n, f"{n}後", f"大概{n}", f"{n}公尺", f"再{n}", f"{n}米後", f"{n}左右"]), lab, slots)]
 
 
 def c_mod(first):
@@ -283,7 +362,11 @@ KINDS = [
 FILL_END = ["", "", "", "喔", "啦", "！", "欸", "吧"]
 
 
-def utterance():
+def utterance(asked=None):
+    if asked and R.random() < 0.6:
+        parts = c_answer(asked)
+        text = R.choice([" ", "，"]).join(t for t, _, _ in parts) + R.choice(FILL_END)
+        return text, parts
     n = R.choices([1, 2, 3], [0.6, 0.3, 0.1])[0]
     parts = []
     for i in range(n):
@@ -296,6 +379,8 @@ def utterance():
     if last and last[1]["kind"] == "corner" and last[1]["dir"] != "none" and not any(r == "dist" for _, r in last[2]):
         if R.random() < 0.15:
             parts.append(c_dist(False))
+    if parts and parts[0][1]["edit"] == "replace" and R.random() < 0.3:
+        parts.insert(0, (R.choice(["不是", "不對", "錯了", "不是啦"]), dict(blank(), kind="fix", fix="cancel"), []))
     text = ""
     for i, (t, lab, slots) in enumerate(parts):
         if i > 0:
@@ -308,7 +393,7 @@ def utterance():
     return text, parts
 
 
-def to_rows(text, parts):
+def to_rows(text, parts, asked=None):
     """切開後對得上才回傳 rows；對不上回傳 None。"""
     clauses = pre.split(text)
     if len(clauses) != len(parts):
@@ -323,7 +408,7 @@ def to_rows(text, parts):
         exp = dict(lab)
         for i, (_, role) in enumerate(slots):
             exp[f"n{i}"] = role
-        rows.append({"state": schema.state(c, utt), "questions": schema.questions(c), "expected": exp})
+        rows.append({"state": schema.state(c, utt, asked), "questions": schema.questions(c), "expected": exp})
     return rows
 
 
@@ -344,6 +429,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", required=True)
     ap.add_argument("--utterances", help="另外存整句和標準答案（評測用）")
+    ap.add_argument("--asked", type=float, default=0.25, help="多少比例的句子是在車手問了問題之後說的")
     args = ap.parse_args()
     R.seed(args.seed)
     out = Path(args.out)
@@ -353,10 +439,11 @@ def main():
     utt_f = open(args.utterances, "w") if args.utterances else None
     with out.open("w") as f:
         while ok < args.n:
-            text, parts = utterance()
+            asked = R.choice(["dir", "dist"]) if R.random() < args.asked else None
+            text, parts = utterance(asked)
             if not parts:
                 continue
-            rows = to_rows(text, parts)
+            rows = to_rows(text, parts, asked)
             if rows is None:
                 bad += 1
                 if len(bad_examples) < 15:
@@ -366,7 +453,7 @@ def main():
             for r in rows:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
             if utt_f:
-                utt_f.write(json.dumps({"text": text, "gold": gold_actions(text, parts)}, ensure_ascii=False) + "\n")
+                utt_f.write(json.dumps({"text": text, "asked": asked, "gold": gold_actions(text, parts)}, ensure_ascii=False) + "\n")
     print(f"{ok} 句收下，{bad} 句切不對（{bad / (ok + bad):.1%}）")
     for t in bad_examples:
         print("  切不對：", t, "→", [c.text for c in pre.split(t)])
