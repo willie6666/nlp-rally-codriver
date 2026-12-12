@@ -235,15 +235,31 @@ unclear                 聽不出來 → 車手回問
 | Tev1 | 0.8B／4B | Qwen3.5 | — | Ollama | 附「$17 訓練自己的決策模型」教學 |
 | Wald-4B | 4B | Qwen3.5-Base | Apache-2.0 | 附伺服器（CUDA） | |
 | Phocinae-Largha | 150M | mmBERT（編碼器） | Apache-2.0 | Transformers | 中英雙語、約 20 ms；看最小能多小 |
+| **Laya**（[convaiinnovations/laya](https://huggingface.co/convaiinnovations/laya)） | 322M（multilingual）／421M | mmBERT-base／ModernBERT-large 編碼器；0.5 版的 Vega 引擎改成「凍結的 LLM 讀 + 小決策層」，讀者 0.8B–27B | Apache-2.0 | `pip install laya`，Python；附 `laya-serve` HTTP 伺服器 | 見下方 |
 | OpenJev（已測過） | 27B | — | CC BY-NC | GGUF | 舊評測 94.7%，T4 上 2.6 秒／題 |
 | LitJev／AnyJev | 任意 Qwen | — | — | 免訓練的推論技巧 | 當「原版 Qwen 直接讀選項機率」的基準 |
 
+#### Laya 特別適合這個遊戲的地方
+
+- **一次前向就回答多題**（種類、方向、角度、距離…一起問），T4 上約 33 ms，10 題一批約 72 ms；CPU 也能跑（約 0.2–0.5 秒）。
+  中文要用 `laya-multilingual`（mmBERT-base，100+ 語言）；`Router` 會依文字自動選。英文版遇到非拉丁文字會「錯得很有信心」，不能用。
+- **`prediction_set`（保形預測集合）和 `abstain`**：集合裡只有一個選項 → 直接執行；兩個以上（例如左、右都在）→
+  **車手回問「左還是右？」**。這正好是遊戲需要的「信心低就回問」，而且門檻是校準過的（預設錯誤率 < 10%）。
+- **從確認過的答案快速學**（`agent.fit` / `agent.calibrate`）：300 筆在 8 個 CPU 執行緒上 34 秒、不需要 GPU。
+  可以接 M6：玩家沒改口的句子當作確認答案、改口的當作錯誤，每玩幾圈就更新一次。
+  （注意：README 說「持續學習」本身不在套件裡，`fit` 有；要實測能做到哪。）
+- **官方微調 notebook**（Kaggle 免費 2×T4）：建資料 → 訓練 → 校準溫度 → 評測，流程完整。
+- 限制：Python 套件，不是 GGUF，遊戲要透過 `laya-serve` 的 HTTP 呼叫；編碼器版只能選、不能生成，
+  所以一樣要用第 5b 節的拆題方法。
+
 先測的順序：
-1. **本機（4070）**：有 GGUF 的 — Valen 0.8B／2B、Saina 0.8B、APUS 4B、Artemis 9B（Q4）。用 llama-server 讀選項字母的機率（沿用 `eval/sysone.py`），每個模型照它自己的 prompt 格式。
+1. **本機（4070）**：有 GGUF 的 — Valen 0.8B／2B、Saina 0.8B、APUS 4B、Artemis 9B（Q4）；
+   加上 **Laya multilingual**（小，本機 GPU／CPU 都能跑，用 `laya-serve`）。用 llama-server 讀選項字母的機率（沿用 `eval/sysone.py`），每個模型照它自己的 prompt 格式。
 2. **Colab（T4）**：只有 Transformers 權重的 — Intern-Decision、d3、Kev、pplx flash、Wald、Phocinae。
    盡量用各自附的 `/v1/systemone` 伺服器，評測端只寫一個 `/v1/systemone` 客戶端，比較公平。
 
-微調（M4）：路線 B 的首選起點是 Intern-Decision 或 Valen 的 0.8B／2B（小、有訓練程式或 GGUF），
+微調（M4）：路線 B 的首選起點是 **Laya multilingual**（最小、官方微調 notebook、能從確認答案持續更新）、
+Intern-Decision 或 Valen 的 0.8B／2B（小、有訓練程式或 GGUF），
 用第 3 節的資料轉成選擇題來訓練；和路線 A 的 Qwen 微調比。
 
 ---
