@@ -40,16 +40,16 @@
 
 整句完全正確的比例（`python nlu/eval.py`）。規則 = `note_parser.gd`。
 
-| 評測句 | 句數 | 規則 | Laya v1 | Laya v2 | Laya v3 | Laya v5 |
-|---|---|---|---|---|---|---|
-| 人寫・之前的指令（`testset_hist.tsv`，寫產生器前寫的） | 26 | 11.5% | – | – | – | **84.6%** |
-| 人寫・怎麼轉（`testset_manner.tsv`，寫產生器前寫的） | 26 | 15.4% | – | – | – | **92.3%** |
-| 人寫・v4 修正（`testset_v4.tsv`，改產生器前寫的） | 49 | 59.2% | – | – | – | **93.9%** → 95.9%*** |
-| 人寫・v3 新功能（`testset_v3.tsv`） | 43 | 79.1% | – | – | 100% | **100%** |
-| 人寫（`testset.tsv`） | 105 | 91.4% | – | 98.1% | 98.1% | **98.1%** |
-| 人寫・困難（`testset_hard.tsv`） | 40 | 52.5% | 67.5% | 87.5%* | 82.5% | 90.0%† |
-| 人寫・困難 2（`testset_hard2.tsv`） | 30 | 60.0% | 66.7% | 90.0%** | 83.3% | 93.3%† |
-| 合成（`dev_v5_utt.jsonl`，和訓練同一個產生器） | 500 | 47.6% | – | – | – | 96.6% |
+| 評測句 | 句數 | 規則 | Laya v1 | Laya v2 | Laya v3 | Laya v5 | Laya v6 |
+|---|---|---|---|---|---|---|---|
+| 人寫・之前的指令（`testset_hist.tsv`，寫產生器前寫的） | 26 | 11.5% | – | – | – | 84.6% | **92.3%** |
+| 人寫・怎麼轉（`testset_manner.tsv`，寫產生器前寫的） | 26 | 15.4% | – | – | – | **92.3%** | 88.5% |
+| 人寫・v4 修正（`testset_v4.tsv`，改產生器前寫的） | 49 | 59.2% | – | – | – | 93.9% → 95.9%*** | **98.0%** |
+| 人寫・v3 新功能（`testset_v3.tsv`） | 43 | 79.1% | – | – | 100% | 100% | 100% |
+| 人寫（`testset.tsv`） | 105 | 91.4% | – | 98.1% | 98.1% | 98.1% | 98.1% |
+| 人寫・困難（`testset_hard.tsv`） | 40 | 52.5% | 67.5% | 87.5%* | 82.5% | 90.0%† | 90.0%† |
+| 人寫・困難 2（`testset_hard2.tsv`） | 30 | 60.0% | 66.7% | 90.0%** | 83.3% | **93.3%**† | 90.0%† |
+| 合成（v5：`dev_v5_utt`；v6：`dev_v6_utt`，沒有矛盾的新產生器） | 500 | 47.6–47.8% | – | – | – | 96.6% / 98.2% | 98.0% |
 
 只看**沒在訓練資料裡一字不差出現過的句子**：v4 修正 29/32（90.6%）、之前的指令 17/21（81.0%）、怎麼轉 23/25（92.0%）。
 （「不要向右急轉好了」「稍微靠右」這類短句，產生器自己也會組出來。）
@@ -85,6 +85,19 @@
   - 「左轉四十五 慢慢的」多了一個減速：產生器把「慢慢的」同時放進減速和怎麼轉，是資料的錯
   - 「轉太兇了」
 
+**v6**（整理資料）：
+- 產生器修掉 12 組「同一段話、不同答案」的矛盾（靠邊／讓一下的平移量、「慢慢的」、單一個「右」…），
+  `gen.py` 每次產生都會檢查矛盾（`--strict` 有矛盾就失敗）。
+- **挑難題**（`mine.py`）：產生 2 萬句，讓 v5 全部答一遍，只留答錯或信心 < 0.9 的 649 句（3.2%），
+  加 2000 句隨機的舊題，共 2.4 萬題（v5 是 9.5 萬），從 v5 繼續訓練 2 輪。
+  時間：挑題約 21 分鐘（模型每秒只能答約 150 題，是瓶頸）＋ 訓練約 30 分鐘。
+- 結果和 v5 差不多：
+  - 之前的指令 +2 句、v4 修正 +1 句
+  - 怎麼轉 −1 句（「重右」→ 平移）、困難 2 −1 句
+- **舊的錯誤答案還在**：「右90，慢慢的」還是會減速、單一個「右」還是平移。
+  這種說法在 2 萬句裡很少出現，挑到的不夠，蓋不過 v5 學到的舊答案。
+  修正舊的錯誤標籤，要專門多產生那種句子，光靠挑題不夠。
+
 - **延遲**：GPU（4070）中位數約 45 ms、最慢約 200 ms（多子句）；遊戲裡加上 HTTP 來回約 100 ms。CPU 約 1.5 秒。
 - v1：6000 句（約 6.8 萬題）、3 輪；v2：8000 句（約 9 萬題）、2 輪，加了沒講方向的轉彎／平移（→ 回問）、
   抱怨式修正（「轉過頭了」= 少轉一點、「轉得太早」= 晚一點）、句尾的距離（「右90 一百」）、更多動詞與閒聊。
@@ -99,6 +112,7 @@
 | `gen.py` | 合成訓練資料：先決定答案再寫成各種說法；切句對不上的丟掉（比例會印出來） |
 | `nlu.py` | `LayaNLU.parse(text, asked=None)` |
 | `server.py` | 本機 HTTP 服務，遊戲呼叫它（`POST /parse {"text": ..., "asked": null／"dir"／"dist", "history": [...]}`） |
+| `mine.py` | 挑難題：產生一大批句子，只留目前模型答錯或沒把握的，加一些隨機舊題 |
 | `train_fast.py` | 微調（每段只訓練有關的題目、可以只跑 1 輪）；`laya-train` 也可以用 |
 | `eval.py` | 規則 vs Laya 的整句正確率（規則那邊用 Godot headless 批次解析） |
 | `testset*.tsv` | 人寫的評測句（不拿來訓練）；第三欄 = 車手剛問了什麼，第四欄 = 之前的指令（DSL） |
@@ -114,6 +128,9 @@ uv pip install "laya[serve]==0.6.0"
 python nlu/gen.py --n 11000 --seed 41 --out data/nlu/train_v5.jsonl --utterances data/nlu/train_v5_utt.jsonl
 python nlu/gen.py --n 500 --seed 42 --out data/nlu/dev_v5.jsonl --utterances data/nlu/dev_v5_utt.jsonl
 python nlu/train_fast.py --data data/nlu/train_v5.jsonl --base nlu/ckpt_v3 --out nlu/ckpt_v5 --epochs 1 --checkpointing
+# v6：從 v5 挑難題再訓練（挑題約 21 分鐘、訓練約 30 分鐘）
+python nlu/mine.py --ckpt nlu/ckpt_v5 --pool 20000 --seed 51 --replay 2000 --out data/nlu/train_v6.jsonl --hard-out data/nlu/hard_v6.jsonl
+python nlu/train_fast.py --data data/nlu/train_v6.jsonl --base nlu/ckpt_v5 --out nlu/ckpt_v6 --epochs 2 --checkpointing
 # 從頭訓練：--base $(ls -d ~/.cache/huggingface/hub/models--convaiinnovations--laya/snapshots/*/multilingual)
 
 # 評測

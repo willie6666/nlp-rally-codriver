@@ -11,6 +11,7 @@
 """
 
 import argparse
+from collections import Counter
 import json
 import random
 import sys
@@ -308,8 +309,9 @@ def c_lane(first):
     slots = []
     if R.random() < 0.06:
         lab["dir"] = "none"
-        lab["lane_size"] = R.choice(["normal", "small"])
-        return R.choice(["靠邊", "往旁邊移", "躲一下", "讓一下", "偏一點", "靠過去"]), lab, slots
+        t, lab["lane_size"] = R.choice([("靠邊", "normal"), ("往旁邊移", "normal"), ("靠過去", "normal"),
+                                        ("躲一下", "small"), ("讓一下", "small"), ("偏一點", "small")])
+        return t, lab, slots
     if R.random() < 0.3:  # 其他平移動詞（閃／貼／擠／躲 = 平移，不是轉彎）
         v = R.choice([f"躲到{s}邊", f"{s}邊讓開", f"擠到{s}邊", f"挪到{s}邊", f"{s}邊一點",
                       f"往{s}閃", f"閃{s}邊", f"{s}邊閃", f"閃到{s}邊", f"閃{s}", f"往{s}邊閃一下",
@@ -347,9 +349,10 @@ def c_lane(first):
     text = pre_txt + manner_text(lab, 0.15) + verb + tail
     # 「左左左」「右！」
     if not slots and R.random() < 0.12:
-        text = s * R.choice([1, 2, 3]) + R.choice(["", "邊", ""])
+        text = R.choice([s * 2, s * 3, s + "邊", s * 2 + "邊"])  # 單一個「右」是轉彎
         lab["lane_size"] = "small"
         lab["manner"] = "none"
+        lab["when"] = "none"
         return text, lab, slots
     return maybe_replace(text, lab, first), lab, slots
 
@@ -478,7 +481,7 @@ def c_fix(first):
         t = R.choice(big)
     else:
         t = R.choice(words)
-    if sd in t:
+    if sd in t and SIDE["left" if side == "right" else "right"] not in t:
         lab["dir"] = side
     return t, lab, []
 
@@ -523,7 +526,7 @@ def c_mod(first):
                          ("dont_cut", ["別切", "不要切", "不能切"]),
                          ("caution", ["小心", "注意", "危險", "小心喔", "注意一下"])])
     lab["mod"] = m
-    if R.random() < 0.3:  # 「右90，慢慢的」：補充怎麼轉
+    if not first and R.random() < 0.3:  # 「右90，慢慢的」：補充怎麼轉（單獨講「慢慢的」= 減速）
         lab["mod"] = "none"
         lab["manner"] = R.choice(["gentle", "sharp"])
         return R.choice(MANNER_TAIL[lab["manner"]]), lab, []
@@ -540,13 +543,16 @@ def c_dist(first):
                 f"在{n}公尺後", f"{n}", f"距離{n}"), lab, slots
 
 
+SLOW_WORDS = ["慢一點", "減速", "收油", "慢點", "放慢", "開慢一點", "太快了", "鬆油門", "放油", "油收一點",
+              "慢慢", "慢慢的", "慢慢走", "給我慢慢", "慢慢跑", "輕踩油門"]
+AMBIG_SLOW = {"慢慢", "慢慢的", "給我慢慢"}  # 接在指令後面是「怎麼轉」，只在句首當減速
+
 KINDS = [
     (c_corner, 30), (c_lane, 14), (c_pass, 6), (c_fix, 9), (c_mod, 3),
     (lambda f: c_simple("straight", ["直線", "直的", "全油", "踩到底", "直線全速", "直路", "全速"]), 3),
     (lambda f: c_simple("brake", ["煞車", "煞", "急煞", "煞煞煞", "踩煞車", "快煞車", "剎",
                                    "重煞", "用力煞", "大力踩煞車", "煞到底", "狠狠煞"]), 4),
-    (lambda f: c_simple("slow", ["慢一點", "減速", "收油", "慢點", "放慢", "開慢一點", "太快了", "鬆油門", "放油", "油收一點",
-                                  "慢慢", "慢慢的", "慢慢走", "給我慢慢", "慢慢跑", "輕踩油門"]), 4),
+    (lambda f: c_simple("slow", [w for w in SLOW_WORDS if f or w not in AMBIG_SLOW]), 4),
     (lambda f: c_simple("stop", ["停車", "停下來", "停", "停下", "先停"]), 2),
     (lambda f: c_simple("go", ["出發", "衝", "加速", "快一點", "走吧", "開車", "繼續", "快點", "催下去", "快", "油門踩下去", "全力加速", "GO",
                                 "快速前進", "快速衝過去", "迅速加速", "用力踩油門", "大力催"]), 4),
@@ -681,6 +687,21 @@ def gold_actions(text, parts):
     return schema.assemble(clauses, answers)
 
 
+def find_conflicts(rows):
+    """同一段話（單獨講、車手沒在問）卻標了不同答案 → 產生器自己矛盾。target 看清單，不算。"""
+    seen = {}
+    for r in rows:
+        st = r["state"]
+        if st["車手剛問"] != schema.ASKED[None] or st["這段"] != st["整句"]:
+            continue
+        seg = st["這段"].rstrip("喔啦！欸吧 ")
+        for k, v in r["expected"].items():
+            if k == "target":
+                continue
+            seen.setdefault((seg, k), Counter())[v] += 1
+    return {key: dict(c) for key, c in seen.items() if len(c) > 1}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=12000, help="幾句話")
@@ -688,6 +709,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--utterances", help="另外存整句和標準答案（評測用）")
     ap.add_argument("--asked", type=float, default=0.25, help="多少比例的句子是在車手問了問題之後說的")
+    ap.add_argument("--strict", action="store_true", help="標籤有矛盾就失敗")
     args = ap.parse_args()
     R.seed(args.seed)
     out = Path(args.out)
@@ -695,6 +717,7 @@ def main():
     ok = bad = 0
     bad_examples = []
     utt_f = open(args.utterances, "w") if args.utterances else None
+    all_rows = []
     with out.open("w") as f:
         while ok < args.n:
             asked = R.choice(["dir", "dist"]) if R.random() < args.asked else None
@@ -708,6 +731,7 @@ def main():
                     bad_examples.append(text)
                 continue
             ok += 1
+            all_rows += rows
             for r in rows:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
             if utt_f:
@@ -715,6 +739,12 @@ def main():
     print(f"{ok} 句收下，{bad} 句切不對（{bad / (ok + bad):.1%}）")
     for t in bad_examples:
         print("  切不對：", t, "→", [c.text for c in pre.split(t)])
+    conflicts = find_conflicts(all_rows)
+    print(f"標籤矛盾：{len(conflicts)} 組")
+    for (seg, k), c in sorted(conflicts.items(), key=lambda kv: -sum(kv[1].values()))[:20]:
+        print(f"  矛盾：「{seg}」 {k} {c}")
+    if conflicts and args.strict:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
