@@ -32,8 +32,8 @@ const OPEN_MAX := 90  ## 轉彎沒講角度：一直轉，最多轉這麼多（�
 static var OPEN_RADIUS := 15.0  ## 沒講角度時打方向盤的半徑（公尺）：賽道上 60–90 度的彎轉得過去（車手會先煞到轉得過的速度）
 const TIGHTER := 0.55  ## 一直轉的彎說「多一點」：半徑乘這個（「少一點」除這個）
 const R_STEER_MIN := 8.0  ## 打方向盤最急的半徑
-static var STEER_LAT := 0.4  ## 邊轉邊煞：快的時候先用幾成抓地力轉（剩下的給煞車），慢下來再轉急（摩擦圓）
-static var STEER_BRAKE := 1.0  ## 打方向盤時煞車上限（再乘摩擦圓剩下的）
+static var STEER_LAT := 0.5  ## 邊轉邊煞：快的時候先用幾成抓地力轉（剩下的給煞車），慢下來再轉急（摩擦圓）
+static var STEER_BRAKE := 0.6  ## 打方向盤時煞車最多踩幾成（留抓地力給轉向）
 const TEMP_HOLD := 50.0  ## 「暫時靠左」：移過去之後開這麼遠再回來
 const SETTLE_RATE := 0.06  ## 收方向盤：車子轉動（rad/s）小於這個才算穩，之後照車頭方向直開
 var a_lat_plan := 13.5  ## 轉彎速度 = sqrt(a_lat × 半徑)（前輪抓地約 16.8）
@@ -617,7 +617,8 @@ func step(dt: float) -> void:
 	var brake := clampf(-err * 0.35, 0.0, 1.0)
 	if _steer_speed() < INF:
 		# 邊轉邊煞：輪胎的抓地力要分給轉向，煞太重前輪就轉不動（還會往反方向甩）
-		brake = minf(brake, STEER_BRAKE * sqrt(maxf(1.0 - pow(a_lat / a_lat_plan, 2.0), 0.0)))
+		# 上限要固定：如果照「現在的側向加速度」算，煞死了轉不動 → 側向加速度 0 → 又允許煞死（卡住不轉）
+		brake = minf(brake, STEER_BRAKE)
 	if (t < _override_until and _override == "brake_hard") or t < _crash_until:
 		throttle = 0.0
 		brake = 1.0
