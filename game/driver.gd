@@ -452,7 +452,20 @@ func _fix(fix: String, target := 1) -> void:
 		_rebase_at_car()
 		_say("好，全部取消，直直開")
 		return
+	if fix == "cancel" and target == 0:  # 「不需要向左一點」而清單裡沒有那條：本來就不會做
+		_say("好，不做")
+		return
 	var m := _target(target)
+	if m.is_empty() and fix in ["tighter", "looser"] and target == 1 and car.time - float(_last_steer.get("t", -INF)) < RECENT_STEER:
+		# 「向右轉一點」轉完了才說「更多」：再往同一邊轉 15 度（「少一點」= 往回 15 度）
+		var n := PaceNote.new()
+		n.kind = "corner"
+		n.dir = int(_last_steer["dir"]) * (1 if fix == "tighter" else -1)
+		n.angle = FIX_ANGLE
+		n.dist = 0.0
+		_add_note(n, -1.0)
+		_say(("多一點，" if fix == "tighter" else "少一點，") + n.describe(false))
+		return
 	if m.is_empty():
 		_say("要改哪一個？")
 		return

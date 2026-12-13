@@ -1,4 +1,4 @@
-# 開發環境：Python + uv + Google Colab CLI
+# 開發環境：Python + uv + Google Colab CLI + AWS CLI
 # 用法：在專案根目錄執行 `nix-shell`
 { pkgs ? import <nixpkgs> { } }:
 
@@ -14,6 +14,7 @@ pkgs.mkShell {
     pkgs.git
     pkgs.curl
     pkgs.jq
+    pkgs.awscli2 # nlu/aws/train_aws.sh 開 GPU VM 訓練
   ];
 
   # 讓 pip/uv 裝的 manylinux wheel（numpy 等）在 NixOS 上找得到 C 函式庫

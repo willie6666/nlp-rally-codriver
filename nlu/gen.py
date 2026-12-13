@@ -483,12 +483,54 @@ def ref_fix(f, lab):
     return t, lab, slots
 
 
-def c_fix(first):
+# 「多／少」用組合產生：修飾（再、還要、更、稍微…）、動詞（轉、打、往左…）、結尾（一點、一些…）兩邊用同一組，
+# 只有「多／大／急」和「少／小／緩」不同 → 模型只能靠意思分辨，不能靠「再」這種字（v8 學成「再 = 多」：
+# 資料裡「再…多」16 句、「再…少」2 句；「更多／更少」0 句）。
+AMOUNT = {"tighter": ["多", "大", "急", "多", "大", "多"], "looser": ["少", "小", "緩", "少", "小", "少"]}
+AMOUNT_CMP = {"tighter": ["更多", "更大", "更急", "多更多"], "looser": ["更少", "更小", "更緩", "少更多"]}
+# 抱怨：說「太 X」要的是相反（「轉太少」= 多一點）
+TOO = {"tighter": ["少", "小", "不夠", "淺"], "looser": ["多", "大", "急", "過頭", "猛"]}
+AMT_PRE = ["", "", "", "再", "再", "還要", "還", "要", "稍微", "再稍微", "可以", "麻煩", "然後", "那就", "那", "再來",
+           "幫我", "再給我"]
+AMT_TAIL = ["一點", "一點", "一點點", "一些", "點", "些", "", "一點啦", "一點喔", "一下", "一些些"]
+
+
+def amount_fix(f, sd):
+    """回傳 (文字, 有沒有講方向, 是不是「很多」)。"""
+    verb = R.choice(["", "", "轉", "轉", "打", "轉得", "打得", "彎", f"往{sd}", f"向{sd}", sd, f"往{sd}轉", f"向{sd}轉",
+                     f"{sd}轉", "方向盤打", "角度", "方向", "再轉"])
+    has_dir = sd in verb
+    r = R.random()
+    if r < 0.5:  # 修飾 + 動詞 + 多／少 + 結尾：「再轉少一點」「稍微往左多一點」
+        pre = R.choice(AMT_PRE)
+        if verb.startswith("再") and pre.startswith("再"):
+            pre = ""
+        if R.random() < 0.3 and pre:  # 「轉再少一點」「往左再多一點」
+            t = verb + pre + R.choice(AMOUNT[f]) + R.choice(AMT_TAIL)
+        else:
+            t = pre + verb + R.choice(AMOUNT[f]) + R.choice(AMT_TAIL)
+        big = False
+        if R.random() < 0.15:
+            t = R.choice(AMT_PRE) + verb + R.choice(AMOUNT[f]) + R.choice(["很多", "超多", "非常多"])
+            big = True
+        return t, has_dir, big
+    if r < 0.75:  # 比較：「向左更多」「轉更少」「再更大一點」
+        t = R.choice(["", "", "再", "還要", "可以"]) + verb + R.choice(AMOUNT_CMP[f]) + R.choice(["", "", "一點", "些", "一點點"])
+        return t, has_dir, False
+    # 抱怨：「轉太少」「打得有點太大」「角度還是不夠」
+    deg = R.choice(["太", "太", "有點太", "還是太", "好像太", "也太", "實在太"])
+    too = R.choice(TOO[f])
+    t = R.choice(["", "", "你", "剛剛", "還是", "這樣"]) + verb + (("還" if R.random() < 0.5 else "") + too if too == "不夠" else deg + too) \
+        + R.choice(["", "", "了", "啦", "喔", "了啦", "欸"])
+    return t, has_dir, False
+
+
+def c_fix(first, force=None):
     lab = blank()
     lab["kind"] = "fix"
     side = R.choice(["left", "right"])
     sd = SIDE[side]
-    f, words, big = R.choice([
+    choices = [
         ("cancel", ["不是", "不是啦", "錯了", "取消", "算了", "講錯了", "說錯", "剛剛那個不算", "不對不對",
                     "那句不算", "剛才的作廢", "收回", "剛剛的不要", "不對"], []),
         ("flip", ["反了", "相反", "另一邊啦", "反過來", "方向反了", "反了反了", "是另一邊", "錯邊了", "邊反了",
@@ -516,11 +558,23 @@ def c_fix(first):
         ("back", ["回來", "回去", "回原車道", "回原本的車道", "回中間", "可以回來了", "回來吧", "回原位",
                   "回到原本的位置", "回本來那邊", "靠回來", "移回來", "回原來的線", "回來了", "好回來",
                   "可以回去了", "回到中間", "回車道"], []),
-    ])
+    ]
+    f, words, big = R.choice([c for c in choices if force is None or c[0] in force])
+    lab["fix"] = f
+    if f in ("tighter", "looser") and R.random() < 0.65:
+        if HIST and R.random() < 0.3:
+            r = ref_fix(f, lab)
+            if r:
+                return r
+        t, has_dir, is_big = amount_fix(f, sd)
+        if is_big:
+            lab["fix_size"] = "big"
+        if has_dir:
+            lab["dir"] = side
+        return t, lab, []
     if f in COMPLAINT and R.random() < 0.35:
         words = [complaint(f)]
         big = []
-    lab["fix"] = f
     if f in REF_FIX and HIST and R.random() < 0.5:
         r = ref_fix(f, lab)
         if r:
@@ -596,6 +650,62 @@ SLOW_WORDS = ["慢一點", "減速", "收油", "慢點", "放慢", "開慢一點
               "慢慢", "慢慢的", "慢慢走", "給我慢慢", "慢慢跑", "輕踩油門"]
 AMBIG_SLOW = {"慢慢", "慢慢的", "給我慢慢"}  # 接在指令後面是「怎麼轉」，只在句首當減速
 
+NEG_PRE = ["不要", "不需要", "不用", "別", "不必", "先不要", "不要再", "不要", "不需要", "不用", "別", "沒有要", "我沒要", "不想", "我不要", "用不著",
+           "沒必要", "不可以", "不能", "千萬不要", "不准", "不需要再", "你不要", "先別", "沒說要", "不用再"]
+NEG_POST = ["不需要了", "就不用了", "免了", "就算了", "先不要", "就不要了", "可以不用", "不用了", "就別了", "沒必要",
+            "就免了", "不需要", "不要啦"]
+
+
+def neg_target(kind, side, angle):
+    """說不要的指令對得上清單裡哪一條：同種類、同方向（兩邊都有明講角度但不同 = 不是那條），有好幾條取最近的。
+    回傳清單編號字串，對不上 = "0"。"""
+    for i in range(len(HIST) - 1, -1, -1):
+        h = HIST[i]
+        if h["kind"] != kind or h["dir"] != side:
+            continue
+        if kind == "corner" and angle is not None and h.get("angle_given") and h["angle"] != angle:
+            continue
+        return str(len(HIST) - i)
+    return "0"
+
+
+def c_neg(first):
+    """「不需要向左一點」「別靠右」「左轉就免了」：說不要做某個指令（否定由模型學，不是關鍵字）。
+    清單裡有對得上的 → 取消那條；沒有 → target 0（什麼都不做）。"""
+    for _ in range(10):
+        fn = R.choices([c_corner, c_lane, c_pass], [0.6, 0.3, 0.1])[0]
+        t, inner, slots = fn(False)
+        if inner["kind"] not in ("corner", "lane", "pass") or inner["dir"] == "none" or inner["edit"] != "new":
+            continue
+        if any(w in t for w in ("不要", "別", "不用", "不能")):  # 「不要切」「不用回來」：裡面自己有否定，包起來會雙重否定
+            continue
+        if R.random() < 0.7:
+            t = R.choice(NEG_PRE) + t
+        else:
+            t = t + R.choice(["", "", "的話", "那個"]) + R.choice(NEG_POST)
+        lab = dict(blank(), kind="fix", fix="cancel", dir=inner["dir"], when=inner["when"])
+        side = 1 if inner["dir"] == "left" else -1
+        angle = next((v for v, r in slots if r == "angle"), None)
+        if angle is None and inner["angle_word"] != "none":
+            angle = int(inner["angle_word"])
+        if first and R.random() < 0.5:
+            # 一半讓清單裡有那條（說「不要」最常是在取消剛講的）；只在第一段做，後面段落挑的編號才不會跑掉
+            global HIST
+            h = {"kind": inner["kind"], "dir": side, "angle": 90, "angle_given": True, "amount": 0.0,
+                 "in": 0 if R.random() < 0.25 else rand_dist()}
+            if inner["kind"] == "corner":
+                h["angle"] = angle if angle is not None else R.choice([10, 30, 45, 60, 90, 90])
+                h["angle_given"] = angle is not None or R.random() < 0.5
+            elif inner["kind"] == "lane":
+                h["amount"] = R.choice([1.5, 3.0, 3.0, 5.0])
+                h["temp"] = inner["lane_hold"] == "temp"
+            HIST.insert(R.randint(max(0, len(HIST) - 2), len(HIST)), h)
+            HIST = HIST[-schema.MAX_HISTORY:]
+        lab["target"] = neg_target(inner["kind"], side, angle)
+        return t, lab, slots
+    return c_corner(first)
+
+
 KINDS = [
     (c_corner, 30), (c_lane, 14), (c_pass, 6), (c_fix, 9), (c_mod, 3),
     (lambda f: c_simple("straight", ["直線", "直的", "全油", "踩到底", "直線全速", "直路", "全速"]), 3),
@@ -605,7 +715,8 @@ KINDS = [
     (lambda f: c_simple("stop", ["停車", "停下來", "停", "停下", "先停"]), 2),
     (lambda f: c_simple("go", ["出發", "衝", "加速", "快一點", "走吧", "開車", "繼續", "快點", "催下去", "快", "油門踩下去", "全力加速", "GO",
                                 "快速前進", "快速衝過去", "迅速加速", "用力踩油門", "大力催"]), 4),
-    (lambda f: c_simple("chat", ["讚", "好險", "你很爛欸", "哈哈", "加油", "不錯喔", "嗯", "好", "那個", "怎麼辦",
+    (lambda f: c_simple("chat", ["對", "對啊", "對對", "沒錯", "是", "是的", "嗯嗯", "對對對", "沒錯沒錯", "嗯對",
+                                 "讚", "好險", "你很爛欸", "哈哈", "加油", "不錯喔", "嗯", "好", "那個", "怎麼辦",
                                  "我看不到", "這什麼路", "太神啦", "OK", "好喔", "厲害", "蛤", "等等我想一下",
                                  "這台車好難開", "幹", "好像不太對", "你在幹嘛",
                                  "靠北", "靠夭", "你在搞什麼", "完了啦", "哇", "天啊", "還行", "好恐怖"]), 6),
@@ -630,6 +741,8 @@ def c_chat_turny(first):
 
 
 KINDS.append((c_chat_turny, 4))
+KINDS.append((c_neg, 3))
+KINDS.append((lambda f: c_fix(f, force=("tighter", "looser")), 4))  # 玩家最常講的修正：多一點／少一點
 FILL_END = ["", "", "", "喔", "啦", "！", "欸", "吧"]
 
 
