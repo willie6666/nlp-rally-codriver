@@ -12,7 +12,7 @@
 | 資料夾 | 內容 |
 |---|---|
 | [`game/`](game/README.md) | 遊戲本體（Godot 4.7，GL Compatibility）：玩法、指令、按鍵、車手、基準測試 |
-| [`nlu/`](nlu/README.md) | Laya 解析器、[逐句標註資料](nlu/hand/README.md)、微調、本機服務、評測結果與[計畫](nlu/PLAN.md) |
+| [`nlu/`](nlu/README.md) | Laya 解析器、[逐句標註資料](nlu/hand/README.md)、微調、模型服務、評測結果與[計畫](nlu/PLAN.md) |
 | `data/` | 截圖；遊玩紀錄與產生的資料（不進 git） |
 | `shell.nix` | NixOS 開發環境（Python、uv、CUDA 驅動路徑、Colab CLI） |
 
@@ -23,3 +23,23 @@ godot --path .                  # 玩（遊戲會自己啟動 NLU 服務，載�
 遊戲預設使用 **Laya v9.1**。已有預定右轉時，說「晚一點再右轉」會把原來的轉彎延後 15 公尺。
 真人語句正確率維持 95.0%，原有 14 組評測合計從 v9 的 84.3% 降到 83.0%。
 新增的轉彎時機測試從 7/16 提升到 16/16。[各組結果及限制](nlu/README.md#v91-轉彎時機)。
+
+## 分機執行
+
+遊戲可以直接連兩台主機。打字只送到 Laya，按住 V 說話時，遊戲會先把錄音送到 Qwen，再把辨識出的文字送到 Laya。
+遊戲機只需要 Godot 4.7 和專案。[準備伺服器的套件與模型](nlu/README.md#分機部署)後，在各台的專案根目錄執行下列指令，把範例 IP 換成各自主機的區網 IP。
+
+```bash
+# 主機 A（Laya）
+python nlu/server.py --no-asr --host 192.168.1.10 --port 8765
+
+# 主機 B（Qwen）
+python nlu/server.py --asr-only --host 192.168.1.11 --port 8766
+
+# 遊戲機（第一次取得專案時先匯入一次，已用編輯器開過可略過）
+godot --headless --path . --import
+godot --path . -- --nlu_url http://192.168.1.10:8765 --asr_url http://192.168.1.11:8766
+```
+
+兩個模型也能放同一台遠端主機。主機 A 執行 `python nlu/server.py --host 192.168.1.10`，遊戲機只傳 `--nlu_url http://192.168.1.10:8765`。
+服務使用明文 HTTP，沒有登入驗證。請只在可信任的區網或 VPN 內使用，防火牆只允許遊戲機連入。

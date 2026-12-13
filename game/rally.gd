@@ -2,7 +2,7 @@ extends Node3D
 ## 拉力領航模式（主場景）：玩家是領航員；車手不看路、不會自己回到路中間，只照玩家講的指令開。
 ## 打字時時間變得非常慢（子彈時間），可以看預定路線（藍色帶子＋距離刻度）決定要怎麼講。
 ## 指令用打字輸入，或按住 V 說話（Qwen3-ASR，在 nlu/server.py 裡）；
-## 語言理解只用 Laya 編碼器分類模型（nlu/server.py，遊戲會自己啟動）；沒有規則解析器。
+## 語言理解只用 Laya 編碼器分類模型（未指定網址時遊戲會自己啟動）；沒有規則解析器。
 ## 送出後子彈時間會維持到模型回覆；服務還沒好或逾時，這句就不算（打的字會放回輸入框）。
 ##
 ## 命令列（放在 -- 之後）：
@@ -12,7 +12,7 @@ extends Node3D
 ##   --at 560              從賽道 560 m 處出發
 ##   --say "右三"          開場先送一句
 ##   --screenshot out.png [--frames 300] [--events]（結束時印出車手事件）
-##   --nlu laya [--nlu_url http://127.0.0.1:8765]  用 Laya 解析（先開 nlu/server.py）
+##   --nlu_url http://192.168.1.10:8765 [--asr_url http://192.168.1.11:8766]
 ##
 ## 命令列工具（不開畫面，加 --headless）：
 ##   --bench [--seed 2] [--ai 3] [--only oracle]   不同品質路書的圈速比較（rally_bench.gd）
@@ -98,13 +98,12 @@ func _ready() -> void:
 		ai_nodes.append(_make_kart(a.color))
 	_build_path_preview()
 	_build_rally_hud()
-	nlu = NluClient.new()
+	nlu = NluClient.new(str(args.get("nlu_url", OS.get_environment("RALLY_NLU_URL"))),
+		str(args.get("asr_url", OS.get_environment("RALLY_ASR_URL"))))
 	add_child(nlu)
 	voice = Voice.new()
 	add_child(voice)
 	voice.finished.connect(_on_voice)
-	nlu.url = str(args.get("nlu_url", nlu.url))
-	nlu.ensure_server()
 	cam_yaw = car.yaw
 	if args.has("at"):
 		var i := int(float(args["at"]) / track.ds) % track.n
@@ -114,7 +113,8 @@ func _ready() -> void:
 	if args.has("demo"):
 		demo = true
 	if args.has("say"):
-		_submit(str(args["say"]))
+		nlu.laya_ready.connect(_submit.bind(str(args["say"])), CONNECT_ONE_SHOT)
+	nlu.ensure_server()
 	if args.has("keys") and next_seed < 0:  # 測試按鍵：--keys "F2@60,F5@200"（第幾幀按）
 		_press_keys_later(str(args["keys"]))
 	if args.has("type"):  # 測試子彈時間：輸入框先放著這段字
@@ -265,7 +265,7 @@ func _input(event: InputEvent) -> void:
 			chase_cam = not chase_cam
 		KEY_F5:
 			_change_track()
-		KEY_F6:  # Laya 服務啟動失敗時再試一次
+		KEY_F6:  # 重試未連上的服務
 			_nlu_status = ""
 			nlu.ensure_server()
 		KEY_F11:

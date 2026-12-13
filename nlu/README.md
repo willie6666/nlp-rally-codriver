@@ -293,7 +293,7 @@ v8 多對的是「等一下，左轉」（語音辨識加的逗號）；剩下�
 | `hand_updates/timing.jsonl`、`train_timing.py` | v9.1 轉彎時機對照句、抽樣、微調與權重平均 |
 | `gen.py`、`mine.py` | 舊實驗的合成與難題篩選工具，v9 不使用 |
 | `nlu.py` | `LayaNLU.parse(text, asked=None, history=None)`；預設 `ckpt_v91`；回傳 actions、子句、切點 |
-| `server.py` | 本機 HTTP 服務，遊戲呼叫它（`POST /parse {"text": ..., "asked": null／"dir"／"dist", "history": [...]}`） |
+| `server.py` | HTTP 服務，預設同時提供 `POST /parse` 和 `POST /asr`，也能分機部署 |
 | `asr.py` | 語音辨識：Qwen3-ASR-0.6B（transformers 內建的 `-hf` 版）＋ OpenCC 簡轉台灣繁體；server 的 `POST /asr {"wav_b64": ...}` 用它（`--no-asr` 不載入）。單獨跑：`python nlu/asr.py a.wav` |
 | `train_fast.py` | 微調（每段只訓練有關的題目、可以只跑 1 輪）；`laya-train` 也可以用 |
 | `eval.py` | Laya 的整句正確率（`--all` 全部 TSV，`--vs` 和另一個版本比） |
@@ -301,6 +301,25 @@ v8 多對的是「等一下，左轉」（語音辨識加的逗號）；剩下�
 | `aws/train_aws.sh` | 開一台 AWS GPU VM（g6e.xlarge → g5 → g6）訓練，做完刪掉；4 小時後自己關機刪除當保險 |
 | `colab/train_colab.sh` | 在 Colab A100 上訓練；拿到的 runtime 失敗時保留、重跑會接著用；檔案切 40MB 傳 |
 | `PLAN.md` | 已決定的事、接下來要做的 |
+
+## 分機部署
+
+兩台伺服器都從專案根目錄執行，先進入各自的 Python 虛擬環境（NixOS 可用 `nix-shell`）。以下以 Python 3.13 和本專案測過的 Transformers 版本為例。
+
+| 主機 | 安裝套件 | 模型 |
+|---|---|---|
+| Laya（`--no-asr`） | `uv pip install laya==0.6.0 transformers==5.27.1` | 把微調好的整個 `nlu/ckpt_v91/` 複製到這台，或用 `--ckpt` 指定路徑。Git 不含權重，尚未微調可照[跑法](#跑法)產生 |
+| Qwen（`--asr-only`） | `uv pip install torch transformers==5.27.1 numpy soundfile soxr opencc` | 預設第一次啟動會下載 `Qwen/Qwen3-ASR-0.6B-hf`，可用 `--asr-model` 指定本機模型目錄。這台不需要 Laya 或微調權重 |
+
+照[分機執行](../README.md#分機執行)啟動。每台可各自傳 `--device cpu` 或 `--device cuda`。預設只監聽 `127.0.0.1:8765`，跨機時 `--host` 填該伺服器自己的區網 IP。
+兩台都顯示「服務就緒」後，從遊戲機測試連線。
+
+```bash
+curl http://192.168.1.10:8765/health   # ckpt 有值，asr 為 null
+curl http://192.168.1.11:8766/health   # asr 有值，ckpt 為 null
+```
+
+語音服務啟動失敗時，獨立模式會結束並印出錯誤。合併模式會繼續提供文字解析，原因記在 `/health` 的 `asr_error`。
 
 ## 跑法
 
