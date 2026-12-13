@@ -1,0 +1,50 @@
+# 「用一般的話調整」保留評測句（2026-12-14，改產生器前寫的；不拿來訓練、之後不照錯誤改）：
+# 使用者決定沒講角度 = 90 度、不用說「好」，改成用「彎加大、更早入彎」之類的話調整；
+# 還有「煞車後往左轉」這種「做完 X 再 Y」（遊戲裡「煞車後往左轉」只剩煞車）。
+# 欄位同 testset_hist.tsv：句子、標準答案、車手剛問、之前的指令（@0 = 正在做）。
+彎加大	fix tighter		turn L ? @0
+彎變大一點	fix tighter		turn L ? @0
+彎再大一點	fix tighter		turn R ? @0
+彎加大一點	fix tighter		turn R ? @40
+彎要更大	fix tighter		turn L ? @0
+轉更大	fix tighter		turn R ? @0
+角度加大	fix tighter		turn L ? @0
+角度再大一點	fix tighter		turn R ? @0
+彎太小了	fix tighter		turn L ? @0
+彎小一點	fix looser		turn L ? @0
+彎變小	fix looser		turn R ? @0
+彎縮小一點	fix looser		turn L ? @30
+角度減少	fix looser		turn R ? @0
+角度太大了	fix looser		turn L ? @0
+彎太大了	fix looser		turn R ? @0
+更早入彎	fix earlier		turn L ? @60
+早一點入彎	fix earlier		turn R ? @80
+提早轉	fix earlier		turn L ? @50
+提早入彎	fix earlier		turn R ? @70
+入彎早一點	fix earlier		turn L ? @60
+要更早轉	fix earlier		turn R ? @90
+再早一點轉	fix earlier		turn L ? @40
+入彎太晚了	fix earlier		turn L ? @50
+更晚入彎	fix later		turn L ? @60
+晚一點入彎	fix later		turn R ? @50
+入彎晚一點	fix later		turn L ? @70
+延後轉	fix later		turn R ? @40
+再晚一點轉	fix later		turn L ? @80
+太早入彎了	fix later		turn R ? @60
+煞車後往左轉	cmd brake_hard; turn L ? @0
+煞車後右轉	cmd brake_hard; turn R ? @0
+急煞後往右	cmd brake_hard; turn R ? @0
+減速後右轉	cmd slow; turn R ? @0
+慢一點後往左轉	cmd slow; turn L ? @0
+煞車之後左轉	cmd brake_hard; turn L ? @0
+減速之後往右	cmd slow; turn R ? @0
+先煞車再左轉	cmd brake_hard; turn L ? @0
+煞車然後往右	cmd brake_hard; turn R ? @0
+加速後往左偏一點	cmd go; lane L 3 @0
+煞車後靠右	cmd brake_hard; lane R 4.5 @0
+# 「往右轉很多」（使用者決定）：沒在轉 = 新的轉彎（沒講角度 = 90）；正在往那邊轉 = 再多很多（+40 度）。
+往右轉很多	turn R ? @0		
+向左轉很多	turn L ? @0		
+現在往左很多	turn L ? @0		
+往右轉很多	fix tighter; fix tighter		turn R ? @0
+向左轉很多	fix tighter; fix tighter		turn L ? @0
