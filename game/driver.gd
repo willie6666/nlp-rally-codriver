@@ -34,6 +34,8 @@ const TIGHTER := 0.55  ## 一直轉的彎說「多一點」：半徑乘這個（
 const R_STEER_MIN := 8.0  ## 打方向盤最急的半徑
 static var STEER_LAT := 0.5  ## 邊轉邊煞：快的時候先用幾成抓地力轉（剩下的給煞車），慢下來再轉急（摩擦圓）
 const STEER_EARLY := 10.0  ## 「50後向左」：轉彎點前幾公尺就要煞到轉得過的速度
+const STEER_DECEL := 4.0  ## 「50後向左」：講了之後慢慢煞（m/s²），不是先加速再急煞
+const STEER_DONE := 2.0  ## 打方向盤：還差幾度以內就算轉到了（不然最後幾度會拖很久）
 const STUCK_TIME := 1.0  ## 貼著牆停住幾秒算卡住
 var _stuck_t := 0.0
 static var STEER_BRAKE := 0.6  ## 打方向盤時煞車最多踩幾成（留抓地力給轉向）
@@ -222,7 +224,8 @@ func _add_note(note: PaceNote, prev_end: float) -> float:
 	var base := s_car if (not note.after_prev or prev_end < 0.0) else prev_end
 	var m := {"note": note, "kind": note.kind, "dir": note.dir, "s0": base + note.dist,
 		"returned": false, "pass_car": -1, "open": note.kind == "corner" and not note.angle_given,
-		"steer": note.kind == "corner" and not note.exact and (now or not note.angle_given)}
+		"steer": note.kind == "corner" and not note.exact and (now or not note.angle_given),
+		"v_said": car.speed}  # 講的時候的速度：之後到轉彎前不會比這快
 	_shape(m)
 	_seq += 1
 	m["seq"] = _seq
@@ -316,7 +319,9 @@ func _steer_speed() -> float:
 		if d <= NOW_DIST:
 			v = minf(v, vt)
 		else:
-			v = minf(v, sqrt(vt * vt + 2.0 * a_brake_plan * maxf(d - STEER_EARLY, 0.0)))
+			# 講了「100後向左」就不再加速（像人一樣鬆油門），用 STEER_DECEL 慢慢煞到轉得過的速度
+			var vb := sqrt(vt * vt + 2.0 * STEER_DECEL * maxf(d - STEER_EARLY, 0.0))
+			v = minf(v, maxf(minf(vb, m.get("v_said", vb)), vt))
 	return v
 
 
@@ -339,7 +344,7 @@ func _steer_step() -> void:
 		if not m.has("yaw_goal"):
 			m["yaw_goal"] = car.yaw + m["dir"] * deg_to_rad(note.angle)
 		var left: float = wrapf(float(m["yaw_goal"]) - car.yaw, -PI, PI) * m["dir"]  # 還要轉多少（rad）
-		var coast: float = absf(car.yaw_rate) * 0.25  # 收方向盤時靠慣性還會再轉的量
+		var coast: float = maxf(absf(car.yaw_rate) * 0.25, deg_to_rad(STEER_DONE))  # 收方向盤時靠慣性還會再轉的量
 		if left <= coast:
 			maneuvers.erase(m)
 			_rebase_at_car()
