@@ -1,11 +1,11 @@
 # NLU：用 Laya（編碼器分類模型）把玩家的話轉成指令
 
-遊戲唯一的解析器（預設 `ckpt_v81`）。v7 起刪掉了規則解析器（`game/note_parser.gd`，自然語言處理課的作業，語意全部要模型學）；
+遊戲唯一的解析器（預設 `ckpt_v9`）。v7 起刪掉了規則解析器（`game/note_parser.gd`，自然語言處理課的作業，語意全部要模型學）；
 下面表格的「規則」欄是刪掉前量的基準線，留著當比較。
 接下來要做什麼見 [PLAN.md](PLAN.md)。
 
 模型：[Laya](https://huggingface.co/convaiinnovations/laya) 的 `multilingual` 版（mmBERT-base 編碼器，322M，Apache-2.0），
-在本機 RTX 4070 上微調。v8.1 以前使用合成資料，v9 從原始模型用[逐句撰寫的資料](hand/README.md)重新微調。
+在本機 RTX 4070 上微調。v1 至 v8.1 使用合成資料，v9 從原始模型用[逐句撰寫的資料](hand/README.md)重新微調。
 模型只對每一題的選項給機率。
 
 ![遊戲裡用 Laya 解析（右上角顯示延遲）](../data/laya_ingame.png)
@@ -184,7 +184,7 @@ v8.1 在真人句多對的：「再轉少一點」「轉小一點」「向左更
 講了數字的照數字。遊戲的「更多／少一點」±15 → ±20 度。評測句裡沒講數字的 108 句標準答案跟著改（設計改變），
 上表的分數照新標準答案重算也一樣（模型選的選項沒變）。
 
-**v9 逐句撰寫資料的實驗**
+### v9 逐句撰寫資料的實驗
 
 評測目標是比較兩種訓練流程在真人語句（`testset_real.tsv`）和日常調整
 （`testset_adj.tsv`，包含「彎加大」、「更早入彎」、連續動作與「轉很多」）的整句正確率。
@@ -196,7 +196,41 @@ v8.1 在真人句多對的：「再轉少一點」「轉小一點」「向左更
 訓練集包含 699 筆有歷史指令、105 筆有車手回問、361 筆有多段的語句，三類可能重疊。
 評測以 `schema.canon` 比較實際組出的整句動作，獨立於 Laya 訓練報告中的單題校準分數。
 
-**語音辨識評測**（`asr_eval.py`，使用者照 `asr_script.txt` 唸 30 句，`game/voice_record.gd` 錄）：
+**本機訓練**用 RTX 4070 筆電版 8 GB，3 輪共 28 分 38 秒。每批 32 題，每 2 批更新一次，開啟梯度檢查點。
+原始模型使用 `convaiinnovations/laya` 的 `multilingual`，本次快取版本為 `ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5`。
+手寫開發集第一輪 116/152（76.3%）、第二輪 123/152（80.9%）、第三輪 129/152（84.9%）。
+前兩輪為中途存檔，最後一輪另經 Laya 校準。v8.1 在同一開發集為 117/152（77.0%）。
+
+| 評測集 | 筆數 | v8.1 | v9 |
+|---|---:|---:|---:|
+| 真人語句 `real` | 120 | 95.0% | 95.0% |
+| 日常調整與連續動作 `adj` | 45 | 64.4% | 88.9% |
+| 基本指令 `testset.tsv` | 105 | 97.1% | 81.0% |
+| 修正 `v4` | 49 | 98.0% | 77.6% |
+| 新說法 `v3` | 43 | 100.0% | 86.0% |
+| 困難 `hard` | 40 | 90.0% | 70.0% |
+| 困難 `hard2` | 30 | 86.7% | 70.0% |
+| 否定 `neg` | 27 | 100.0% | 92.6% |
+| 暫時靠邊與回來 `temp` | 27 | 100.0% | 70.4% |
+| 指令歷史 `hist` | 26 | 88.5% | 80.8% |
+| 動作方式 `manner` | 26 | 92.3% | 73.1% |
+| 小幅轉向 `nudge` | 26 | 96.2% | 96.2% |
+| 切句 `split` | 22 | 95.5% | 95.5% |
+| 打直 `enough` | 13 | 100.0% | 92.3% |
+| **合計** | **599** | **558/599（93.2%）** | **505/599（84.3%）** |
+
+合計逐列計分，各檔案可能重複涵蓋相同情境。v9 在這批評測的解析延遲中位數為 80.2 ms，最慢 253.9 ms，
+不含語音辨識與 HTTP 往返。
+
+- 日常調整從 29 筆進步到 40 筆。「更早入彎」「彎加大」「煞車後往左轉」都答對。
+  「角度太大了」仍可能被當成要轉更多。轉彎中說「向左轉很多」也可能被當成新指令。
+- 真人語句兩版各對 114 筆，錯的 6 筆不同。v9 能處理「再向右一點」，但有把「打直」當成新轉彎的情形。
+- 暫時靠邊從 27 筆降到 19 筆，常把「先靠右再回原車道」拆成平移與立即回來兩個動作。
+  遊戲預設採用 v9 來測試逐句撰寫資料的效果，保留 v8.1 供比較。
+
+### 語音辨識評測
+
+使用者照 `asr_script.txt` 唸 30 句，`game/voice_record.gd` 錄音，以 `asr_eval.py` 評測。
 
 | 模型 | 字錯率 | 整句全對 | 指令對（v7.1 規則切句） | 指令對（v8） | 一句（顯示卡） |
 |---|---|---|---|---|---|
@@ -238,7 +272,7 @@ v8 多對的是「等一下，左轉」（語音辨識加的逗號）；剩下�
 | `dsl.py` | 短指令文字（`turn L 90 @100; turn R 45 +0`）↔ actions，寫標準答案用 |
 | [`hand/`](hand/README.md)、`hand.py` | v9 原句、標註規格、驗證、分組與轉換 |
 | `gen.py`、`mine.py` | 舊實驗的合成與難題篩選工具，v9 不使用 |
-| `nlu.py` | `LayaNLU.parse(text, asked=None, history=None)`；預設 `ckpt_v81`；回傳 actions、子句、切點 |
+| `nlu.py` | `LayaNLU.parse(text, asked=None, history=None)`；預設 `ckpt_v9`；回傳 actions、子句、切點 |
 | `server.py` | 本機 HTTP 服務，遊戲呼叫它（`POST /parse {"text": ..., "asked": null／"dir"／"dist", "history": [...]}`） |
 | `asr.py` | 語音辨識：Qwen3-ASR-0.6B（transformers 內建的 `-hf` 版）＋ OpenCC 簡轉台灣繁體；server 的 `POST /asr {"wav_b64": ...}` 用它（`--no-asr` 不載入）。單獨跑：`python nlu/asr.py a.wav` |
 | `train_fast.py` | 微調（每段只訓練有關的題目、可以只跑 1 輪）；`laya-train` 也可以用 |
@@ -266,8 +300,8 @@ python nlu/eval.py --ckpt nlu/ckpt_v9 --all
 python nlu/eval.py --ckpt nlu/ckpt_v9 --vs nlu/ckpt_v81 --all
 python nlu/eval.py --ckpt nlu/ckpt_v9 --vs nlu/ckpt_v81 --tsv nlu/testset_adj.tsv --show
 
-# 要指定遊戲使用 v9，先啟動這個服務，再開 Godot
-python nlu/server.py --ckpt nlu/ckpt_v9
+# 遊戲會自動啟動 v9。已有 v8.1 且要切回測試時，先停止舊服務，再執行下面這行並開啟 Godot
+python nlu/server.py --ckpt nlu/ckpt_v81
 ```
 
 基底模型第一次用時會從 Hugging Face 下載到 `~/.cache/huggingface`（`laya.load` 時也會）。

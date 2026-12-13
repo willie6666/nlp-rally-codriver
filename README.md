@@ -12,7 +12,7 @@
 | 資料夾 | 內容 |
 |---|---|
 | [`game/`](game/README.md) | 遊戲本體（Godot 4.7，GL Compatibility）：玩法、指令、按鍵、車手、基準測試 |
-| [`nlu/`](nlu/README.md) | Laya 解析器：前處理、題目設計、合成資料、微調、本機服務、評測結果；[計畫](nlu/PLAN.md) |
+| [`nlu/`](nlu/README.md) | Laya 解析器、[逐句標註資料](nlu/hand/README.md)、微調、本機服務、評測結果與[計畫](nlu/PLAN.md) |
 | `data/` | 截圖；遊玩紀錄與產生的資料（不進 git） |
 | `shell.nix` | NixOS 開發環境（Python、uv、CUDA 驅動路徑、Colab CLI） |
 
@@ -20,5 +20,6 @@
 godot --path .                  # 玩（遊戲會自己啟動 NLU 服務，載入約 20 秒；模型要先照 nlu/README.md 微調好）
 ```
 
-目前結果（整句完全正確，Laya v7）：人寫評測句 97.1%；刻意用新說法寫的困難句 85.0%／90.0%；
-Laya 在 4070 上約 30 ms 一句。詳見 [nlu/README.md](nlu/README.md#結果)。
+遊戲預設使用 **Laya v9**。用 1,900 筆逐句撰寫的資料分成訓練集與開發集，從原始多語模型微調。
+真人語句整句正確率和 v8.1 相同（95.0%），日常調整從 64.4% 提升到 88.9%，
+14 組評測合計從 93.2% 降到 84.3%。[各組結果及限制](nlu/README.md#v9-逐句撰寫資料的實驗)。
