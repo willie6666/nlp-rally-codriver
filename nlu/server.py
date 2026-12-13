@@ -1,6 +1,6 @@
 """本機 HTTP 服務：遊戲把玩家的話送過來，回傳 actions。只用標準庫 + laya。
 
-用法：nix-shell --run "python nlu/server.py"           （預設 127.0.0.1:8765、nlu/ckpt_v9）
+用法：nix-shell --run "python nlu/server.py"           （預設 127.0.0.1:8765、nlu/ckpt_v91）
       python nlu/server.py --ckpt nlu/ckpt_v81 --port 8765 --device cpu
 
 POST /parse  {"text": "100後右90", "asked": null|"dir"|"dist", "history": [PaceNote dict + "in", ...]}

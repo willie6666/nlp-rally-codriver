@@ -1,0 +1,64 @@
+{"t":"晚一點再往右轉","h":"turn R ? @70","c":[{"kind":"fix","dir":"right","fix":"later"}]}
+{"t":"晚一點再往右轉","c":[{"kind":"corner","dir":"right","when":"soon"}]}
+{"t":"稍晚一點再左轉。","h":"turn L ? @40","c":[{"kind":"fix","dir":"left","fix":"later"}]}
+{"t":"稍晚一點再左轉。","c":[{"kind":"corner","dir":"left","when":"soon"}]}
+{"t":"要晚一點再右轉","h":"turn R 60 @25","c":[{"kind":"fix","dir":"right","fix":"later"}]}
+{"t":"要晚一點再右轉","c":[{"kind":"corner","dir":"right","when":"soon"}]}
+{"t":"晚點再左轉吧","h":"turn L 90 @100","c":[{"kind":"fix","dir":"left","fix":"later"}]}
+{"t":"晚點再左轉吧","c":[{"kind":"corner","dir":"left","when":"soon"}]}
+{"t":"晚一點點再右轉。","h":"turn R ? @45","c":[{"kind":"fix","dir":"right","fix":"later"}]}
+{"t":"晚一點點再右轉。","c":[{"kind":"corner","dir":"right","when":"soon"}]}
+{"t":"晚些再向左轉","h":"turn L 30 @65","c":[{"kind":"fix","dir":"left","fix":"later"}]}
+{"t":"晚些再向左轉","c":[{"kind":"corner","dir":"left","when":"soon"}]}
+{"t":"再晚一點再右轉喔","h":"turn R ? @30","c":[{"kind":"fix","dir":"right","fix":"later"}]}
+{"t":"再晚一點再右轉喔","c":[{"kind":"corner","dir":"right","when":"soon"}]}
+{"t":"晚一點再往左邊轉。","h":"turn L ? @130","c":[{"kind":"fix","dir":"left","fix":"later"}]}
+{"t":"晚一點再往左邊轉。","c":[{"kind":"corner","dir":"left","when":"soon"}]}
+{"t":"晚點才右轉","h":"turn R 90 @60","c":[{"kind":"fix","dir":"right","fix":"later"}]}
+{"t":"晚點才右轉","c":[{"kind":"corner","dir":"right","when":"soon"}]}
+{"t":"可以晚一點再左轉嗎","h":"turn L ? @30","c":[{"kind":"fix","dir":"left","fix":"later"}]}
+{"t":"可以晚一點再左轉嗎","c":[{"kind":"corner","dir":"left","when":"soon"}]}
+{"t":"右轉那個再晚一點啦","h":"turn R 45 @35; turn L ? @0","c":[{"kind":"fix","dir":"right","fix":"later","target":2}]}
+{"t":"先別急，晚點再往左轉","h":"turn L 90 @20; turn L ? @0","c":[{"kind":"fix","dir":"left","fix":"later","target":2}]}
+{"t":"晚一點再往右轉","h":"turn R 45 @50; turn R ? @0","c":[{"kind":"fix","dir":"right","fix":"later","target":2}]}
+{"t":"靠左那段過去晚一點再右轉","h":"turn R 90 @50; lane L 3 @0","c":[{"kind":"fix","dir":"right","fix":"later","target":2}]}
+{"t":"晚點再左轉吧","h":"turn L ? @35; turn L 20 @0","c":[{"kind":"fix","dir":"left","fix":"later","target":2}]}
+{"t":"晚一點點再右轉。","h":"turn R ? @75; turn R ? @0","c":[{"kind":"fix","dir":"right","fix":"later","target":2}]}
+{"t":"稍晚一點再左轉。","h":"turn L ? @65; turn R ? @0","c":[{"kind":"fix","dir":"left","fix":"later","target":2}]}
+{"t":"要晚一點再右轉","h":"turn R ? @20; turn R 20 @0","c":[{"kind":"fix","dir":"right","fix":"later","target":2}]}
+{"t":"等晚一點再右轉啦","h":"turn R 60 @35; turn L ? @125","c":[{"kind":"fix","dir":"right","fix":"later","target":2}]}
+{"t":"左轉改晚一點再轉","h":"turn L ? @55; pass R @150","c":[{"kind":"fix","dir":"left","fix":"later","target":2}]}
+{"t":"原本要右轉的地方再晚點轉","h":"turn R ? @90; turn L 45 @160","c":[{"kind":"fix","dir":"right","fix":"later","target":2}]}
+{"t":"前面那條左轉延後一些","h":"turn L 90 @60; turn R 90 @180; lane L 3 @0","c":[{"kind":"fix","dir":"left","fix":"later","target":3}]}
+{"t":"先等等，右彎再晚點進","h":"turn R ? @35","c":[{"kind":"fix","dir":"right","fix":"later"}]}
+{"t":"晚點啦再往左打","h":"turn L ? @20","c":[{"kind":"fix","dir":"left","fix":"later"}]}
+{"t":"右轉可以再延後一點嗎","h":"turn R ? @80","c":[{"kind":"fix","dir":"right","fix":"later"}]}
+{"t":"往左那個稍微晚一點","h":"turn L 90 @75","c":[{"kind":"fix","dir":"left","fix":"later"}]}
+{"t":"剛才說的右轉晚點再做。","h":"turn L ? @0; turn R 45 @100","c":[{"kind":"fix","dir":"right","fix":"later"}]}
+{"t":"延後一點再往左轉","h":"turn R 45 @0; turn L ? @50","c":[{"kind":"fix","dir":"left","fix":"later"}]}
+{"t":"晚一些再右轉九十度","c":[{"kind":"corner","dir":"right","when":"soon","nums":["angle"]}]}
+{"t":"晚一點再往左打四十五","c":[{"kind":"corner","dir":"left","when":"soon","nums":["angle"]}]}
+{"t":"晚點往右轉個六十度吧","c":[{"kind":"corner","dir":"right","when":"soon","nums":["angle"]}]}
+{"t":"晚一點再左轉九十","c":[{"kind":"corner","dir":"left","when":"soon","nums":["angle"]}]}
+{"t":"晚點右邊一個急彎","c":[{"kind":"corner","dir":"right","when":"soon","angle_word":"90"}]}
+{"t":"等晚一點再向左轉喔","c":[{"kind":"corner","dir":"left","when":"soon"}]}
+{"t":"晚一點再右邊轉","c":[{"kind":"corner","dir":"right","when":"soon"}]}
+{"t":"晚一點再往左轉。","h":"lane R 3 @0","c":[{"kind":"corner","dir":"left","when":"soon"}]}
+{"t":"晚點再往右打","h":"turn L 45 @0","c":[{"kind":"corner","dir":"right","when":"soon"}]}
+{"t":"晚些再右轉好了","h":"turn L ? @30","c":[{"kind":"corner","dir":"right","when":"soon"}]}
+{"t":"我說早點右轉","h":"turn R ? @110","c":[{"kind":"fix","dir":"right","fix":"earlier"}]}
+{"t":"早一點再往左轉","h":"turn L 45 @50","c":[{"kind":"fix","dir":"left","fix":"earlier"}]}
+{"t":"該早一點往右打","h":"turn R 90 @55","c":[{"kind":"fix","dir":"right","fix":"earlier"}]}
+{"t":"左轉時間提早一些","h":"turn L 90 @140","c":[{"kind":"fix","dir":"left","fix":"earlier"}]}
+{"t":"右邊那個彎提早進去","h":"turn R ? @70; lane L 3 @0","c":[{"kind":"fix","dir":"right","fix":"earlier","target":2}]}
+{"t":"提早一些再左轉","h":"turn L ? @80; turn R ? @0","c":[{"kind":"fix","dir":"left","fix":"earlier","target":2}]}
+{"t":"再早一點右轉啦","h":"turn R ? @40","c":[{"kind":"fix","dir":"right","fix":"earlier"}]}
+{"t":"左彎早一點打方向盤","h":"turn L 60 @80","c":[{"kind":"fix","dir":"left","fix":"earlier"}]}
+{"t":"現在再往右打一點","h":"turn R ? @40","c":[{"kind":"corner","dir":"right","angle_word":"10","when":"now"}]}
+{"t":"馬上再左轉","h":"turn L ? @25","c":[{"kind":"corner","dir":"left","when":"now"}]}
+{"t":"再右轉一次","h":"turn R 20 @0","c":[{"kind":"corner","dir":"right"}]}
+{"t":"右轉就現在","h":"turn R ? @90","c":[{"kind":"corner","dir":"right","when":"now"}]}
+{"t":"等一下再往左轉","h":"turn L ? @60","c":[{"kind":"corner","dir":"left","when":"soon"}]}
+{"t":"待會再右轉就好","h":"turn L ? @0","c":[{"kind":"corner","dir":"right","when":"soon"}]}
+{"t":"下一個彎右轉","h":"turn R ? @50","c":[{"kind":"corner","dir":"right"}]}
+{"t":"前方再左轉","h":"turn L ? @0","c":[{"kind":"corner","dir":"left","when":"ahead"}]}

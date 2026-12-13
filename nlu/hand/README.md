@@ -4,6 +4,9 @@ v9 用 1,900 筆逐句撰寫的訓練與開發資料。Claude 分六類撰寫初
 這批句子由 AI 撰寫，真人遊玩紀錄另外保留作評測。微調從原始 Laya multilingual 開始，全程不使用
 `gen.py`、舊版模型或舊訓練集。
 
+v9.1 的 64 筆轉彎時機對照句另存於 [timing.jsonl](../hand_updates/timing.jsonl)，維持 v9 的訓練與開發分組。
+執行 `python nlu/train_timing.py --data-only` 檢查並轉換這批資料與抽樣的 v9 訓練句。
+
 ## 檢查與轉換
 
 在專案根目錄執行以下指令。檢查與轉換只需 Python 標準庫。
@@ -59,6 +62,7 @@ python -m unittest discover -s nlu
 | 少一點、更少、轉太多、彎小一點、角度太大、緩一點 | `fix looser` |
 | 早一點、近一點、提早、更早入彎、入彎太晚了 | `fix earlier` |
 | 晚一點、遠一點、延後、晚點入彎、太早入彎了 | `fix later` |
+| 晚一點再右轉 | 有待右轉的指令時用 `fix later`，指定那一條。沒有時用 `corner right`、`when soon`（100 公尺後） |
 | 打直、回正、別再轉了；**轉彎中**（清單裡有 corner `@0`）說 好／夠了／可以了／OK | `fix straighten` |
 | 全部取消、都不要了、不要轉了、改直走、直走 | `fix clear` |
 | 回來、回原車道、回中間（平移之後） | `fix back` |

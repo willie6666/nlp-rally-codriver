@@ -11,9 +11,25 @@ import dsl
 import hand
 import pre
 import schema
+import train_timing
 
 
 class HandTest(unittest.TestCase):
+    def test_timing_update(self):
+        good, errors = hand.load(sorted((hand.HERE / "hand").glob("*.jsonl")))
+        self.assertFalse(errors)
+        _, dev = hand.partition(good, random.Random(0))
+        excluded = hand.test_sentences() | {hand._norm(d["t"]) for _, d, _ in dev}
+        rows = list(train_timing.training_rows())
+        self.assertTrue(rows)
+        self.assertTrue(excluded.isdisjoint(hand._norm(r["state"]["整句"]) for r in rows))
+        # 同個說法要有對照，不能只靠看到方向就立刻轉。
+        by_text = {}
+        for r in rows:
+            if "kind" in r["expected"]:
+                by_text.setdefault(r["state"]["整句"], set()).add(r["expected"]["kind"])
+        self.assertTrue(any({"fix", "corner"} <= kinds for kinds in by_text.values()))
+
     def test_multiclause(self):
         parsed = hand.parse_line({"t": "五十後左九十｜，接著靠右三公尺", "c": [
             {"kind": "corner", "dir": "left", "nums": ["dist", "angle"]},
