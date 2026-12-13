@@ -13,6 +13,8 @@ actions 的格式和 game/note_parser.gd 的 parse() 一樣（JSON 版），遊�
   {"type": "chat"}
 
 車手剛問了什麼（左還是右？／什麼時候轉？）放在 state 裡，模型自己判斷這句是回答還是新的指令。
+之前講過、還沒做完的指令（最多 3 條，（1）= 最近的）也放在 state 裡：修正／取消／改成 要改哪一條由模型挑
+（「不要向右急轉好了」→ 取消清單裡那條右 90），結果放在 fix 和 note 的 target（1 = 最近的，預設）。
 """
 
 MAX_NUMBERS = 3
@@ -35,7 +37,7 @@ KIND = {
 DIR = {"left": "左", "right": "右", "none": "沒講左右"}
 ANGLE_WORD = {
     "none": "沒有用詞形容彎多急",
-    "30": "微彎、小彎、很緩",
+    "30": "微彎、小彎、很緩、稍微轉一點",
     "45": "緩彎",
     "60": "中彎",
     "90": "直角、急彎",
@@ -66,6 +68,11 @@ FIX = {
     "straighten": "打直：停掉正在轉的彎、回正",
     "clear": "全部取消：不要轉了、改直走、都不要了",
 }
+MANNER = {
+    "none": "沒講怎麼轉（照平常）",
+    "gentle": "慢慢、輕輕、緩緩地、溫和地：轉得比較柔、弧線比較大",
+    "sharp": "快速、用力、重、猛、迅速：轉得比較猛、弧線比較小",
+}
 FIX_SIZE = {"normal": "一點、一些", "big": "很多"}
 WHEN = {
     "none": "沒講什麼時候做",
@@ -74,6 +81,13 @@ WHEN = {
     "soon": "等一下、待會、再過去（遠一點）",
 }
 EDIT = {"new": "新的指令", "replace": "改掉上一條：改成、換成、改"}
+TARGET = {
+    "1": "清單裡第 1 條（最近說的；沒有特別指哪一條也選這個）",
+    "2": "清單裡第 2 條",
+    "3": "清單裡第 3 條",
+}
+TARGETED_FIX = ("cancel", "flip", "tighter", "looser", "earlier", "later")
+MAX_HISTORY = 3
 ASKED = {None: "（沒有）", "dir": "左還是右？", "dist": "什麼時候轉？"}
 WHEN_DIST = {"now": 0.0, "ahead": 50.0, "soon": 100.0}
 NUM_ROLE = {
@@ -93,8 +107,32 @@ def _choice(instr, crit):
     return {"type": "choice", "instructions": instr, "criteria": dict(crit)}
 
 
-def state(clause, utterance, asked=None):
-    return {"這段": clause.text, "整句": utterance, "車手剛問": ASKED[asked]}
+def note_text(n):
+    """之前的一條指令 → 給模型看的文字。n = PaceNote 的 dict，另加 "in"：離車子還有幾公尺（<= 0 = 正在做）。"""
+    side = "左" if n.get("dir", 0) > 0 else ("右" if n.get("dir", 0) < 0 else "")
+    k = n["kind"]
+    if k == "corner":
+        t = f"{side}轉 {int(n['angle'])} 度" if n.get("angle_given", True) else f"{side}轉"
+    elif k == "lane":
+        t = f"靠{side} {float(n.get('amount', 3.0)):g} 公尺"
+    elif k == "pass":
+        t = f"從{side}邊超車"
+    else:
+        t = "直走"
+    d = round(float(n.get("in", 0)))
+    return t + ("，正在做" if d <= 0 else f"，還有 {d} 公尺")
+
+
+def history_text(history):
+    """history：之前的指令，舊 → 新。編號 （1）= 最近的。"""
+    if not history:
+        return "（沒有）"
+    recent = list(reversed(history[-MAX_HISTORY:]))
+    return "；".join(f"（{i + 1}）{note_text(n)}" for i, n in enumerate(recent))
+
+
+def state(clause, utterance, asked=None, history=None):
+    return {"這段": clause.text, "整句": utterance, "車手剛問": ASKED[asked], "之前的指令": history_text(history)}
 
 
 def questions(clause):
@@ -108,6 +146,8 @@ def questions(clause):
         "fix_size": _choice("修正的幅度？", FIX_SIZE),
         "when": _choice("什麼時候做？", WHEN),
         "edit": _choice("是新的指令，還是改掉上一條？", EDIT),
+        "manner": _choice("轉彎或平移的動作要怎麼做？", MANNER),
+        "target": _choice("修正、取消或改掉的是「之前的指令」清單裡的哪一條？", TARGET),
     }
     for i, n in enumerate(clause.numbers[:MAX_NUMBERS]):
         q[f"n{i}"] = _choice(f"第 {i + 1} 個數字「{n.value}」在這段話裡是什麼？", NUM_ROLE)
@@ -118,15 +158,15 @@ def relevant(kind, clause):
     """訓練時只對跟這種指令有關的題目給答案（其他題目推論時會問，但不會用到）。"""
     keys = ["kind", "dir", "when"]
     if kind == "corner":
-        keys += ["angle_word", "mod"]
+        keys += ["angle_word", "mod", "manner"]
     if kind == "lane":
-        keys += ["lane_size"]
+        keys += ["lane_size", "manner"]
     if kind in ("corner", "lane", "pass"):
-        keys += ["edit"]
+        keys += ["edit", "target"]
     if kind == "mod":
-        keys += ["mod"]
+        keys += ["mod", "manner"]
     if kind == "fix":
-        keys += ["fix", "fix_size"]
+        keys += ["fix", "fix_size", "target"]
     keys += [f"n{i}" for i in range(min(len(clause.numbers), MAX_NUMBERS))]
     return keys
 
@@ -135,11 +175,14 @@ def assemble(clauses, answers):
     """answers[i] = {題目: (選項, 機率)}，和 clauses 一一對應。回傳 actions。"""
     out = []
     pending_dist = None
-    when = "none"
+    when = "none"  # 第一條路書的時機：它那段和前面幾段講的（後面的「馬上右轉」不算）
+    first_seen = False
     for c, a in zip(clauses, answers):
         kind = a["kind"][0]
-        if a["when"][0] != "none":
+        if a["when"][0] != "none" and not first_seen:
             when = a["when"][0]
+        if kind in ("corner", "lane", "pass"):
+            first_seen = True
         roles = [(n.value, a[f"n{i}"][0]) for i, n in enumerate(c.numbers[:MAX_NUMBERS])]
         dist = next((float(v) for v, r in roles if r == "dist"), None)
         if kind == "fix":
@@ -147,7 +190,10 @@ def assemble(clauses, answers):
             if f == "none":
                 continue  # 判成修正、但說不出哪一種 → 當閒聊
             big = a["fix_size"][0] == "big" and f in ("tighter", "looser", "earlier", "later")
-            out += [{"type": "fix", "fix": f}] * (2 if big else 1)
+            fx = {"type": "fix", "fix": f}
+            if f in TARGETED_FIX:
+                fx["target"] = int(a["target"][0])
+            out += [dict(fx) for _ in range(2 if big else 1)]
         elif kind == "answer":
             ans = {}
             d, p = a["dir"]
@@ -163,9 +209,9 @@ def assemble(clauses, answers):
                 out.append({"type": "answer", **ans})
         elif kind == "mod":
             last = next((x for x in reversed(out) if x["type"] == "note"), None)
-            m = a["mod"][0]
-            if last and m != "none" and m not in last["note"]["mods"]:
-                last["note"]["mods"].append(m)
+            for m in (a["mod"][0], a.get("manner", ("none",))[0]):
+                if last and m != "none" and m not in last["note"]["mods"]:
+                    last["note"]["mods"].append(m)
         elif kind == "dist":
             if dist is not None:
                 pending_dist = dist
@@ -178,6 +224,8 @@ def assemble(clauses, answers):
                 dir_ = 0  # 方向沒講或不確定 → 車手會問「左還是右？」（其他已知的先留著）
             note = {"kind": kind, "dir": dir_, "angle": ANGLE_DEFAULT, "angle_given": True, "mods": [],
                     "dist": -1.0, "amount": 0.0, "after_prev": False, "replace": a["edit"][0] == "replace"}
+            if note["replace"]:
+                note["target"] = int(a["target"][0])
             if kind == "corner":
                 ang = next((v for v, r in roles if r == "angle"), None)
                 if ang is None and a["angle_word"][0] != "none":
@@ -188,6 +236,8 @@ def assemble(clauses, answers):
                     note["angle"] = ang
                 if a["mod"][0] != "none":
                     note["mods"].append(a["mod"][0])
+            if kind in ("corner", "lane") and a.get("manner", ("none",))[0] != "none":
+                note["mods"].append(a["manner"][0])
             if kind == "lane":
                 size = a["lane_size"][0]
                 meters = next((float(v) for v, r in roles if r == "meters"), None)
@@ -209,10 +259,17 @@ def assemble(clauses, answers):
                 if x["note"]["dist"] < 0:
                     x["note"]["dist"] = pending_dist
                 break
-    # 「不是，改成左45」：取消 + 取代 = 只要取代
-    out = [x for i, x in enumerate(out)
-           if not (x["type"] == "fix" and x["fix"] == "cancel" and i + 1 < len(out)
-                   and out[i + 1]["type"] == "note" and out[i + 1]["note"]["replace"])]
+    # 「不是，改成左45」：取消 + 取代 = 只要取代。「把右90改成左45」切成「把右90改成」（取消第 k 條）+「左45」
+    # → 取代第 k 條
+    keep = []
+    for i, x in enumerate(out):
+        if (x["type"] == "fix" and x["fix"] == "cancel" and i + 1 < len(out)
+                and out[i + 1]["type"] == "note" and out[i + 1]["note"]["replace"]):
+            if x.get("target", 1) != 1:
+                out[i + 1]["note"]["target"] = x["target"]
+            continue
+        keep.append(x)
+    out = keep
     # 同一句話裡第二條以後：距離從上一條做完的地方算；沒講距離就是緊接著
     first = True
     for x in out:
@@ -245,11 +302,13 @@ def canon(actions):
                     (n["angle"] if n["angle_given"] else None) if k == "corner" else None,
                     tuple(sorted(n["mods"])) if k == "corner" else (),
                     round(float(n["dist"]), 1), round(float(n["amount"]), 1) if k == "lane" else 0.0,
-                    bool(n["after_prev"]), bool(n.get("replace", False)))
+                    tuple(sorted(n["mods"])) if k == "lane" else (),
+                    bool(n["after_prev"]), bool(n.get("replace", False)),
+                    int(n.get("target", 1)) if n.get("replace", False) else 1)
         elif x["type"] == "cmd":
             item = ("cmd", x["cmd"])
         elif x["type"] == "fix":
-            item = ("fix", x["fix"])
+            item = ("fix", x["fix"], int(x.get("target", 1)) if x["fix"] in TARGETED_FIX else 1)
         elif x["type"] == "ask":
             item = ("ask",)
         elif x["type"] == "answer":

@@ -3,7 +3,7 @@
 用法：nix-shell --run "python nlu/server.py"           （預設 127.0.0.1:8765、nlu/ckpt_v1）
       python nlu/server.py --ckpt nlu/ckpt_v2 --port 8765 --device cpu
 
-POST /parse  {"text": "100後右90", "asked": null|"dir"|"dist"}
+POST /parse  {"text": "100後右90", "asked": null|"dir"|"dist", "history": [PaceNote dict + "in", ...]}
   → {"actions": [...], "clauses": [每個子句的各題答案與信心], "ms": 12.3}
 GET  /health → {"ok": true, "ckpt": ..., "device": ...}
 """
@@ -47,11 +47,12 @@ def make_handler(model, ckpt):
                 asked = body.get("asked") or None  # 車手剛問的：dir／dist
                 if asked not in (None, "dir", "dist"):
                     asked = None
+                history = [h for h in (body.get("history") or []) if isinstance(h, dict) and "kind" in h][-8:]
             except (ValueError, KeyError, TypeError):
                 self._send(400, {"error": "需要 JSON {\"text\": ...}"})
                 return
             with LOCK:
-                res = model.parse(text, asked)
+                res = model.parse(text, asked, history)
             self._send(200, res)
 
         def log_message(self, fmt, *args):

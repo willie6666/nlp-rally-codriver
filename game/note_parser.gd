@@ -562,7 +562,11 @@ static func describe(actions: Array) -> String:
 			"cmd":
 				parts.append("立即［%s］" % CMD_ZH[a["cmd"]])
 			"fix":
-				parts.append("修正［%s］" % FIX_ZH[a["fix"]])
+				var fz: String = FIX_ZH[a["fix"]]
+				var t := int(a.get("target", 1))
+				if t != 1:  # Laya 看了之前的指令，挑了比較早講的那條
+					fz = fz.replace("上一條", "倒數第 %d 條" % t) if fz.contains("上一條") else "倒數第 %d 條：%s" % [t, fz]
+				parts.append("修正［%s］" % fz)
 			"chat":
 				parts.append("（沒聽懂，當作閒聊）")
 			"ask":

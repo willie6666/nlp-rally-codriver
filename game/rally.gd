@@ -282,6 +282,8 @@ func _submit(text: String, by_demo := false) -> void:
 	var asked: String = driver.question["slot"] if driver.asking() and not by_demo else ""
 	var rule := NoteParser.parse_with_question(text, asked, driver.question_note() if not asked.is_empty() else null)
 	context["asked"] = asked
+	var history := driver.history_for_nlu()  # 之前講過、還沒做完的指令：「不要向右急轉了」要知道是哪一條
+	context["history"] = history
 	if nlu_mode != "laya" or by_demo:
 		_apply(text, rule, "rule", context, {})
 		return
@@ -294,7 +296,7 @@ func _submit(text: String, by_demo := false) -> void:
 			_apply(text, acts, "laya", context, info, rule)
 		else:
 			_nlu_status = "%s → 改用規則" % info.get("error", "失敗")
-			_apply(text, rule, "rule_fallback", context, info), asked)
+			_apply(text, rule, "rule_fallback", context, info), asked, history)
 
 
 func _apply(text: String, actions: Array, parser: String, context: Dictionary, info: Dictionary, rule := []) -> void:

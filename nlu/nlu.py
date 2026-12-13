@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pre  # noqa: E402
 import schema  # noqa: E402
 
-DEFAULT_CKPT = str(Path(__file__).resolve().parent / "ckpt_v3")
+DEFAULT_CKPT = str(Path(__file__).resolve().parent / "ckpt_v5")
 
 
 class LayaNLU:
@@ -21,14 +21,15 @@ class LayaNLU:
         self.device = device
         self.parse("暖機 100後右90")
 
-    def parse(self, text, asked=None):
-        """asked = 車手剛問的（"dir" 左還是右、"dist" 什麼時候轉），沒有就 None。"""
+    def parse(self, text, asked=None, history=None):
+        """asked = 車手剛問的（"dir" 左還是右、"dist" 什麼時候轉），沒有就 None。
+        history = 之前講過、還沒做完的指令（PaceNote dict 加 "in"），舊 → 新。"""
         t0 = time.perf_counter()
         clauses = pre.split(text)
         utt = pre.normalize(text)
         answers, detail = [], []
         for c in clauses:
-            r = self.agent.predict(schema.state(c, utt, asked), schema.questions(c))["answers"]
+            r = self.agent.predict(schema.state(c, utt, asked, history), schema.questions(c))["answers"]
             a = {k: (v["choice"], float(v["answer_confidence"])) for k, v in r.items()}
             answers.append(a)
             detail.append({"text": c.text, "numbers": [n.value for n in c.numbers],

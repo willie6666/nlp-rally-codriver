@@ -128,7 +128,108 @@ def maybe_replace(text, lab, first):
 
 def blank():
     return {"kind": "chat", "dir": "none", "angle_word": "none", "lane_size": "normal",
-            "mod": "none", "fix": "none", "fix_size": "normal", "when": "none", "edit": "new"}
+            "mod": "none", "fix": "none", "fix_size": "normal", "when": "none", "edit": "new", "target": "1",
+            "manner": "none"}
+
+
+# 怎麼轉：慢慢／輕輕 = gentle（弧線放大）、快速／用力／重 = sharp（弧線縮小）
+MANNER_WORDS = {
+    "gentle": ["慢慢", "慢慢地", "輕輕", "輕輕地", "緩緩地", "溫和地", "柔柔地", "順順地", "平順地", "輕柔地", "慢慢的",
+               "輕輕的", "緩慢地", "小力", "輕一點"],
+    "sharp": ["快速", "快速地", "用力", "大力", "重", "重重地", "猛", "猛力", "迅速", "急速", "狠狠地", "用力地", "大力地",
+              "快快", "一口氣"],
+}
+MANNER_TAIL = {
+    "gentle": ["慢慢的", "輕一點", "慢慢轉", "輕輕轉", "柔一點", "慢慢打", "輕輕的", "不要太猛", "溫和一點", "順順的"],
+    "sharp": ["用力一點", "用力轉", "大力一點", "快速轉", "猛一點", "狠一點", "一口氣轉過去", "重一點", "快快轉"],
+}
+
+
+def manner_text(lab, p=0.2):
+    if R.random() >= p:
+        return ""
+    m = R.choice(["gentle", "sharp"])
+    lab["manner"] = m
+    return R.choice(MANNER_WORDS[m])
+
+
+# ---------------------------------------------------------------- 之前的指令（state 裡的清單）
+
+HIST = []  # 這句話說出口時，之前還沒做完的指令（舊 → 新），utterance() 每句重抽
+WORD_ANGLES = {30: ["微彎", "小彎"], 45: ["緩彎", "緩轉"], 60: ["中彎"], 90: ["急彎", "急轉", "直角", "直角彎"],
+               135: ["銳角", "很急的彎", "超急的"], 180: ["髮夾彎", "迴轉", "U彎"]}
+
+
+def rand_hist():
+    if R.random() < 0.3:
+        return []
+    hist = []
+    for _ in range(R.choices([1, 2, 3], [0.3, 0.4, 0.3])[0]):
+        k = R.choices(["corner", "lane", "pass"], [0.65, 0.25, 0.1])[0]
+        n = {"kind": k, "dir": R.choice([1, -1]), "angle": 90, "angle_given": True, "amount": 0.0,
+             "in": 0 if R.random() < 0.15 else rand_dist()}
+        if k == "corner":
+            n["angle"] = R.choice(list(WORD_ANGLES)) if R.random() < 0.7 else rand_angle()
+            n["angle_given"] = R.random() < 0.9
+        elif k == "lane":
+            n["amount"] = R.choice([1.5, 3.0, 3.0, 5.0, 2.0])
+        hist.append(n)
+    # 最近的在後面；離車子越近的通常越早講，大致照距離排（不強求）
+    return hist
+
+
+def _matches(n, key):
+    return all(n.get(k) == v for k, v in key.items())
+
+
+def ref_desc(t_idx, slots):
+    """描述清單裡第 t_idx 條（0 = 最舊），只用在清單裡唯一對得上的說法。回傳文字或 None。"""
+    n = HIST[t_idx]
+    s = "左" if n["dir"] > 0 else "右"
+    cands = []  # (說法, 對照的屬性, 權重, 數字)
+    if n["kind"] == "corner":
+        k = {"kind": "corner", "dir": n["dir"]}
+        cands += [(t, k, 1, None) for t in [f"{s}轉", f"{s}轉那個", f"{s}彎", f"往{s}轉", f"向{s}轉", f"{s}邊那個彎",
+                                            f"{s}邊的彎", f"轉{s}", f"{s}轉的"]]
+        if n["angle_given"]:
+            ka = dict(k, angle=n["angle"], angle_given=True)
+            for w in WORD_ANGLES.get(n["angle"], []):
+                cands += [(t, ka, 1.5, None) for t in [f"{s}{w}", f"向{s}{w}", f"往{s}{w}", f"{s}邊{w}", f"{s}邊那個{w}"]]
+                cands.append((w, {"kind": "corner", "angle": n["angle"], "angle_given": True}, 1, None))
+            cands += [(t, ka, 1.5, n["angle"]) for t in ["{s}{a}", "{s}轉{a}", "{s}轉{a}度", "往{s}{a}度"]]
+        cands += [(t, {"kind": "corner"}, 0.7, None) for t in ["那個彎", "轉彎那個", "轉彎的"]]
+        if n["in"] <= 0:
+            cands += [(t, {"in": 0}, 0.7, None) for t in ["正在轉的", "現在在轉的", "正在轉的那個彎"]]
+    elif n["kind"] == "lane":
+        k = {"kind": "lane", "dir": n["dir"]}
+        cands += [(t, k, 1, None) for t in [f"靠{s}", f"往{s}移", f"靠{s}邊", f"{s}移", f"靠{s}的", f"往{s}靠"]]
+        cands += [(t, {"kind": "lane"}, 0.7, None) for t in ["靠邊", "平移", "換車道"]]
+    else:
+        k = {"kind": "pass", "dir": n["dir"]}
+        cands += [(t, k, 1, None) for t in [f"從{s}超", f"從{s}超車", f"{s}邊超車", f"從{s}邊超"]]
+        cands += [(t, {"kind": "pass"}, 1, None) for t in ["超車", "超他", "超過去"]]
+    t_pos = len(HIST) - t_idx  # 清單編號，1 = 最近
+    if t_pos == 1:
+        cands += [(t, None, 0.5, None) for t in ["剛剛那個", "最後那個", "剛才那條", "最新那個", "剛講的"]]
+    elif t_pos == 2:
+        cands += [(t, None, 0.4, None) for t in ["上上個", "上上條", "再前面那個"]]
+    ok = [c for c in cands if c[1] is None or [i for i, h in enumerate(HIST) if _matches(h, c[1])] == [t_idx]]
+    if not ok:
+        return None
+    t, _, _, a = R.choices(ok, [c[2] for c in ok])[0]
+    if a is not None:
+        t = t.format(s=s, a=num(a, "other", slots))
+    tail = R.choice(["", "", "", "那個", "那條", "的"]) if not t.endswith(("那個", "的", "那條")) else ""
+    return t + tail
+
+
+def pick_target(kinds):
+    """挑清單裡要改的那條（種類要在 kinds 裡）。回傳 (0 起算的索引, 清單編號) 或 None。"""
+    idx = [i for i, h in enumerate(HIST) if h["kind"] in kinds]
+    if not idx:
+        return None
+    i = R.choice(idx)
+    return i, str(len(HIST) - i)
 
 
 # ---------------------------------------------------------------- 各種子句
@@ -144,7 +245,11 @@ def c_corner(first):
     if R.random() < 0.06:  # 沒講方向（車手會回問）
         lab["dir"] = "none"
         pre_txt = dist_text(slots, lab) if R.random() < 0.4 else ""
-        return pre_txt + R.choice(["轉", "轉彎", "要轉了", "準備轉", "彎", "轉轉轉", "快轉", "該轉了"]), lab, slots
+        if R.random() < 0.3:  # 有角度沒方向：「轉九十」
+            an = num(rand_angle(), "angle", slots)
+            return pre_txt + R.choice([f"轉{an}", f"轉{an}度", f"轉個{an}", f"要轉{an}度", f"彎{an}"]), lab, slots
+        return pre_txt + R.choice(["轉", "轉彎", "要轉了", "準備轉", "彎", "轉轉轉", "快轉", "該轉了",
+                                   "要轉彎了", "準備要轉", "快要轉了", "有彎", "要彎了", "等下要轉"]), lab, slots
     pre_txt = ""
     r = R.random()
     if r < 0.5:
@@ -159,7 +264,8 @@ def c_corner(first):
         turn = wpick([
             (f"{s}{an}", 5), (f"{s}轉{an}度", 2), (f"{s}轉{an}", 1.5), (f"{s}邊{an}度", 0.7),
             (f"往{s}轉{an}度", 0.7), (f"{s}{an}度", 1), (f"{s} {an}", 1), (f"{s}手{an}", 0.3),
-            (f"{s}彎{an}", 0.5), (f"{s}轉個{an}度", 0.3),
+            (f"{s}彎{an}", 0.5), (f"{s}轉個{an}度", 0.3), (f"往{s}打{an}", 0.4), (f"向{s}甩{an}", 0.3),
+            (f"朝{s}轉{an}度", 0.3), (f"往{s}拐{an}", 0.3), (f"向{s}{an}度", 0.3),
         ])
     elif r < 0.9:
         a, words = R.choice([
@@ -170,8 +276,14 @@ def c_corner(first):
         lab["angle_word"] = a
         w = R.choice(words)
         turn = wpick([(f"{s}{w}", 3), (f"{s}邊{w}", 1), (f"{w}{s}轉", 1), (f"{s}轉{w}", 0.5)])
+    elif R.random() < 0.25:  # 「稍微右轉」= 小角度
+        lab["angle_word"] = "30"
+        turn = R.choice(["稍微", "稍稍", "微微", "稍微往", "稍微向", "輕微"]) + pick(f"{s}轉", f"{s}", f"{s}彎", f"{s}邊轉", f"{s}打")
+        turn = turn.replace("往往", "往").replace("向向", "向")
     else:
-        turn = pick(f"{s}轉", f"{s}彎", f"往{s}轉", f"{s}邊轉", f"{s}")
+        turn = pick(f"{s}轉", f"{s}彎", f"往{s}轉", f"{s}邊轉", f"{s}",
+                    f"往{s}", f"向{s}", f"朝{s}", f"向{s}轉", f"朝{s}轉", f"往{s}拐", f"{s}拐", f"向{s}拐",
+                    f"往{s}甩", f"向{s}甩", f"{s}甩", f"往{s}打", f"{s}打", f"方向盤往{s}", f"往{s}邊轉過去")
     mod = ""
     if R.random() < 0.15:
         m, words = R.choice([("tightens", ["收緊", "會收緊", "越來越急", "會收"]),
@@ -179,7 +291,11 @@ def c_corner(first):
                              ("dont_cut", ["別切", "不要切"]), ("caution", ["小心", "注意"])])
         lab["mod"] = m
         mod = R.choice(words)
-    text = maybe_replace(pre_txt + turn + mod, lab, first)
+    man = manner_text(lab, 0.22)
+    if man and R.random() < 0.15 and not mod:  # 放在後面：「右90 慢慢的」（同一段，不切開）
+        text = maybe_replace(pre_txt + turn + R.choice(MANNER_TAIL[lab["manner"]]), lab, first)
+    else:
+        text = maybe_replace(pre_txt + man + turn + mod, lab, first)
     return text, lab, slots
 
 
@@ -194,8 +310,12 @@ def c_lane(first):
         lab["dir"] = "none"
         lab["lane_size"] = R.choice(["normal", "small"])
         return R.choice(["靠邊", "往旁邊移", "躲一下", "讓一下", "偏一點", "靠過去"]), lab, slots
-    if R.random() < 0.12:  # 其他平移動詞
-        v = R.choice([f"躲到{s}邊", f"{s}邊讓開", f"擠到{s}邊", f"挪到{s}邊", f"{s}邊一點"])
+    if R.random() < 0.3:  # 其他平移動詞（閃／貼／擠／躲 = 平移，不是轉彎）
+        v = R.choice([f"躲到{s}邊", f"{s}邊讓開", f"擠到{s}邊", f"挪到{s}邊", f"{s}邊一點",
+                      f"往{s}閃", f"閃{s}邊", f"{s}邊閃", f"閃到{s}邊", f"閃{s}", f"往{s}邊閃一下",
+                      f"貼{s}", f"貼著{s}邊", f"貼{s}邊走", f"貼到{s}邊", f"擠{s}邊", f"往{s}擠",
+                      f"躲{s}邊", f"{s}邊走", f"走{s}邊", f"靠{s}邊開", f"偏{s}邊開", f"往{s}邊挪",
+                      f"挪{s}邊一點", f"閃{s}邊一點"])
         lab["lane_size"] = "small" if v.endswith("一點") else "normal"
         return v, lab, slots
     pre_txt = ""
@@ -204,7 +324,7 @@ def c_lane(first):
     elif R.random() < 0.15 and first:
         pre_txt = R.choice(NOW_WORDS)
         lab["when"] = "now"
-    verb = wpick([(f"靠{s}", 5), (f"往{s}移", 1.5), (f"偏{s}", 1.5), (f"往{s}", 1), (f"{s}移", 1),
+    verb = wpick([(f"靠{s}", 5), (f"往{s}移", 1.5), (f"偏{s}", 1.5), (f"{s}移", 1),
                   (f"換到{s}邊", 0.7), (f"切到{s}邊", 0.5), (f"{s}邊靠", 1), (f"靠{s}邊", 1.5), (f"往{s}邊靠", 0.7)])
     r = R.random()
     if r < 0.4:
@@ -221,11 +341,15 @@ def c_lane(first):
         m = R.choice([1, 2, 2, 3, 3, 4, 5, 6])
         n = num(m, "meters", slots, "cn" if R.random() < 0.4 else "ar")
         tail = R.choice([f"{n}公尺", f"{n}米", f"{n}m", f" {n}公尺", f"{n}格"])
-    text = pre_txt + verb + tail
+    if tail == "" and R.random() < 0.15:  # 「稍微靠右」
+        lab["lane_size"] = "small"
+        verb = R.choice(["稍微", "稍稍", "微微"]) + verb
+    text = pre_txt + manner_text(lab, 0.15) + verb + tail
     # 「左左左」「右！」
     if not slots and R.random() < 0.12:
         text = s * R.choice([1, 2, 3]) + R.choice(["", "邊", ""])
         lab["lane_size"] = "small"
+        lab["manner"] = "none"
         return text, lab, slots
     return maybe_replace(text, lab, first), lab, slots
 
@@ -250,6 +374,64 @@ def c_simple(kind, words):
     lab = blank()
     lab["kind"] = kind
     return R.choice(words), lab, []
+
+
+# 抱怨式修正：說「剛剛哪裡錯」，要的修正是反方向（轉太少 → 多轉、太早轉 → 晚一點）
+COMPLAINT = {
+    "tighter": ["轉太少", "轉得太少", "轉不足", "打不夠", "打太少", "角度不足", "角度太小", "轉得不夠", "轉少了",
+                "轉得太小", "還差一點角度", "打得不夠"],
+    "looser": ["轉太兇", "轉太猛", "打太多", "打過頭", "轉得太多", "角度太大", "轉太多了", "打太大", "轉得太急",
+               "轉太凶", "打得太多"],
+    "later": ["太早轉", "轉早了", "太早轉彎", "轉得太早了", "提早轉了", "太早彎", "早轉了", "太早打", "彎太早"],
+    "earlier": ["太晚轉", "轉晚了", "太晚轉彎", "轉得太慢", "太慢轉", "晚轉了", "太晚打", "彎太晚", "轉慢了"],
+}
+
+
+def complaint(f):
+    core = R.choice(COMPLAINT[f])
+    pre = R.choice(["", "", "", "你", "剛剛", "又", "你又", "你剛剛", "剛才"])
+    post = R.choice(["", "", "了", "啦", "了啦", "了喔", "欸", "了吧"])
+    if core.endswith("了") and post.startswith("了"):
+        post = post[1:]
+    return pre + core + post
+
+
+REF_FIX = {
+    "cancel": (("corner", "lane", "pass"), ["不要{d}了", "不要{d}好了", "{d}不要了", "{d}取消", "取消{d}", "{d}不算",
+                                           "{d}取消掉", "剛剛的{d}不要了", "{d}算了", "{d}不用了", "不用{d}了",
+                                           "{d}不要", "{d}先不要", "{d}當我沒說", "{d}作廢"]),
+    "flip": (("corner", "lane", "pass"), ["{d}反了", "{d}是另一邊", "{d}方向反了", "{d}弄反了", "{d}左右相反"]),
+    "tighter": (("corner", "lane"), None), "looser": (("corner", "lane"), None),
+    "earlier": (("corner", "lane", "pass"), None), "later": (("corner", "lane", "pass"), None),
+}
+REF_FIX_WORDS = {
+    "tighter": ["多一點", "多轉一點", "再多一點", "急一點", "多一些", "不夠"],
+    "looser": ["少一點", "少轉一點", "緩一點", "少一些", "太多了", "沒那麼多"],
+    "earlier": ["早一點", "近一點", "提早", "早點", "近一點再轉", "提早一點"],
+    "later": ["晚一點", "遠一點", "延後", "晚點", "遠一點再轉", "再遠一點"],
+}
+
+
+def ref_fix(f, lab):
+    """「不要向右急轉好了」「右90那個晚一點」：修正清單裡指定的那條。"""
+    kinds, temps = REF_FIX[f]
+    pt = pick_target(kinds)
+    if not pt:
+        return None
+    slots = []
+    d = ref_desc(pt[0], slots)
+    if not d:
+        return None
+    if temps:
+        t = R.choice(temps).format(d=d)
+    else:
+        w = complaint(f) if f in COMPLAINT and R.random() < 0.25 else R.choice(REF_FIX_WORDS[f])
+        t = R.choice(["{d}{w}", "{d}{w}", "{d}的話{w}", "{d}那邊{w}", "把{d}{w}"]).format(d=d, w=w).replace("的的", "的")
+    lab["target"] = pt[1]
+    n = HIST[pt[0]]
+    if ("左" in d or "右" in d) and n["kind"] != "none":
+        lab["dir"] = "left" if n["dir"] > 0 else "right"
+    return t, lab, slots
 
 
 def c_fix(first):
@@ -283,7 +465,14 @@ def c_fix(first):
         ("clear", ["不要轉了", "改直走", "全部取消", "都取消", "通通不要", "全部不要了", "剛剛的全部取消",
                    "直走就好", "全部作廢", "剛剛說的都不算", "都不要轉"], []),
     ])
+    if f in COMPLAINT and R.random() < 0.35:
+        words = [complaint(f)]
+        big = []
     lab["fix"] = f
+    if f in REF_FIX and HIST and R.random() < 0.5:
+        r = ref_fix(f, lab)
+        if r:
+            return r
     if big and R.random() < 0.3:
         lab["fix_size"] = "big"
         t = R.choice(big)
@@ -334,6 +523,10 @@ def c_mod(first):
                          ("dont_cut", ["別切", "不要切", "不能切"]),
                          ("caution", ["小心", "注意", "危險", "小心喔", "注意一下"])])
     lab["mod"] = m
+    if R.random() < 0.3:  # 「右90，慢慢的」：補充怎麼轉
+        lab["mod"] = "none"
+        lab["manner"] = R.choice(["gentle", "sharp"])
+        return R.choice(MANNER_TAIL[lab["manner"]]), lab, []
     return R.choice(words), lab, []
 
 
@@ -350,19 +543,80 @@ def c_dist(first):
 KINDS = [
     (c_corner, 30), (c_lane, 14), (c_pass, 6), (c_fix, 9), (c_mod, 3),
     (lambda f: c_simple("straight", ["直線", "直的", "全油", "踩到底", "直線全速", "直路", "全速"]), 3),
-    (lambda f: c_simple("brake", ["煞車", "煞", "急煞", "煞煞煞", "踩煞車", "快煞車", "剎"]), 4),
-    (lambda f: c_simple("slow", ["慢一點", "減速", "收油", "慢點", "放慢", "開慢一點", "太快了", "鬆油門", "放油", "油收一點"]), 4),
+    (lambda f: c_simple("brake", ["煞車", "煞", "急煞", "煞煞煞", "踩煞車", "快煞車", "剎",
+                                   "重煞", "用力煞", "大力踩煞車", "煞到底", "狠狠煞"]), 4),
+    (lambda f: c_simple("slow", ["慢一點", "減速", "收油", "慢點", "放慢", "開慢一點", "太快了", "鬆油門", "放油", "油收一點",
+                                  "慢慢", "慢慢的", "慢慢走", "給我慢慢", "慢慢跑", "輕踩油門"]), 4),
     (lambda f: c_simple("stop", ["停車", "停下來", "停", "停下", "先停"]), 2),
-    (lambda f: c_simple("go", ["出發", "衝", "加速", "快一點", "走吧", "開車", "繼續", "快點", "催下去", "快", "油門踩下去", "全力加速", "GO"]), 4),
+    (lambda f: c_simple("go", ["出發", "衝", "加速", "快一點", "走吧", "開車", "繼續", "快點", "催下去", "快", "油門踩下去", "全力加速", "GO",
+                                "快速前進", "快速衝過去", "迅速加速", "用力踩油門", "大力催"]), 4),
     (lambda f: c_simple("chat", ["讚", "好險", "你很爛欸", "哈哈", "加油", "不錯喔", "嗯", "好", "那個", "怎麼辦",
                                  "我看不到", "這什麼路", "太神啦", "OK", "好喔", "厲害", "蛤", "等等我想一下",
                                  "這台車好難開", "幹", "好像不太對", "你在幹嘛",
                                  "靠北", "靠夭", "你在搞什麼", "完了啦", "哇", "天啊", "還行", "好恐怖"]), 6),
 ]
+# 帶「轉／彎／路」但不是指令的閒聊（評論、感想、開玩笑）
+CHAT_SUBJ = ["這個彎", "那個彎", "這段彎道", "這彎道", "剛剛那個彎", "這條路", "這段路", "前面的彎", "這邊的彎",
+             "這些彎", "彎道", "這種彎", "剛剛轉彎"]
+CHAT_PRED = ["好難", "好可怕", "很漂亮", "超刺激", "不好開", "好帥", "好多", "太多了吧", "有夠多", "很爽", "好扯",
+             "很難抓", "看不清楚", "好陡", "好窄", "嚇死我", "超好玩", "很考驗人", "真的很煩", "很恐怖"]
+CHAT_TURNY = ["彎好多喔", "轉到頭暈", "一直轉好累", "你轉得很漂亮", "轉得好", "轉彎好帥", "我不會報彎啦",
+              "等等再報給你", "我在看地圖", "要轉我會跟你說", "你轉彎都很穩", "彎彎曲曲的", "怎麼都是彎",
+              "方向感好差", "我分不清左右", "左右我搞混了", "這路線好繞", "轉來轉去的", "到底要轉幾次",
+              "你方向盤握好", "轉彎技術不錯", "我也不知道往哪", "隨便你轉", "你自己看著辦", "哪邊都可以吧"]
+
+
+def c_chat_turny(first):
+    lab = blank()
+    lab["kind"] = "chat"
+    if R.random() < 0.5:
+        return R.choice(CHAT_SUBJ) + R.choice(["", "", "真的", "也"]) + R.choice(CHAT_PRED), lab, []
+    return R.choice(CHAT_TURNY), lab, []
+
+
+KINDS.append((c_chat_turny, 4))
 FILL_END = ["", "", "", "喔", "啦", "！", "欸", "吧"]
 
 
+REF_REPLACE = ["{d}改成", "把{d}改成", "{d}換成", "把{d}換成", "{d}改", "{d}不要了改成"]
+
+
+def ref_replace():
+    """「把左45改成右45」：切成「把左45改成」（取消清單第 k 條）+「右45」（取代）。"""
+    pt = pick_target(("corner", "lane", "pass"))
+    if not pt:
+        return None
+    slots = []
+    d = ref_desc(pt[0], slots)
+    if not d:
+        return None
+    lab = dict(blank(), kind="fix", fix="cancel", target=pt[1])
+    n = HIST[pt[0]]
+    if "左" in d or "右" in d:
+        lab["dir"] = "left" if n["dir"] > 0 else "right"
+    fn = R.choices([c_corner, c_lane, c_pass], [0.7, 0.2, 0.1])[0]
+    for _ in range(10):
+        t2, lab2, slots2 = fn(False)
+        if lab2["edit"] == "new" and lab2["dir"] != "none":
+            break
+    else:
+        return None
+    lab2["edit"] = "replace"
+    return [(R.choice(REF_REPLACE).format(d=d), lab, slots), (t2, lab2, slots2)]
+
+
 def utterance(asked=None):
+    global HIST
+    HIST = rand_hist()
+    if HIST and R.random() < 0.07:
+        parts = ref_replace()
+        if parts:
+            return R.choice(["", "", " ", "，"]).join(t for t, _, _ in parts) + R.choice(FILL_END), parts
+    if HIST and R.random() < 0.12:  # 只講「修正哪一條」
+        f = R.choices(list(REF_FIX), [0.35, 0.1, 0.14, 0.14, 0.13, 0.14])[0]
+        r = ref_fix(f, dict(blank(), kind="fix", fix=f))
+        if r:
+            return r[0] + R.choice(FILL_END), [r]
     if asked and R.random() < 0.6:
         parts = c_answer(asked)
         text = R.choice([" ", "，"]).join(t for t, _, _ in parts) + R.choice(FILL_END)
@@ -393,7 +647,7 @@ def utterance(asked=None):
     return text, parts
 
 
-def to_rows(text, parts, asked=None):
+def to_rows(text, parts, asked=None, hist=None):
     """切開後對得上才回傳 rows；對不上回傳 None。"""
     clauses = pre.split(text)
     if len(clauses) != len(parts):
@@ -408,7 +662,11 @@ def to_rows(text, parts, asked=None):
         exp = dict(lab)
         for i, (_, role) in enumerate(slots):
             exp[f"n{i}"] = role
-        rows.append({"state": schema.state(c, utt, asked), "questions": schema.questions(c), "expected": exp})
+        # 只訓練跟這種指令有關的題目（組 actions 時其他題目的答案不會用到），訓練量少一半
+        keys = schema.relevant(lab["kind"], c)
+        qs = schema.questions(c)
+        rows.append({"state": schema.state(c, utt, asked, hist), "questions": {k: qs[k] for k in keys},
+                     "expected": {k: exp[k] for k in keys}})
     return rows
 
 
@@ -443,7 +701,7 @@ def main():
             text, parts = utterance(asked)
             if not parts:
                 continue
-            rows = to_rows(text, parts, asked)
+            rows = to_rows(text, parts, asked, HIST)
             if rows is None:
                 bad += 1
                 if len(bad_examples) < 15:
@@ -453,7 +711,7 @@ def main():
             for r in rows:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
             if utt_f:
-                utt_f.write(json.dumps({"text": text, "asked": asked, "gold": gold_actions(text, parts)}, ensure_ascii=False) + "\n")
+                utt_f.write(json.dumps({"text": text, "asked": asked, "history": HIST, "gold": gold_actions(text, parts)}, ensure_ascii=False) + "\n")
     print(f"{ok} 句收下，{bad} 句切不對（{bad / (ok + bad):.1%}）")
     for t in bad_examples:
         print("  切不對：", t, "→", [c.text for c in pre.split(t)])

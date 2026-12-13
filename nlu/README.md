@@ -14,16 +14,21 @@
 「一百後左九十接右四五」
   └ pre.py（規則，不判斷語意）：正規化、中文數字 → 阿拉伯數字（「四五」= 45、「一百五」= 150）、切子句
       「100後左90」數字 [100, 90]　「接右45」數字 [45]
-  └ 每個子句問 Laya 一組選擇題（schema.py）；state = 這段、整句、車手剛問了什麼（左還是右？／什麼時候轉？／沒有）
+  └ 每個子句問 Laya 一組選擇題（schema.py）；state = 這段、整句、車手剛問了什麼（左還是右？／什麼時候轉？／沒有）、
+    之前講過還沒做完的指令（最近 3 條，「（1）右轉 90 度，還有 120 公尺；（2）靠左 3 公尺，正在做」）
       種類（轉彎／平移／超車／直線／煞車／減速／停車／出發／修正／補充／只有距離／回答車手／閒聊）
       方向（左／右／沒講）、形容彎多急的詞、平移多少、補充（收緊…）
       修正哪種（不是／反了／多一點／少一點／近一點／遠一點／打直／全部取消）與幅度（一點／很多）
       什麼時候（沒講／現在／前面／等一下）、新的指令還是改掉上一條（「改成右40」）
+      怎麼轉（沒講／慢慢、輕輕 = gentle／快速、用力、重 = sharp）
+      修正或改掉的是清單裡哪一條（1 = 最近；「不要向右急轉好了」→ 清單裡那條右 90）
       每個數字各一題：距離／角度／平移公尺／其他
   └ schema.assemble()：組回 actions（和 NoteParser 同格式）
       沒數字的時機：現在 = 0、前面 = 50 m、等一下 = 100 m（有數字就用數字）
       轉彎或平移的方向信心 < 0.6 或沒講方向 → 路書的 dir = 0，車手回問「左還是右？」
       回答車手 → {"type": "answer", dir?, dist?}；「不是，改成左45」的「不是」併進取代
+      「把左45改成右45」切成「把左45改成」（取消第 k 條）+「右45」→ 取代第 k 條
+      gentle／sharp 放進路書的 mods；修正和取代帶 target（第幾條）
 ```
 
 數字由規則讀，模型只決定「這個數字是距離還是角度」，所以數字本身不會讀錯。
@@ -35,13 +40,21 @@
 
 整句完全正確的比例（`python nlu/eval.py`）。規則 = `note_parser.gd`。
 
-| 評測句 | 句數 | 規則 | Laya v1 | Laya v2 | Laya v3 |
-|---|---|---|---|---|---|
-| 人寫・v3 新功能（`testset_v3.tsv`，產生 v3 資料前寫的） | 43 | 79.1% | – | – | **100%** |
-| 人寫（`testset.tsv`） | 105 | 91.4% | – | 98.1% | **98.1%** |
-| 人寫・困難（`testset_hard.tsv`，用詞避開 v1 的模板） | 40 | 52.5% | 67.5% | 87.5%* | 82.5% |
-| 人寫・困難 2（`testset_hard2.tsv`，看到 v2 結果前寫的） | 30 | 60.0% | 66.7% | 90.0%** | 83.3% |
-| 合成（`dev_v3_utt.jsonl`，和訓練同一個產生器） | 400 | 65.0% | – | – | 99.8% |
+| 評測句 | 句數 | 規則 | Laya v1 | Laya v2 | Laya v3 | Laya v5 |
+|---|---|---|---|---|---|---|
+| 人寫・之前的指令（`testset_hist.tsv`，寫產生器前寫的） | 26 | 11.5% | – | – | – | **84.6%** |
+| 人寫・怎麼轉（`testset_manner.tsv`，寫產生器前寫的） | 26 | 15.4% | – | – | – | **92.3%** |
+| 人寫・v4 修正（`testset_v4.tsv`，改產生器前寫的） | 49 | 59.2% | – | – | – | **93.9%** → 95.9%*** |
+| 人寫・v3 新功能（`testset_v3.tsv`） | 43 | 79.1% | – | – | 100% | **100%** |
+| 人寫（`testset.tsv`） | 105 | 91.4% | – | 98.1% | 98.1% | **98.1%** |
+| 人寫・困難（`testset_hard.tsv`） | 40 | 52.5% | 67.5% | 87.5%* | 82.5% | 90.0%† |
+| 人寫・困難 2（`testset_hard2.tsv`） | 30 | 60.0% | 66.7% | 90.0%** | 83.3% | 93.3%† |
+| 合成（`dev_v5_utt.jsonl`，和訓練同一個產生器） | 500 | 47.6% | – | – | – | 96.6% |
+
+只看**沒在訓練資料裡一字不差出現過的句子**：v4 修正 29/32（90.6%）、之前的指令 17/21（81.0%）、怎麼轉 23/25（92.0%）。
+（「不要向右急轉好了」「稍微靠右」這類短句，產生器自己也會組出來。）
+\*\*\* 93.9% 是剛訓練完的數字；之後修了一個組裝的錯（「前面左轉然後馬上右轉」：後面那段的「馬上」被拿去當第一條的時機），變 95.9%。
+† v5 的產生器是看了困難 1／2 的錯誤類型後改的（新說法不照抄原句），所以這兩格偏樂觀；乾淨的數字看 `testset_v4.tsv`。
 
 `testset.tsv` 加了 15 句 v3 的新說法（90 → 105 句），困難 1／2 有 3 句的標準答案改成「沒講方向 → 回問」，
 所以規則和 v2 都是用新的標準答案重算（v2 那欄是 v2 加上當時的規則捷徑）。v1 那欄是舊標準答案的數字，只供參考。
@@ -58,6 +71,20 @@
   - 「轉太少了啦」「太早轉了」被當成少轉一點（「少」字被 v3 的「少一點」帶偏）
   - 「往左閃」「向右」在轉彎和平移之間搖擺
   v2 那兩格本來就偏樂觀（\*、\*\*），但退步是真的。
+**v5**（v4 只訓練到一半就停了，內容併進 v5）：
+- **之前的指令**：遊戲把最近 3 條還沒做完的指令放進 state，新題目「改的是清單裡哪一條」，
+  「不要向右急轉好了」「右90那個晚一點」「把左45改成右45」可以改到不是最後一條的指令。
+- **怎麼轉**：新題目 gentle（慢慢、輕輕）／sharp（快速、用力、重），轉彎弧線 ×1.6／×0.6；「稍微右轉」= 30 度、「稍微靠右」= 1.5 m。
+- **v3 的退步**：補了帶「轉／彎」的閒聊、抱怨式修正（轉太少、太早轉…）、平移動詞（閃、貼、擠）和轉彎動詞（拐、甩、往右打）。
+- 11000 句，**每段只訓練跟它有關的題目**（約 9.5 萬題，原本 18 萬）、**1 輪**、從 v3 繼續（`train_fast.py`，約 60 分鐘；
+  原本的設定要將近 4 小時）。loss 大約在一半的地方就到 0，後半段幾乎沒在學。
+- 還會錯：
+  - 「不要轉右了」被當成全部取消（「不要轉」）
+  - 只講角度、沒講方向的指稱（「髮夾彎早一點」）
+  - 清單有 3 條時挑錯
+  - 「左轉四十五 慢慢的」多了一個減速：產生器把「慢慢的」同時放進減速和怎麼轉，是資料的錯
+  - 「轉太兇了」
+
 - **延遲**：GPU（4070）中位數約 45 ms、最慢約 200 ms（多子句）；遊戲裡加上 HTTP 來回約 100 ms。CPU 約 1.5 秒。
 - v1：6000 句（約 6.8 萬題）、3 輪；v2：8000 句（約 9 萬題）、2 輪，加了沒講方向的轉彎／平移（→ 回問）、
   抱怨式修正（「轉過頭了」= 少轉一點、「轉得太早」= 晚一點）、句尾的距離（「右90 一百」）、更多動詞與閒聊。
@@ -71,9 +98,10 @@
 | `dsl.py` | 短指令文字（`turn L 90 @100; turn R 45 +0`）↔ actions，寫標準答案用 |
 | `gen.py` | 合成訓練資料：先決定答案再寫成各種說法；切句對不上的丟掉（比例會印出來） |
 | `nlu.py` | `LayaNLU.parse(text, asked=None)` |
-| `server.py` | 本機 HTTP 服務，遊戲呼叫它（`POST /parse {"text": ..., "asked": null／"dir"／"dist"}`） |
+| `server.py` | 本機 HTTP 服務，遊戲呼叫它（`POST /parse {"text": ..., "asked": null／"dir"／"dist", "history": [...]}`） |
+| `train_fast.py` | 微調（每段只訓練有關的題目、可以只跑 1 輪）；`laya-train` 也可以用 |
 | `eval.py` | 規則 vs Laya 的整句正確率（規則那邊用 Godot headless 批次解析） |
-| `testset*.tsv` | 人寫的評測句（不拿來訓練）；第三欄 = 車手剛問了什麼 |
+| `testset*.tsv` | 人寫的評測句（不拿來訓練）；第三欄 = 車手剛問了什麼，第四欄 = 之前的指令（DSL） |
 | `PLAN.md` | 已決定的事、接下來要做的 |
 
 ## 跑法
@@ -82,17 +110,16 @@
 nix-shell                       # 第一次會建 .venv
 uv pip install "laya[serve]==0.6.0"
 
-# 產生資料、微調（4070 上約 90 分鐘）；v3 從 v2 繼續訓練，從頭訓練就把 --base 換成 $BASE
-python nlu/gen.py --n 9000 --seed 11 --out data/nlu/train_v3.jsonl
-python nlu/gen.py --n 400 --seed 12 --out data/nlu/dev_v3.jsonl --utterances data/nlu/dev_v3_utt.jsonl
-BASE=$(ls -d ~/.cache/huggingface/hub/models--convaiinnovations--laya/snapshots/*/multilingual)
-laya-train --data data/nlu/train_v3.jsonl --eval data/nlu/dev_v3.jsonl --base nlu/ckpt_v2 \
-           --out nlu/ckpt_v3 --epochs 2 --micro-batch 32 --grad-accum 2
+# 產生資料、微調（4070 筆電 8 GB 約 60 分鐘）；v5 從 v3 繼續訓練
+python nlu/gen.py --n 11000 --seed 41 --out data/nlu/train_v5.jsonl --utterances data/nlu/train_v5_utt.jsonl
+python nlu/gen.py --n 500 --seed 42 --out data/nlu/dev_v5.jsonl --utterances data/nlu/dev_v5_utt.jsonl
+python nlu/train_fast.py --data data/nlu/train_v5.jsonl --base nlu/ckpt_v3 --out nlu/ckpt_v5 --epochs 1 --checkpointing
+# 從頭訓練：--base $(ls -d ~/.cache/huggingface/hub/models--convaiinnovations--laya/snapshots/*/multilingual)
 
 # 評測
 python nlu/eval.py                                    # testset.tsv
-python nlu/eval.py --tsv nlu/testset_v3.tsv --show
-python nlu/eval.py --synthetic data/nlu/dev_v3_utt.jsonl --show
+python nlu/eval.py --tsv nlu/testset_hist.tsv --show
+python nlu/eval.py --synthetic data/nlu/dev_v5_utt.jsonl --show
 
 # 遊戲按 F6 會自己啟動服務（帶 --parent-pid，遊戲結束就結束）；想讓它一直開著就手動開：
 python nlu/server.py

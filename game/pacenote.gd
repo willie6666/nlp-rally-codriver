@@ -15,7 +15,10 @@ const ANGLE_LO := 0.75  ## 至少要轉到報的角度的 75%
 const ANGLE_HI := 1.3  ## 最多轉到報的角度的 130%（切彎時車頭會多轉一點）
 const MODS := {
 	"tightens": "收緊", "opens": "放寬", "dont_cut": "別切", "caution": "小心", "into": "接",
+	"gentle": "慢慢", "sharp": "快速",
 }
+## 怎麼轉（Laya 判斷）：慢慢／輕輕 → 弧線（平移距離）放大；快速／用力／重 → 縮小。角度不變。
+const MANNER_SCALE := {"gentle": 1.6, "sharp": 0.6}
 const LANE_DEFAULT := 3.0  ## 「靠左」沒講幾公尺
 const LANE_SMALL := 1.5  ## 「靠左一點」「左左左」
 const PASS_SHIFT := 4.0  ## 超車時平移的距離
@@ -24,6 +27,7 @@ var kind := "corner"  ## corner／lane／pass／straight
 var amount := 0.0  ## lane：平移幾公尺
 var after_prev := false  ## dist 從同一句話的上一條做完的地方算
 var replace := false  ## 「改成右40」：取代上一條（沒講距離就沿用上一條的開始點）
+var target := 1  ## replace 時取代哪一條：車手清單裡第幾近講的（1 = 最近）
 var dir := 0
 var angle := 90  ## 報的角度（度）
 var angle_given := true  ## 玩家有沒有講角度（沒講就當 90）
@@ -85,7 +89,14 @@ func radius() -> float:
 		r *= 0.75
 	if has_mod("opens"):
 		r *= 1.5
-	return r
+	return r * manner_scale()
+
+
+func manner_scale() -> float:
+	for m in MANNER_SCALE:
+		if has_mod(m):
+			return MANNER_SCALE[m]
+	return 1.0
 
 
 ## 標準角度的下一級（step = +1 更大、-1 更小）。
@@ -128,7 +139,7 @@ func describe(with_dist := true) -> String:
 	elif dist == 0.0 and with_dist and kind == "corner":
 		s = ("接 " if after_prev else "馬上 ") + s
 	if replace:
-		s = "改成 " + s
+		s = ("改成 " if target == 1 else "倒數第 %d 條改成 " % target) + s
 	return s
 
 
@@ -136,7 +147,7 @@ func to_dict() -> Dictionary:
 	return {
 		"kind": kind, "dir": dir, "angle": angle, "angle_given": angle_given,
 		"mods": mods.duplicate(), "dist": dist, "amount": amount, "after_prev": after_prev,
-		"replace": replace,
+		"replace": replace, "target": target,
 	}
 
 
@@ -153,4 +164,5 @@ static func from_dict(d: Dictionary) -> PaceNote:
 	p.amount = float(d.get("amount", 0.0))
 	p.after_prev = bool(d.get("after_prev", false))
 	p.replace = bool(d.get("replace", false))
+	p.target = maxi(int(d.get("target", 1)), 1)
 	return p

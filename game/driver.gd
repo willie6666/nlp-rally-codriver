@@ -43,7 +43,7 @@ var path_k := PackedFloat32Array()  ## 左轉為正
 var path_vcap := PackedFloat32Array()
 var _pi := 0
 var _dirty := true
-var _last: Dictionary = {}  ## 最近一條指令（修正用）
+var _seq := 0  ## 指令講出來（或被修正）的順序：「多一點」「不要右轉了」從最近的找
 ## 車手在等回答（指令講不完整）：{actions: 還沒做的, prev_end, slot: dir/angle/dist, s_said, t_ms}
 var question: Dictionary = {}
 
@@ -73,7 +73,7 @@ func reset() -> void:
 	_override = ""
 	_crash_until = -INF
 	_bumps_seen = car.bumps
-	_last = {}
+	_seq = 0
 	question = {}
 	_rebase_at_car()
 
@@ -100,7 +100,7 @@ func _run(actions: Array, prev_end: float) -> void:
 			"note":
 				var note: PaceNote = a["note"]
 				if note.replace:
-					_take_over_last(note)
+					_take_over(note)
 				var slot := missing(note)
 				if slot != "":
 					# 講不完整：這條和同一句後面的先留著，問清楚再做
@@ -116,7 +116,7 @@ func _run(actions: Array, prev_end: float) -> void:
 			"cmd":
 				_command(a["cmd"])
 			"fix":
-				_fix(a["fix"])
+				_fix(a["fix"], int(a.get("target", 1)))
 			"chat":
 				_say("蛤？")
 			"ask":
@@ -198,9 +198,10 @@ func _add_note(note: PaceNote, prev_end: float) -> float:
 	var m := {"note": note, "kind": note.kind, "dir": note.dir, "s0": base + note.dist,
 		"returned": false, "pass_car": -1}
 	_shape(m)
+	_seq += 1
+	m["seq"] = _seq
 	maneuvers.append(m)
 	_sort()
-	_last = m
 	_dirty = true
 	stats["notes"] += 1
 	_log("note", {"said": note.to_dict(), "in": roundi(m["s0"] - s_car)})
@@ -210,17 +211,44 @@ func _add_note(note: PaceNote, prev_end: float) -> float:
 		_say(note.describe(false) + "！")
 	else:
 		_say("%s，收到" % note.describe())
+	note.replace = false  # 取代完了：清單上不用再寫「改成」
 	return m["s0"] + m["len"]
 
 
-## 「改成右40」：取代上一條。上一條還沒開始 → 沒講距離就沿用它的開始點；已經在做了 → 停掉，從現在開始。
-## 沒有可以改的就當成新的一條。
-func _take_over_last(note: PaceNote) -> void:
-	if _last.is_empty() or not _last in maneuvers:
+## 還沒做完的指令，照講出來的順序（舊 → 新）。
+func recent() -> Array[Dictionary]:
+	var r: Array[Dictionary] = maneuvers.filter(func(m): return not m.get("returning", false))  # 超車後自動回來的不算
+	r.sort_custom(func(x, y): return x.get("seq", 0) < y.get("seq", 0))
+	return r
+
+
+## 清單裡第 t 近講的那條（1 = 最近）；沒有就回傳 {}。
+func _target(t: int) -> Dictionary:
+	var r := recent()
+	if t < 1 or t > r.size():
+		return {}
+	return r[r.size() - t]
+
+
+## 給 Laya 看的「之前的指令」：最近 3 條（舊 → 新），每條加上離車子還有幾公尺（<= 0 = 正在做）。
+func history_for_nlu() -> Array:
+	var out := []
+	for m in recent().slice(-3):
+		var d: Dictionary = (m["note"] as PaceNote).to_dict()
+		d["dir"] = m["dir"]
+		d["in"] = roundi(m["s0"] - s_car)
+		out.append(d)
+	return out
+
+
+## 「改成右40」「把左45改成右45」：取代清單裡第 note.target 條。那條還沒開始 → 沒講距離就沿用它的開始點；
+## 已經在做了 → 停掉，從現在開始。沒有可以改的就當成新的一條。
+func _take_over(note: PaceNote) -> void:
+	var old := _target(note.target)
+	if old.is_empty():
 		return
-	var old_s0: float = _last["s0"]
-	maneuvers.erase(_last)
-	_last = {}
+	var old_s0: float = old["s0"]
+	maneuvers.erase(old)
 	note.after_prev = false
 	if old_s0 <= s_car:
 		_stop_current()
@@ -270,7 +298,7 @@ func _shape(m: Dictionary) -> void:
 		"lane", "pass":
 			var amt := note.amount if m["kind"] == "lane" and not m.get("returning", false) else PaceNote.PASS_SHIFT
 			m["shift"] = amt * m["dir"]
-			m["len"] = _lane_len(amt)
+			m["len"] = _lane_len(amt) * (note.manner_scale() if m["kind"] == "lane" else 1.0)
 			if m["kind"] == "pass" and m["pass_car"] < 0:
 				m["pass_car"] = _car_ahead()
 
@@ -316,21 +344,21 @@ func _command(cmd: String) -> void:
 			_say("停車")
 
 
-func _fix(fix: String) -> void:
+func _fix(fix: String, target := 1) -> void:
 	if fix == "straighten":
 		_straighten()
 		return
 	if fix == "clear":  # 「不要轉了」「改直走」：全部取消，正在做的也停，直直開
 		maneuvers.clear()
-		_last = {}
 		_rebase_at_car()
 		_say("好，全部取消，直直開")
 		return
-	if _last.is_empty() or not _last in maneuvers:
+	var m := _target(target)
+	if m.is_empty():
 		_say("要改哪一個？")
 		return
-	var m := _last
 	var note: PaceNote = m["note"]
+	var which := "" if target == 1 else note.describe(false) + " 那條，"
 	if m["s0"] <= s_car and fix in ["flip", "earlier", "later"]:
 		_say("來不及了，已經在做了！")
 		return
@@ -339,12 +367,11 @@ func _fix(fix: String) -> void:
 			pass  # 上面已處理
 		"cancel":
 			maneuvers.erase(m)
-			_last = {}
-			_say("好，那條不算")
+			_say("好，%s不算" % (note.describe(false) + " " if target != 1 else "那條"))
 		"flip":
 			note.dir = -note.dir
 			m["dir"] = note.dir
-			_say("喔，是" + ("左" if note.dir > 0 else "右") + "邊")
+			_say(which + "喔，是" + ("左" if note.dir > 0 else "右") + "邊")
 		"tighter", "looser":
 			var step := 1 if fix == "tighter" else -1
 			if m["kind"] == "corner":
@@ -352,12 +379,14 @@ func _fix(fix: String) -> void:
 				note.angle_given = true
 			elif m["kind"] == "lane":
 				note.amount = maxf(note.amount + step, 0.5)
-			_say(("多一點，" if step > 0 else "少一點，") + note.describe(false))
+			_say(which + ("多一點，" if step > 0 else "少一點，") + note.describe(false))
 		"earlier", "later":
 			var d := -FIX_SHIFT if fix == "earlier" else FIX_SHIFT
 			m["s0"] = maxf(m["s0"] + d, s_car + 1.0)
-			_say(("近一點，%s" if d < 0 else "遠一點，%s") % note.describe(false))
+			_say(which + ("近一點，%s" if d < 0 else "遠一點，%s") % note.describe(false))
 	if m in maneuvers:
+		_seq += 1
+		m["seq"] = _seq  # 改過的那條變成「最近的」：接著說「再多一點」就是它
 		_shape(m)
 		_sort()
 	_dirty = true
@@ -568,7 +597,6 @@ func _check_crash() -> void:
 		var i := car.idx
 		car.set_pose(track.pts[i], track.yaws[i], 0.0)
 		maneuvers.clear()
-		_last = {}
 		question = {}
 		_rebase_at_car()
 		_say("放回路上了，重新報吧")

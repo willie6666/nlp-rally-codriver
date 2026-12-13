@@ -27,18 +27,19 @@ def load_tsv(path):
         if line.startswith("#") or not line.strip():
             continue
         cols = line.rstrip("\n").split("\t")
-        cases.append((cols[0], dsl.parse(cols[1]), cols[2] if len(cols) > 2 and cols[2] else None))
+        cases.append((cols[0], dsl.parse(cols[1]), cols[2] if len(cols) > 2 and cols[2] else None,
+                      dsl.history(cols[3]) if len(cols) > 3 else []))
     return cases
 
 
 def load_jsonl(path):
-    return [(d["text"], d["gold"], d.get("asked")) for d in map(json.loads, open(path))]
+    return [(d["text"], d["gold"], d.get("asked"), d.get("history", [])) for d in map(json.loads, open(path))]
 
 
 def rule_parse(cases):
     with tempfile.TemporaryDirectory() as td:
         inp, out = Path(td) / "in.txt", Path(td) / "out.jsonl"
-        inp.write_text("".join(f"{t}\t{a or ''}\n" for t, _, a in cases))
+        inp.write_text("".join(f"{t}\t{a or ''}\n" for t, _, a, _ in cases))
         subprocess.run(["godot", "--headless", "--path", str(ROOT), "--", "--parsetest",
                         "--parsefile", str(inp), "--parseout", str(out)],
                        check=True, capture_output=True)
@@ -65,12 +66,12 @@ def main():
     cases = load_jsonl(args.synthetic) if args.synthetic else load_tsv(args.tsv)
     rule = rule_parse(cases)
     model = LayaNLU(args.ckpt)
-    laya_out = [model.parse(t, a) for t, _, a in cases]
+    laya_out = [model.parse(t, a, h) for t, _, a, h in cases]
 
     by_kind = {}
     ms = []
     wrong = []
-    for (text, gold, asked), r, l in zip(cases, rule, laya_out):
+    for (text, gold, asked, hist), r, l in zip(cases, rule, laya_out):
         g = schema.canon(gold)
         ok_r = schema.canon(r) == g
         ok_l = schema.canon(l["actions"]) == g
@@ -81,7 +82,8 @@ def main():
         s[1] += ok_r
         s[2] += ok_l
         if not ok_l or not ok_r:
-            wrong.append((text + (f"（車手問 {asked}）" if asked else ""), dsl.show(gold), dsl.show(r) if not ok_r else "✓", dsl.show(l["actions"]) if not ok_l else "✓"))
+            ctx = (f"（車手問 {asked}）" if asked else "") + (f"（之前：{schema.history_text(hist)}）" if hist else "")
+            wrong.append((text + ctx, dsl.show(gold), dsl.show(r) if not ok_r else "✓", dsl.show(l["actions"]) if not ok_l else "✓"))
 
     n = len(cases)
     tot_r = sum(v[1] for v in by_kind.values())
