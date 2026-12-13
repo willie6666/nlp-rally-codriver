@@ -1,0 +1,18 @@
+# 改轉彎時間的回歸測試。前兩筆為實際遊玩時的兩次輸入，按舊到新排列。
+# 已有同方向待轉彎時調整原指令。沒有相關指令的「晚一點再…」當作「等一下…」。
+晚一點再右轉。	fix later		turn R ? @36
+晚一點再右轉。	fix later #2		turn R ? @25; turn R ? @0
+晚一點再右轉	turn R ? @100
+晚一點再左轉	fix later		turn L 45 @80
+晚一點再左轉	turn L ? @100
+左轉等晚一點再轉	fix later		turn L ? @34
+往右轉的時間再延後一點	fix later		turn R 45 @110
+右轉那條再晚個一點	fix later #2		turn R ? @40; turn L 45 @100
+早一點再右轉	fix earlier		turn R ? @80
+左彎提早一點進	fix earlier		turn L 45 @45
+晚點再向右轉	turn R ? @100
+晚一點再左轉四十五度	turn L 45 @100
+等一下再往右轉	turn R ? @100
+現在就往右轉	turn R ? @0		turn R ? @36
+馬上再往左轉	turn L ? @0
+再過七十公尺右轉	turn R ? @70
