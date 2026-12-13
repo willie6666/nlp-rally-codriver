@@ -18,7 +18,9 @@ var recording := false  ## 按住中
 var finishing := false  ## 放開了、還在多收尾巴
 var ok := false  ## 麥克風有打開
 var _capture: AudioEffectCapture
-var _mic: AudioStreamPlayer
+## 麥克風播放器只建一次、掛在最上層（不跟著場景）：F2／F5 重新載入場景時如果把它關掉再開新的，
+## 舊的關掉會把整個輸入裝置關掉（Godot 的 input_stop 不計數），之後錄到的全是靜音。
+static var _mic: AudioStreamPlayer
 var _buf := PackedFloat32Array()  ## 單聲道
 var _rate := 44100.0
 var _t0 := 0
@@ -42,11 +44,14 @@ func _ready() -> void:
 	if not ProjectSettings.get_setting("audio/driver/enable_input", false):
 		push_warning("audio/driver/enable_input 沒開，錄不到聲音")
 		return
-	_mic = AudioStreamPlayer.new()
-	_mic.stream = AudioStreamMicrophone.new()
-	_mic.bus = BUS
-	add_child(_mic)
-	_mic.play()
+	if _mic == null or not is_instance_valid(_mic):
+		_mic = AudioStreamPlayer.new()
+		_mic.name = "Microphone"
+		_mic.stream = AudioStreamMicrophone.new()
+		_mic.bus = BUS
+		_mic.autoplay = true
+		get_tree().root.add_child.call_deferred(_mic)
+	_capture.clear_buffer()  # 上一個場景沒拿走的
 	ok = true
 
 
