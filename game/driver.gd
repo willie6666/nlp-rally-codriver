@@ -29,7 +29,11 @@ const FIX_ANGLE := 15  ## 「多一點／少一點」一次加減幾度
 # ---- 可調參數 ----
 const NOW_DIST := 5.0  ## 距離這麼近（「現在」「1」）就算立刻
 const OPEN_MAX := 90  ## 轉彎沒講角度：一直轉，最多轉這麼多（說「好／回正」停）
-const OPEN_RADIUS := 30.0  ## 沒講角度時打方向盤的半徑（公尺）：夠慢，來得及說「好」
+static var OPEN_RADIUS := 15.0  ## 沒講角度時打方向盤的半徑（公尺）：賽道上 60–90 度的彎轉得過去（車手會先煞到轉得過的速度）
+const TIGHTER := 0.55  ## 一直轉的彎說「多一點」：半徑乘這個（「少一點」除這個）
+const R_STEER_MIN := 8.0  ## 打方向盤最急的半徑
+static var STEER_LAT := 0.4  ## 邊轉邊煞：快的時候先用幾成抓地力轉（剩下的給煞車），慢下來再轉急（摩擦圓）
+static var STEER_BRAKE := 1.0  ## 打方向盤時煞車上限（再乘摩擦圓剩下的）
 const TEMP_HOLD := 50.0  ## 「暫時靠左」：移過去之後開這麼遠再回來
 const SETTLE_RATE := 0.06  ## 收方向盤：車子轉動（rad/s）小於這個才算穩，之後照車頭方向直開
 var a_lat_plan := 13.5  ## 轉彎速度 = sqrt(a_lat × 半徑)（前輪抓地約 16.8）
@@ -297,6 +301,15 @@ func _straighten() -> void:
 	_say("好，打直")
 
 
+## 打方向盤、正在轉（或馬上要轉）：速度壓到要的半徑轉得過去（像真的駕駛：打下去同時煞車）。
+func _steer_speed() -> float:
+	var v := INF
+	for m in maneuvers:
+		if m.get("steer", false) and m["s0"] <= s_car + NOW_DIST and s_car < m["s0"] + m["len"] + 1.0:
+			v = minf(v, sqrt(a_lat_plan * float(m["r_base"])))
+	return v
+
+
 ## 打方向盤式的轉彎（m.steer）開始後：每一幀錨點放回車子上，只轉剩下的角度（目標 = 開始時的車頭 ± 角度）。
 ## 不追之前算好的線，所以車子落後了也不會為了追線多轉、再往反方向拉回來。
 ## 剩下的角度小到車子靠慣性就會轉完 → 結束，收方向盤（_settle）。
@@ -339,12 +352,17 @@ func _shape(m: Dictionary) -> void:
 	match m["kind"]:
 		"corner":
 			if m.get("open", false):
-				m["radius"] = OPEN_RADIUS * note.manner_scale() * float(m.get("rscale", 1.0))
+				m["r_base"] = maxf(OPEN_RADIUS * note.manner_scale() * float(m.get("rscale", 1.0)), R_STEER_MIN)
 			else:
-				m["radius"] = note.radius()
+				m["r_base"] = note.radius()
+			m["radius"] = m["r_base"]
 			if m.get("steer", false) and m["s0"] <= s_car + NOW_DIST:
-				# 打方向盤、現在就打：車速快時轉不了那麼急，半徑至少要車子這個速度抓得住的
-				m["radius"] = maxf(m["radius"], car.speed * car.speed / a_lat_plan)
+				# 打方向盤、現在就打：車速快時一下子轉不了那麼急（會甩），先用抓得住的半徑，
+				# 同時煞車（_steer_speed）；慢下來半徑就跟著縮到要的 r_base
+				# 還在煞（比目標速度快）時只用 STEER_LAT 成抓地力轉，慢到目標速度就全部拿來轉
+				var v_t := sqrt(a_lat_plan * float(m["r_base"]))
+				var frac := lerpf(1.0, STEER_LAT, clampf((car.speed - v_t) / (0.3 * v_t), 0.0, 1.0))
+				m["radius"] = maxf(m["r_base"], car.speed * car.speed / (a_lat_plan * frac))
 			m["len"] = deg_to_rad(note.angle) * m["radius"]
 		"lane", "pass":
 			var amt: float = m.get("amt", note.amount if m["kind"] == "lane" else PaceNote.PASS_SHIFT)
@@ -428,8 +446,8 @@ func _fix(fix: String, target := 1) -> void:
 			_say(which + "喔，是" + ("左" if note.dir > 0 else "右") + "邊")
 		"tighter", "looser":
 			var step := 1 if fix == "tighter" else -1
-			if m.get("open", false):  # 一直轉的：打多一點 = 轉得急一點（半徑變小）
-				m["rscale"] = clampf(float(m.get("rscale", 1.0)) * (0.7 if step > 0 else 1.4), 0.35, 3.0)
+			if m.get("open", false):  # 一直轉的：打多一點 = 轉得急一點（半徑變小，車手也會煞多一點）
+				m["rscale"] = clampf(float(m.get("rscale", 1.0)) * (TIGHTER if step > 0 else 1.0 / TIGHTER), 0.3, 3.0)
 				_shape(m)
 				_dirty = true
 				_say(which + ("再打多一點" if step > 0 else "打少一點"))
@@ -585,7 +603,7 @@ func step(dt: float) -> void:
 	_check_crash()
 
 	var t := car.time
-	var v_target := _plan_speed()
+	var v_target := minf(_plan_speed(), _steer_speed())
 	if t < _override_until and _override == "slow":
 		v_target *= 0.7
 	if _settle:
@@ -597,6 +615,9 @@ func step(dt: float) -> void:
 	var a_lat := absf(car.yaw_rate * car.speed)
 	throttle *= clampf(1.0 - pow(a_lat / a_lat_plan, 2.0), 0.15, 1.0)
 	var brake := clampf(-err * 0.35, 0.0, 1.0)
+	if _steer_speed() < INF:
+		# 邊轉邊煞：輪胎的抓地力要分給轉向，煞太重前輪就轉不動（還會往反方向甩）
+		brake = minf(brake, STEER_BRAKE * sqrt(maxf(1.0 - pow(a_lat / a_lat_plan, 2.0), 0.0)))
 	if (t < _override_until and _override == "brake_hard") or t < _crash_until:
 		throttle = 0.0
 		brake = 1.0
