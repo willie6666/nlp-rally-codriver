@@ -1,7 +1,8 @@
 extends Node3D
 ## 拉力領航模式（主場景）：玩家是領航員；車手不看路、不會自己回到路中間，只照玩家講的指令開。
 ## 打字時時間變得非常慢（子彈時間），可以看預定路線（藍色帶子＋距離刻度）決定要怎麼講。
-## 指令用打字輸入；解析器有兩種（F6 切換）：規則（NoteParser）或 Laya 編碼器分類模型（nlu/server.py）。
+## 指令用打字輸入，或按住 V 說話（Qwen3-ASR，在 nlu/server.py 裡）；
+## 解析器有兩種（F6 切換）：規則（NoteParser）或 Laya 編碼器分類模型（nlu/server.py）。
 ## Laya 模式送出後子彈時間會維持到模型回覆；服務沒開或逾時就改用規則解析器。
 ##
 ## 命令列（放在 -- 之後）：
@@ -26,7 +27,8 @@ const TICK_EVERY := 50.0  ## 預定路線上每幾公尺標一個距離
 static var next_seed := -1  ## 換賽道／重來時，重新載入場景前先記下種子
 static var next_track: Track = null  ## 已經產生好的賽道（重新載入後直接用，不用再等）
 const QUESTION_TIMEOUT_MS := 12000  ## 車手問了沒人回答，真實時間多久後放棄
-const INPUT_HINT := "輸入指令（打字時子彈時間），Enter 送出"
+const INPUT_HINT := "輸入指令（打字時子彈時間），Enter 送出；或按住 V 說話"
+const PTT_KEY := KEY_V  ## 按住說話（輸入框有字時就是打字）
 var _was_asking := false
 var _gen_thread: Thread
 
@@ -62,6 +64,7 @@ var show_debug := false
 var demo := false
 var nlu_mode := "rule"  ## rule／laya
 var nlu: NluClient
+var voice: Voice
 var _nlu_status := ""  ## HUD 顯示：上一句的延遲或錯誤
 var _order: Array = []
 
@@ -99,6 +102,8 @@ func _ready() -> void:
 	_build_rally_hud()
 	nlu = NluClient.new()
 	add_child(nlu)
+	voice = Voice.new()
+	add_child(voice)
 	nlu_mode = str(args.get("nlu", "rule"))
 	nlu.url = str(args.get("nlu_url", nlu.url))
 	if nlu_mode == "laya":
@@ -215,8 +220,10 @@ func _process(delta: float) -> void:
 	# 子彈時間：正在打字（輸入框有字，或輸入法正在選字）時，時間變得非常慢
 	var typing := input_box.has_focus() and (not input_box.text.is_empty() or input_box.has_ime_text())
 	# 等模型回覆、車手在等你回答時也維持子彈時間
-	Engine.time_scale = SLOWMO if typing or nlu.busy() or driver.asking() else 1.0
-	if driver.asking():
+	Engine.time_scale = SLOWMO if typing or nlu.busy() or driver.asking() or voice.recording else 1.0
+	if voice.recording:
+		parse_label.text = "🎙 說吧… %.1f 秒（放開 V 送出）" % voice.seconds()
+	if driver.asking() and not voice.recording and not nlu.busy():
 		if Time.get_ticks_msec() - int(driver.question["t_ms"]) > QUESTION_TIMEOUT_MS:
 			driver.drop_question()
 		elif not _was_asking:
@@ -242,6 +249,9 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _push_to_talk(event):
+		get_viewport().set_input_as_handled()
+		return
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	if event.keycode in [KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F11, KEY_ESCAPE]:
@@ -273,7 +283,41 @@ func _input(event: InputEvent) -> void:
 
 # ---------- 輸入 ----------
 
-func _submit(text: String, by_demo := false) -> void:
+## 按住 V 說話。輸入框裡已經有字（正在打字）時 V 就是打字。回傳 true = 這個按鍵已經處理掉了。
+func _push_to_talk(event: InputEvent) -> bool:
+	if not (event is InputEventKey and event.keycode == PTT_KEY):
+		return false
+	if event.pressed:
+		if voice.recording:
+			return true  # 按住時的重複按鍵
+		if event.echo or not input_box.text.is_empty() or input_box.has_ime_text():
+			return false
+		nlu.ensure_server()
+		if not voice.start():
+			parse_label.text = "麥克風打不開（project.godot 的 audio/driver/enable_input）"
+		return true
+	if not voice.recording:
+		return false
+	var wav := voice.stop()
+	if wav.is_empty():
+		parse_label.text = "🎙 太短了，按住 V 再說一次"
+		return true
+	parse_label.text = "🎙 辨識中…"
+	nlu.asr(wav, func(ok: bool, text: String, info: Dictionary) -> void:
+		if not is_inside_tree():
+			return
+		if not ok:
+			parse_label.text = "🎙 %s" % info.get("error", "辨識失敗")
+			return
+		if text.strip_edges().is_empty():
+			parse_label.text = "🎙 沒聽到，再說一次"
+			return
+		_submit(text, false, {"asr_ms": info.get("ms", 0), "rtt_ms": info.get("rtt", 0), "raw": info.get("raw", "")}))
+	return true
+
+
+## voice = 語音輸入的資訊（辨識時間、模型原始輸出），打字就是空的。
+func _submit(text: String, by_demo := false, voice_info := {}) -> void:
 	text = text.strip_edges()
 	if text.is_empty():
 		return
@@ -284,6 +328,8 @@ func _submit(text: String, by_demo := false) -> void:
 	context["asked"] = asked
 	var history := driver.history_for_nlu()  # 之前講過、還沒做完的指令：「不要向右急轉了」要知道是哪一條
 	context["history"] = history
+	if not voice_info.is_empty():
+		context["voice"] = voice_info
 	if nlu_mode != "laya" or by_demo:
 		_apply(text, rule, "rule", context, {})
 		return
@@ -302,6 +348,8 @@ func _submit(text: String, by_demo := false) -> void:
 func _apply(text: String, actions: Array, parser: String, context: Dictionary, info: Dictionary, rule := []) -> void:
 	driver.apply(actions)
 	var tag: String = {"laya": "［Laya］", "rule_fallback": "［規則・備援］"}.get(parser, "")
+	if context.has("voice"):
+		tag = "🎙" + tag
 	parse_label.text = "%s「%s」→ %s" % [tag, text, NoteParser.describe(actions)]
 	var entry := {"kind": "input", "text": text, "parser": parser, "actions": actions.map(driver._action_dict),
 		"context": context}

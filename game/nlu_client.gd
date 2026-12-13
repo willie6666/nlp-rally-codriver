@@ -7,6 +7,7 @@ extends Node
 ##
 ## 用法：client.parse(text, func(ok: bool, actions: Array, info: Dictionary): ...)
 ##   actions 和 NoteParser.parse() 同格式（note 已轉成 PaceNote）；info 有 ms、clauses、error。
+## 語音：client.asr(wav_bytes, func(ok: bool, text: String, info: Dictionary): ...)（按住 V 說話）
 
 const TIMEOUT_MS := 1500  ## 真實時間（不受子彈時間影響）
 const START_TIMEOUT_MS := 180000  ## 自動啟動最多等多久（第一次要下載模型會比較久）
@@ -26,6 +27,10 @@ var _t0 := 0
 var _cb: Callable
 var _queue: Array = []  ## 前一句還沒回來時先排隊
 var _health: HTTPRequest
+var _asr_http: HTTPRequest
+var _asr_busy := false
+var _asr_cb: Callable
+var _asr_t0 := 0
 var _health_at := 0  ## 下次檢查的時間（啟動中每秒一次）
 
 
@@ -38,6 +43,11 @@ func _ready() -> void:
 	_health.timeout = 1.0
 	add_child(_health)
 	_health.request_completed.connect(_on_health)
+	_asr_http = HTTPRequest.new()
+	_asr_http.use_threads = true
+	_asr_http.timeout = 8.0
+	add_child(_asr_http)
+	_asr_http.request_completed.connect(_on_asr_done)
 	if server == Server.CHECKING:
 		server = Server.UNKNOWN  # 上一個場景的檢查沒做完
 
@@ -109,7 +119,39 @@ func _fail(msg: String) -> void:
 
 
 func busy() -> bool:
-	return _busy or not _queue.is_empty()
+	return _busy or _asr_busy or not _queue.is_empty()
+
+
+## 語音辨識：WAV 檔的位元組 → 台灣繁體文字（服務端：Qwen3-ASR + OpenCC）。
+func asr(wav: PackedByteArray, cb: Callable) -> void:
+	if not server_ready():
+		ensure_server()
+		cb.call(false, "", {"error": "語音要等 NLU 服務：" + (status_text() if server != Server.UNKNOWN else "還沒開")})
+		return
+	if _asr_busy:
+		cb.call(false, "", {"error": "上一句還在辨識"})
+		return
+	_asr_busy = true
+	_asr_cb = cb
+	_asr_t0 = Time.get_ticks_msec()
+	var err := _asr_http.request(url + "/asr", ["Content-Type: application/json"], HTTPClient.METHOD_POST,
+		JSON.stringify({"wav_b64": Marshalls.raw_to_base64(wav)}))
+	if err != OK:
+		_asr_busy = false
+		cb.call(false, "", {"error": "連不上 NLU 服務（%s）" % error_string(err)})
+
+
+func _on_asr_done(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+	_asr_busy = false
+	var rtt := Time.get_ticks_msec() - _asr_t0
+	var d = JSON.parse_string(body.get_string_from_utf8()) if result == HTTPRequest.RESULT_SUCCESS else null
+	if result == HTTPRequest.RESULT_CANT_CONNECT:
+		server = Server.UNKNOWN
+	if code == 200 and d is Dictionary and d.has("text"):
+		_asr_cb.call(true, str(d["text"]), {"ms": d.get("ms", 0), "raw": d.get("raw", ""), "rtt": rtt})
+	else:
+		var msg: String = d.get("error", "HTTP %d" % code) if d is Dictionary else "語音辨識失敗（%d）" % result
+		_asr_cb.call(false, "", {"error": msg, "rtt": rtt})
 
 
 ## asked = 車手剛問的（"dir"／"dist"，沒有就 ""），模型會判斷這句是回答還是新的指令。

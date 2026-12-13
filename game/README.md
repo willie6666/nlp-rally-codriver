@@ -90,6 +90,7 @@ godot --path . -- --nlu laya      # 用 Laya 解析（遊戲會自己在背景�
 | F4 | 切換鏡頭（追車、整張地圖） |
 | F5 | 換一條隨機賽道（背景產生，要幾秒，右上角會顯示「產生新賽道中…」，遊戲照跑） |
 | F6 | 切換解析器：規則／Laya。切到 Laya 時服務沒開，遊戲會自己啟動（nix-shell + `python nlu/server.py`，約 20 秒，期間先用規則）；遊戲結束服務也跟著結束。右上角顯示載入進度、延遲或改用規則的原因；服務輸出在 `data/nlu_server.log` |
+| V（按住） | 說話：按住時子彈時間，放開送去辨識（Qwen3-ASR 0.6B，跑在 `nlu/server.py` 裡，輸出轉台灣繁體），辨識出的字照打字的流程解析。要 NLU 服務（第一次按會自動啟動）。輸入框已經有字時 V 就是打字 |
 | F11 | 全螢幕／視窗（視窗可以直接拖曳調整大小） |
 | Esc | 離開 |
 
@@ -172,7 +173,8 @@ godot --headless --path . -- --trackinfo [--seed 2]                     # 賽道
 | `car_sim.gd` | 卡丁車物理（純計算，headless 可跑） |
 | `pacenote.gd` | 指令資料結構（轉彎、平移、超車）、角度 → 轉彎半徑 |
 | `note_parser.gd` | 規則解析器（基準線、Laya 的備援） |
-| `nlu_client.gd` | 呼叫本機 NLU 服務（Laya）；逾時或失敗回報給 rally.gd 改用規則 |
+| `nlu_client.gd` | 呼叫本機 NLU 服務（Laya、語音辨識）；逾時或失敗回報給 rally.gd 改用規則 |
+| `voice.gd` | 按住 V 錄音（麥克風 → 靜音的 Record 匯流排 → WAV） |
 | `driver.gd` | 車手：指令 → 計畫路線、追線、跟車、超車、撞牆復位 |
 | `race_world.gd` | 一場比賽：玩家的車、AI 車、碰撞、預測 |
 | `ai_car.gd` | AI 車 |

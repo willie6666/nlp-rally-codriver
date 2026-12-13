@@ -112,6 +112,7 @@
 | `gen.py` | 合成訓練資料：先決定答案再寫成各種說法；切句對不上的丟掉（比例會印出來） |
 | `nlu.py` | `LayaNLU.parse(text, asked=None)` |
 | `server.py` | 本機 HTTP 服務，遊戲呼叫它（`POST /parse {"text": ..., "asked": null／"dir"／"dist", "history": [...]}`） |
+| `asr.py` | 語音辨識：Qwen3-ASR-0.6B（transformers 內建的 `-hf` 版）＋ OpenCC 簡轉台灣繁體；server 的 `POST /asr {"wav_b64": ...}` 用它（`--no-asr` 不載入）。單獨跑：`python nlu/asr.py a.wav` |
 | `mine.py` | 挑難題：產生一大批句子，只留目前模型答錯或沒把握的，加一些隨機舊題 |
 | `train_fast.py` | 微調（每段只訓練有關的題目、可以只跑 1 輪）；`laya-train` 也可以用 |
 | `eval.py` | 規則 vs Laya 的整句正確率（規則那邊用 Godot headless 批次解析） |
@@ -122,7 +123,7 @@
 
 ```bash
 nix-shell                       # 第一次會建 .venv
-uv pip install "laya[serve]==0.6.0"
+uv pip install "laya[serve]==0.6.0" soundfile soxr opencc   # 後三個是語音辨識用
 
 # 產生資料、微調（4070 筆電 8 GB 約 60 分鐘）；v5 從 v3 繼續訓練
 python nlu/gen.py --n 11000 --seed 41 --out data/nlu/train_v5.jsonl --utterances data/nlu/train_v5_utt.jsonl
