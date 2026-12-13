@@ -495,6 +495,48 @@ AMT_PRE = ["", "", "", "再", "再", "還要", "還", "要", "稍微", "再稍�
 AMT_TAIL = ["一點", "一點", "一點點", "一些", "點", "些", "", "一點啦", "一點喔", "一下", "一些些"]
 
 
+# 「彎加大」「角度減少」：講彎／角度變大變小（兩邊同一組名詞、修飾，只有 大 vs 小 不同）
+CHANGE = {"tighter": ["加大", "變大", "大一點", "大", "放大", "大一些", "再大"],
+          "looser": ["縮小", "變小", "小一點", "小", "減少", "小一些", "再小"]}
+CHANGE_NOUN = ["彎", "彎", "角度", "彎度", "轉彎", "轉的角度", "這個彎", "彎道", "轉幅"]
+# 「更早入彎」「入彎晚一點」「提早轉」：早 vs 晚（兩邊同一組修飾、動詞）
+TIMING = {"earlier": ["早", "早", "提早", "提前", "早一點", "早點"], "later": ["晚", "晚", "延後", "延遲", "晚一點", "晚點"]}
+TIMING_VERB = ["入彎", "入彎", "轉", "轉", "進彎", "打", "轉彎", "開始轉", "切進去", "打方向盤", "彎"]
+TIMING_PRE = ["", "", "", "更", "再", "要", "要更", "稍微", "可以", "再更", "還要", "那就"]
+TIMING_TOO = {"earlier": "晚", "later": "早"}  # 抱怨：「入彎太晚了」= 要早一點
+
+
+def change_fix(f):
+    noun = R.choice(CHANGE_NOUN)
+    r = R.random()
+    if r < 0.7:
+        t = R.choice(["", "", "", "再", "要", "可以", "把"]) + noun + R.choice(["", "", "要", "再", "可以"]) + R.choice(CHANGE[f]) \
+            + R.choice(["", "", "一點", "些", "喔", "啦"])
+    else:  # 抱怨：「彎太小了」= 加大
+        t = noun + R.choice(["太", "有點太", "還是太", "好像太"]) + ("小" if f == "tighter" else "大") + R.choice(["", "了", "了啦", "喔"])
+    return t.replace("大一點一點", "大一點").replace("小一點一點", "小一點")
+
+
+def timing_fix(f, sd):
+    verb = R.choice(TIMING_VERB)
+    if R.random() < 0.25:
+        verb = R.choice([f"往{sd}", f"{sd}", f"向{sd}"]) + R.choice(["轉", "轉", "彎", "打"])
+    w = R.choice(TIMING[f])
+    r = R.random()
+    if r < 0.45:  # 「更早入彎」「再晚一點轉」
+        pre = R.choice(TIMING_PRE)
+        if w.startswith(("提", "延")) and pre in ("更", "再更", "要更"):
+            pre = R.choice(["", "要", "可以"])
+        t = pre + w + R.choice(["", "", "一點", "些"] if len(w) == 1 else [""]) + verb
+    elif r < 0.8:  # 「入彎早一點」「轉晚點」
+        t = R.choice(["", "", "", "要", "可以"]) + verb + R.choice(["", "再", "要", "更"]) + w \
+            + (R.choice(["一點", "一點", "點", "些"]) if len(w) == 1 else "")
+    else:  # 抱怨：「入彎太晚了」
+        t = R.choice(["", "", "你", "剛剛", "這樣"]) + verb + R.choice(["太", "有點太", "好像太", "還是太"]) + TIMING_TOO[f] \
+            + R.choice(["", "了", "了啦", "喔"])
+    return t.replace("一點一點", "一點")
+
+
 def amount_fix(f, sd):
     """回傳 (文字, 有沒有講方向, 是不是「很多」)。"""
     verb = R.choice(["", "", "轉", "轉", "打", "轉得", "打得", "彎", f"往{sd}", f"向{sd}", sd, f"往{sd}轉", f"向{sd}轉",
@@ -561,6 +603,17 @@ def c_fix(first, force=None):
     ]
     f, words, big = R.choice([c for c in choices if force is None or c[0] in force])
     lab["fix"] = f
+    if f in ("earlier", "later") and R.random() < 0.6:
+        if HIST and R.random() < 0.3:
+            r = ref_fix(f, lab)
+            if r:
+                return r
+        t = timing_fix(f, sd)
+        if sd in t:
+            lab["dir"] = side
+        return t, lab, []
+    if f in ("tighter", "looser") and R.random() < 0.2:
+        return change_fix(f), lab, []
     if f in ("tighter", "looser") and R.random() < 0.65:
         if HIST and R.random() < 0.3:
             r = ref_fix(f, lab)
@@ -706,6 +759,31 @@ def c_neg(first):
     return c_corner(first)
 
 
+def c_turn_lot(first):
+    """「往右轉很多」：正在往那邊轉 = 再多很多（修正，很多）；沒有 = 新的轉彎（沒講角度 = 90）。
+    使用者決定（12/14）。只在第一段做（要改清單）。"""
+    global HIST
+    side = R.choice(["left", "right"])
+    sd = SIDE[side]
+    d = 1 if side == "left" else -1
+    lot = R.choice(["很多", "很多", "超多", "非常多", "多很多", "很大", "一大圈"])
+    pre = R.choice(["", "", "", "現在", "馬上", "給我", "那就"])
+    t = pre + wpick([(f"往{sd}轉{lot}", 3), (f"向{sd}轉{lot}", 3), (f"{sd}轉{lot}", 2), (f"往{sd}{lot}", 1.5),
+                     (f"向{sd}{lot}", 1), (f"方向盤往{sd}打{lot}", 0.7), (f"往{sd}打{lot}", 0.7)])
+    if first and R.random() < 0.5:  # 讓清單裡有一條正在往那邊轉的
+        HIST.insert(R.randint(max(0, len(HIST) - 1), len(HIST)),
+                    {"kind": "corner", "dir": d, "angle": R.choice([20, 45, 90, 90]), "angle_given": R.random() < 0.4,
+                     "amount": 0.0, "in": 0})
+        HIST = HIST[-schema.MAX_HISTORY:]
+    act = [i for i, h in enumerate(HIST) if h["kind"] == "corner" and h["dir"] == d and h["in"] == 0]
+    lab = blank()
+    if act:
+        lab.update(kind="fix", fix="tighter", fix_size="big", dir=side, target=str(len(HIST) - act[-1]))
+    else:
+        lab.update(kind="corner", dir=side, when="now" if pre in ("現在", "馬上") else "none")
+    return t, lab, []
+
+
 KINDS = [
     (c_corner, 30), (c_lane, 14), (c_pass, 6), (c_fix, 9), (c_mod, 3),
     (lambda f: c_simple("straight", ["直線", "直的", "全油", "踩到底", "直線全速", "直路", "全速"]), 3),
@@ -742,7 +820,9 @@ def c_chat_turny(first):
 
 KINDS.append((c_chat_turny, 4))
 KINDS.append((c_neg, 3))
-KINDS.append((lambda f: c_fix(f, force=("tighter", "looser")), 4))  # 玩家最常講的修正：多一點／少一點
+KINDS.append((lambda f: c_fix(f, force=("tighter", "looser")), 4))
+KINDS.append((lambda f: c_fix(f, force=("earlier", "later")), 3))  # 「更早入彎」「晚一點轉」
+KINDS.append((lambda f: c_turn_lot(f) if f else c_corner(f), 2))  # 玩家最常講的修正：多一點／少一點
 FILL_END = ["", "", "", "喔", "啦", "！", "欸", "吧"]
 
 
@@ -879,12 +959,25 @@ def _utterance(asked=None):
             parts.append(c_dist(False))
     if parts and parts[0][1]["edit"] == "replace" and R.random() < 0.3:
         parts.insert(0, (R.choice(["不是", "不對", "錯了", "不是啦"]), dict(blank(), kind="fix", fix="cancel"), []))
+    # 「煞車後往左轉」「減速之後右轉」「加速完再靠左」：先做一個命令，做完再轉／平移
+    force_after = False
+    if parts and parts[0][1]["kind"] in ("corner", "lane") and parts[0][1]["dir"] != "none" \
+            and parts[0][1]["edit"] == "new" and R.random() < 0.07:
+        k, words = R.choice([("brake", ["煞車", "急煞", "踩煞車", "用力煞", "煞", "重煞", "快煞車"]),
+                             ("slow", ["減速", "慢一點", "放慢", "收油", "開慢一點", "減速一下"]),
+                             ("go", ["加速", "催油門", "踩油門", "加速一下"])])
+        parts.insert(0, (R.choice(["", "", "先"]) + R.choice(words), dict(blank(), kind=k), []))
+        force_after = True
     pieces, seps = [], []
     for i, (t, lab, slots) in enumerate(parts):
         if i > 0:
             prev_kind = parts[i - 1][1]["kind"]
             j = wpick([("，", 5), (" ", 2), ("然後", 2), ("再來", 0.5), ("接著", 0.5), ("、", 0.5), ("接下來", 0.3),
                        ("之後", 0.3), ("。", 0.5), ("", 0.5)])
+            if prev_kind in ("brake", "slow", "go", "stop", "straight") and not pieces[-1].rstrip()[-1:].isdigit() \
+                    and (R.random() < 0.35 or (force_after and i == 1)):  # 「煞車後往左轉」「減速之後右轉」：做完前一個再做這個
+                j = R.choice(["後", "後", "之後", "以後", "完", "完再"])
+                pieces[-1] = pieces[-1].rstrip("".join(FILL_END) + " ")  # 「煞車喔後」不自然
             if lab["kind"] == "corner" and prev_kind == "corner":
                 j = wpick([("，", 3), ("接", 3), ("然後", 1), ("", 1.5 if t[0] in "左右" else 0), (" ", 1)])
             seps.append(j)
