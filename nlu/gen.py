@@ -259,11 +259,10 @@ def c_corner(first):
         pre_txt = dist_text(slots, lab)
     elif r < 0.8:
         pre_txt = when_text(lab, first)
-    # 「向左一點點」= 方向盤往左一點（小角度，沒講時機就是現在）；靠／移／閃 才是平移車線
+    # 「向左一點點」= 方向盤往左一點（小角度）；靠／移／閃 才是平移車線。
+    # 時機照實標（沒講 = none）：「沒講時機就是現在」是 schema.assemble 的意思規則，不要塞進「什麼時候做？」的答案
     if R.random() < 0.1:
         lab["angle_word"] = "10"
-        if not pre_txt and first:
-            lab["when"] = "now"
         tail = R.choice(["一點", "一點點", "一下", "一些", "一點就好", "一點點就好"])
         v = wpick([(f"向{s}", 3), (f"往{s}", 3), (f"朝{s}", 1), (f"向{s}轉", 1), (f"往{s}轉", 1), (f"{s}轉", 1.5),
                    (f"方向盤往{s}", 1), (f"方向盤向{s}", 0.5), (f"往{s}打", 1), (f"{s}打", 0.5), (f"頭往{s}", 0.7),
@@ -693,8 +692,9 @@ def _utterance(asked=None):
     HIST = rand_hist()
     if R.random() < 0.05:  # 正在轉的時候說「好／夠了」
         if not _turning():
+            # 遊戲裡「向左」沒講角度是一直轉到說「好」：清單上寫「左轉，正在做」（沒有角度），所以一半這樣
             HIST.append({"kind": "corner", "dir": R.choice([1, -1]), "angle": R.choice([20, 20, 30, 45, 60, 90]),
-                         "angle_given": True, "amount": 0.0, "in": 0})
+                         "angle_given": R.random() < 0.5, "amount": 0.0, "in": 0})
             HIST = HIST[-schema.MAX_HISTORY:]
         lab = dict(blank(), kind="fix", fix="straighten")
         t = R.choice(ENOUGH)

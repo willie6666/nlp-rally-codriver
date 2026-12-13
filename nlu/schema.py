@@ -289,10 +289,12 @@ def assemble(clauses, answers):
         n = x["note"]
         if first:
             first = False
-            if n["dist"] < 0 and (when == "now" or n["kind"] != "corner"):
+            # 沒講時機 = 現在（大部分人這樣想）；「前面右轉」= 50、「等一下右轉」= 100。
+            # 「改成右40」（轉彎）沒講距離：沿用被取代那條的開始點（遊戲端處理），所以留 -1
+            if n["dist"] < 0 and when in WHEN_DIST:
+                n["dist"] = WHEN_DIST[when]
+            elif n["dist"] < 0 and not (n.get("replace", False) and n["kind"] == "corner"):
                 n["dist"] = 0.0
-            elif n["dist"] < 0 and when in WHEN_DIST:
-                n["dist"] = WHEN_DIST[when]  # 「前面右轉」= 50、「等一下右轉」= 100
         else:
             n["after_prev"] = True
             if n["dist"] < 0:

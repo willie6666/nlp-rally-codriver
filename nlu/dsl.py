@@ -2,11 +2,12 @@
 
   turn L 90 @100       100 後左轉 90 度（距離從現在算）
   turn R 45 +0         同一句的上一條做完後，緊接著右轉 45（+N = 再 N m）
-  turn R ? @-          右轉，沒講角度、沒講距離（車手會回問）
-  turn ? 90 @-         沒講方向（L/R 寫成 ?，車手會問左還是右）
+  turn R ? @0          右轉，沒講角度、沒講時機（= 現在）
+  turn R 90 @-         沒有距離（只剩「改成…」會這樣：沿用被取代那條的開始點）
+  turn ? 90 @0         沒講方向（L/R 寫成 ?，車手會問左還是右）
   turn L 90 @0 tightens caution   修飾語放最後
   turn R 40 @- replace 「改成右40」：取代上一條（任何路書都可以在最後加 replace）
-  turn R ? @- gentle   慢慢／輕輕（弧線放大）；sharp = 快速／用力／重（弧線縮小）
+  turn R ? @0 gentle   慢慢／輕輕（弧線放大）；sharp = 快速／用力／重（弧線縮小）
   lane L 3 @0          往左平移 3 m（也可以加 gentle／sharp）
   lane L 3 @0 temp     暫時往左平移 3 m，開一段自己回來
   pass R @0            從右超車

@@ -13,3 +13,4 @@ nlu/ckpt*/
 data/nlu_server.log
 data/voice/
 data/voice_script/
+data/share/
