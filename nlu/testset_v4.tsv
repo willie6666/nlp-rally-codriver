@@ -1,0 +1,51 @@
+# 第四版保留評測句：在改 v4 產生器之前寫的，之後不照錯誤改資料。第三欄 = 車手剛問了什麼（dir／dist）。
+# 重點：帶「轉／彎」的閒聊、抱怨式修正（太少／太早／太晚）、平移動詞 vs 轉彎動詞。
+這段彎道好多	chat
+轉來轉去我頭好暈	chat
+你轉得不錯喔	chat
+這條路彎彎曲曲的	chat
+剛剛那個彎好帥	chat
+要轉的時候我會講	chat
+準備轉彎	turn ? ? @-
+一百後轉	turn ? ? @100
+轉九十	turn ? 90 @-
+前面有彎	turn ? ? @50
+轉得太少	fix tighter
+角度不夠啦	fix tighter
+你太早轉彎了	fix later
+轉太晚了啦	fix earlier
+太慢轉了	fix earlier
+轉太兇了	fix looser
+打太多了	fix looser
+再少轉一點	fix looser
+晚了啦	fix earlier
+太早了啦	fix later
+往右閃	lane R 3 @0
+閃左	lane L 3 @0
+貼右邊開	lane R 3 @0
+偏左邊走	lane L 3 @0
+靠右邊一點	lane R 1.5 @0
+往右邊拐	turn R ? @-
+向左甩	turn L ? @-
+往左	turn L ? @-
+朝右	turn R ? @-
+往左打	turn L ? @-
+前面左轉然後馬上右轉	turn L ? @50; turn R ? +0
+等一下右急彎別切	turn R 90 @100 dont_cut
+八十米後右六十	turn R 60 @80
+從左邊超他	pass L @0
+慢一點	cmd slow
+停車	cmd stop
+都不用轉了	fix clear
+回正	fix straighten
+多很多	fix tighter; fix tighter
+近很多	fix earlier; fix earlier
+改成往左	turn L ? @- replace
+右邊	answer R	dir
+左啦	answer L	dir
+馬上	answer @0	dist
+再等一下	answer @100	dist
+八十	answer @80	dist
+右 現在	answer R @0	dir
+等等左轉	turn L ? @100	dir
+好熱喔	chat	dist
