@@ -1,0 +1,315 @@
+{"t": "急煞急煞急煞！", "c": [{"kind": "brake"}]}
+{"t": "煞車給我踩死", "c": [{"kind": "brake"}]}
+{"t": "煞到底！整個煞到底", "c": [{"kind": "brake"}]}
+{"t": "快煞住快煞住", "c": [{"kind": "brake"}]}
+{"t": "前面有牛，煞住啊", "c": [{"kind": "brake", "when": "ahead"}]}
+{"t": "煞車踩到底啦", "c": [{"kind": "brake"}]}
+{"t": "狠狠地踩煞車", "c": [{"kind": "brake"}]}
+{"t": "煞車整個踩下去", "c": [{"kind": "brake"}]}
+{"t": "重踩煞車，現在", "c": [{"kind": "brake", "when": "now"}]}
+{"t": "煞死煞死要飛出去了", "c": [{"kind": "brake"}]}
+{"t": "急殺", "c": [{"kind": "brake"}]}
+{"t": "煞車煞好煞滿", "c": [{"kind": "brake"}]}
+{"t": "七十後急煞", "c": [{"kind": "brake", "nums": ["dist"]}]}
+{"t": "輕輕踩一下煞車", "c": [{"kind": "slow"}]}
+{"t": "點一下煞車就好", "c": [{"kind": "slow"}]}
+{"t": "煞車點一下", "c": [{"kind": "slow"}]}
+{"t": "點煞，點煞就好不用重踩", "c": [{"kind": "slow"}]}
+{"t": "收一點油喔", "c": [{"kind": "slow"}]}
+{"t": "把油門放掉吧", "c": [{"kind": "slow"}]}
+{"t": "欸油門先放掉啦", "c": [{"kind": "slow"}]}
+{"t": "腳離開油門", "c": [{"kind": "slow"}]}
+{"t": "慢下來慢下來", "c": [{"kind": "slow"}]}
+{"t": "速度放慢一點，前面碎石", "c": [{"kind": "slow", "when": "ahead"}]}
+{"t": "稍微帶一點煞車", "c": [{"kind": "slow"}]}
+{"t": "輕採煞車", "c": [{"kind": "slow"}]}
+{"t": "油門鬆一點點", "c": [{"kind": "slow"}]}
+{"t": "等一下進村莊要放慢", "c": [{"kind": "slow", "when": "soon"}]}
+{"t": "八十後收油", "c": [{"kind": "slow", "nums": ["dist"]}]}
+{"t": "現在油門放掉，滑過去", "c": [{"kind": "slow", "when": "now"}]}
+{"t": "太快了太快了，降一點", "c": [{"kind": "slow"}]}
+{"t": "油門放調", "c": [{"kind": "slow"}]}
+{"t": "先停住", "c": [{"kind": "stop"}]}
+{"t": "停下來，車子停下來", "c": [{"kind": "stop"}]}
+{"t": "靠邊停一下好了", "c": [{"kind": "stop"}]}
+{"t": "車停住，不要再往前了", "c": [{"kind": "stop"}]}
+{"t": "整台停下來喔", "c": [{"kind": "stop"}]}
+{"t": "到這邊就停", "c": [{"kind": "stop"}]}
+{"t": "停在那個旗子旁邊", "c": [{"kind": "stop"}]}
+{"t": "前面路口停住", "c": [{"kind": "stop", "when": "ahead"}]}
+{"t": "一百二後停車", "c": [{"kind": "stop", "nums": ["dist"]}]}
+{"t": "靠邊亭", "c": [{"kind": "stop"}]}
+{"t": "先停車，車子怪怪的", "c": [{"kind": "stop"}]}
+{"t": "催下去催下去", "c": [{"kind": "go"}]}
+{"t": "油門踩下去啊", "c": [{"kind": "go"}]}
+{"t": "給油給油", "c": [{"kind": "go"}]}
+{"t": "走了走了", "c": [{"kind": "go"}]}
+{"t": "開始跑吧", "c": [{"kind": "go"}]}
+{"t": "衝了啦", "c": [{"kind": "go"}]}
+{"t": "好，催油", "c": [{"kind": "go"}]}
+{"t": "給點油，太慢了", "c": [{"kind": "go"}]}
+{"t": "車子動起來", "c": [{"kind": "go"}]}
+{"t": "起跑了，踩油門", "c": [{"kind": "go"}]}
+{"t": "出彎就催下去", "c": [{"kind": "go"}]}
+{"t": "現在給油", "c": [{"kind": "go", "when": "now"}]}
+{"t": "等一下過了橋再衝", "c": [{"kind": "go", "when": "soon"}]}
+{"t": "五十後給油", "c": [{"kind": "go", "nums": ["dist"]}]}
+{"t": "催下趣", "c": [{"kind": "go"}]}
+{"t": "給由", "c": [{"kind": "go"}]}
+{"t": "全油衝過去", "c": [{"kind": "straight"}]}
+{"t": "油門到底直直衝", "c": [{"kind": "straight"}]}
+{"t": "這段直線全開", "c": [{"kind": "straight"}]}
+{"t": "直直的喔，整路踩到底", "c": [{"kind": "straight"}]}
+{"t": "全油不要收", "c": [{"kind": "straight"}]}
+{"t": "這邊油門可以踩滿", "c": [{"kind": "straight"}]}
+{"t": "前面長直線全凱", "c": [{"kind": "straight", "when": "ahead"}]}
+{"t": "從左邊抄過去", "c": [{"kind": "pass", "dir": "left"}]}
+{"t": "右邊抄他", "c": [{"kind": "pass", "dir": "right"}]}
+{"t": "抄過去抄過去", "c": [{"kind": "pass"}]}
+{"t": "內線抄他啦", "c": [{"kind": "pass"}]}
+{"t": "繞過他啦", "c": [{"kind": "pass"}]}
+{"t": "從右邊繞過那台車", "c": [{"kind": "pass", "dir": "right"}]}
+{"t": "從左邊過去超他", "c": [{"kind": "pass", "dir": "left"}]}
+{"t": "走右邊把他超掉", "c": [{"kind": "pass", "dir": "right"}]}
+{"t": "前面那台紅的，吃掉他", "c": [{"kind": "pass"}]}
+{"t": "跟太久了，直接超", "c": [{"kind": "pass"}]}
+{"t": "他煞車了，趁現在從左邊超", "c": [{"kind": "pass", "dir": "left", "when": "now"}]}
+{"t": "等等出彎從外側抄他", "c": [{"kind": "pass", "when": "soon"}]}
+{"t": "一百五後從左邊超過去", "c": [{"kind": "pass", "dir": "left", "nums": ["dist"]}]}
+{"t": "吵過去，左邊", "c": [{"kind": "pass", "dir": "left"}]}
+{"t": "饒過他，右邊饒過他", "c": [{"kind": "pass", "dir": "right"}]}
+{"t": "超他喔，從右手邊", "c": [{"kind": "pass", "dir": "right"}]}
+{"t": "把那台慢車超過去啦", "c": [{"kind": "pass"}]}
+{"t": "左邊空了，上去超", "c": [{"kind": "pass", "dir": "left"}]}
+{"t": "從右邊擠過去超他", "c": [{"kind": "pass", "dir": "right"}]}
+{"t": "左邊擠過去", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "往右邊擠一下", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "從右邊擠過去就好，不用超", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "貼過去，貼右邊", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "往左貼過去一點", "c": [{"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "閃過去，往左閃過去", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "右邊閃過去，有落石", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "往右邊讓", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "後面有車要過，往左讓開", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "讓開讓開，靠右", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "車子往左偏過去", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "偏過去右邊一點點", "c": [{"kind": "lane", "dir": "right", "lane_size": "small"}]}
+{"t": "車身往左邊擠過去兩米", "c": [{"kind": "lane", "dir": "left", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "右邊讓多一點，讓大一點", "c": [{"kind": "lane", "dir": "right", "lane_size": "big"}]}
+{"t": "前面有水坑，往右偏過去", "c": [{"kind": "lane", "dir": "right", "when": "ahead"}]}
+{"t": "現在往左擠", "c": [{"kind": "lane", "dir": "left", "when": "now"}]}
+{"t": "等等往右貼過去", "c": [{"kind": "lane", "dir": "right", "when": "soon"}]}
+{"t": "六十後往左讓開", "c": [{"kind": "lane", "dir": "left", "nums": ["dist"]}]}
+{"t": "慢慢往右擠過去", "c": [{"kind": "lane", "dir": "right", "manner": "gentle"}]}
+{"t": "俐落地往左閃過去", "c": [{"kind": "lane", "dir": "left", "manner": "sharp"}]}
+{"t": "柔柔地往右偏", "c": [{"kind": "lane", "dir": "right", "manner": "gentle"}]}
+{"t": "乾脆一點，往左閃", "c": [{"kind": "lane", "dir": "left", "manner": "sharp"}]}
+{"t": "往右讓一下，等他過了再回來", "c": [{"kind": "lane", "dir": "right", "lane_hold": "temp"}]}
+{"t": "先往左擠過去，過了坑再回中間", "c": [{"kind": "lane", "dir": "left", "lane_hold": "temp"}]}
+{"t": "幾過去右邊", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "往左陝過去", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "貼左邊貼緊一點", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "車子挪過去右邊", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "靠右讓路", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "往左偏過去｜然後超他", "c": [{"kind": "lane", "dir": "left"}, {"kind": "pass"}]}
+{"t": "先往右擠過去｜，再從右邊超", "c": [{"kind": "lane", "dir": "right"}, {"kind": "pass", "dir": "right"}]}
+{"t": "往左閃過去｜然後抄他", "c": [{"kind": "lane", "dir": "left"}, {"kind": "pass"}]}
+{"t": "剛剛那台超過我們了", "c": [{"kind": "chat"}]}
+{"t": "被他抄過去了啦，可惡", "c": [{"kind": "chat"}]}
+{"t": "他一直擠我欸", "c": [{"kind": "chat"}]}
+{"t": "剛剛差點被擠出去", "c": [{"kind": "chat"}]}
+{"t": "我有超到他嗎", "c": [{"kind": "chat"}]}
+{"t": "剛那次超車超爽的欸", "c": [{"kind": "chat"}]}
+{"t": "那台車閃得好快", "c": [{"kind": "chat"}]}
+{"t": "他都不讓我", "c": [{"kind": "chat"}]}
+{"t": "右邊那台一直貼過來，好煩", "c": [{"kind": "chat"}]}
+{"t": "要超他好難喔", "c": [{"kind": "chat"}]}
+{"t": "剛剛那個繞過去好險", "c": [{"kind": "chat"}]}
+{"t": "我們被超車了嗎？", "c": [{"kind": "chat"}]}
+{"t": "往左甩過去", "c": [{"kind": "corner", "dir": "left", "manner": "sharp"}]}
+{"t": "右邊甩過去！", "c": [{"kind": "corner", "dir": "right", "manner": "sharp"}]}
+{"t": "甩左甩左", "c": [{"kind": "corner", "dir": "left", "manner": "sharp"}]}
+{"t": "車尾甩出去，往右", "c": [{"kind": "corner", "dir": "right", "manner": "sharp"}]}
+{"t": "往右甩九十", "c": [{"kind": "corner", "dir": "right", "manner": "sharp", "nums": ["angle"]}]}
+{"t": "前面左急彎，甩過去", "c": [{"kind": "corner", "dir": "left", "angle_word": "90", "when": "ahead", "manner": "sharp"}]}
+{"t": "往右摔過去", "c": [{"kind": "corner", "dir": "right", "manner": "sharp"}]}
+{"t": "右拐右拐快", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "左邊拐進去", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "前面路口往右拐", "c": [{"kind": "corner", "dir": "right", "when": "ahead"}]}
+{"t": "拐左六十", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "八十後右拐", "c": [{"kind": "corner", "dir": "right", "nums": ["dist"]}]}
+{"t": "左怪", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "往左切進去", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "右邊切進彎裡", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "現在往右且進去", "c": [{"kind": "corner", "dir": "right", "when": "now"}]}
+{"t": "方向盤朝左邊打過去", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "往右打四十五", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "打右邊，小彎", "c": [{"kind": "corner", "dir": "right", "angle_word": "30"}]}
+{"t": "左邊打下去", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "方向盤往右扭", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "往左扭一下下", "c": [{"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "扭過去，右邊", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "往左轉過去", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "右邊彎過去", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "沿著路往左彎過去", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "等一下往右轉過去喔", "c": [{"kind": "corner", "dir": "right", "when": "soon"}]}
+{"t": "往右帶一下", "c": [{"kind": "corner", "dir": "right", "angle_word": "10"}]}
+{"t": "方向盤往左帶一點點", "c": [{"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "車頭往右帶一下就好", "c": [{"kind": "corner", "dir": "right", "angle_word": "10"}]}
+{"t": "左邊帶一下", "c": [{"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "方向盤慢慢往右帶", "c": [{"kind": "corner", "dir": "right", "manner": "gentle"}]}
+{"t": "慢慢帶過去，左邊", "c": [{"kind": "corner", "dir": "left", "manner": "gentle"}]}
+{"t": "柔柔地往左轉", "c": [{"kind": "corner", "dir": "left", "manner": "gentle"}]}
+{"t": "右轉，溫柔點", "c": [{"kind": "corner", "dir": "right", "manner": "gentle"}]}
+{"t": "溫柔一點往左彎", "c": [{"kind": "corner", "dir": "left", "manner": "gentle"}]}
+{"t": "輕輕地往右打一點", "c": [{"kind": "corner", "dir": "right", "angle_word": "10", "manner": "gentle"}]}
+{"t": "往右緩緩帶過去", "c": [{"kind": "corner", "dir": "right", "manner": "gentle"}]}
+{"t": "肉肉的往左轉", "c": [{"kind": "corner", "dir": "left", "manner": "gentle"}]}
+{"t": "狠狠地往右打", "c": [{"kind": "corner", "dir": "right", "manner": "sharp"}]}
+{"t": "左轉，給我狠一點", "c": [{"kind": "corner", "dir": "left", "manner": "sharp"}]}
+{"t": "一口氣往左轉過去", "c": [{"kind": "corner", "dir": "left", "manner": "sharp"}]}
+{"t": "右髮夾，一口氣甩完", "c": [{"kind": "corner", "dir": "right", "angle_word": "180", "manner": "sharp"}]}
+{"t": "乾脆一點右轉", "c": [{"kind": "corner", "dir": "right", "manner": "sharp"}]}
+{"t": "往左轉乾脆點，不要拖", "c": [{"kind": "corner", "dir": "left", "manner": "sharp"}]}
+{"t": "俐落地右轉九十", "c": [{"kind": "corner", "dir": "right", "manner": "sharp", "nums": ["angle"]}]}
+{"t": "左彎俐落一點過", "c": [{"kind": "corner", "dir": "left", "manner": "sharp"}]}
+{"t": "快狠準，往右切", "c": [{"kind": "corner", "dir": "right", "manner": "sharp"}]}
+{"t": "前面右中彎慢慢帶", "c": [{"kind": "corner", "dir": "right", "angle_word": "60", "when": "ahead", "manner": "gentle"}]}
+{"t": "一百後左緩彎，溫柔點過", "c": [{"kind": "corner", "dir": "left", "angle_word": "45", "manner": "gentle", "nums": ["dist"]}]}
+{"t": "馬上往右甩", "c": [{"kind": "corner", "dir": "right", "when": "now", "manner": "sharp"}]}
+{"t": "左甩一百三十五", "c": [{"kind": "corner", "dir": "left", "manner": "sharp", "nums": ["angle"]}]}
+{"t": "點一下煞車｜然後往右甩", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right", "manner": "sharp"}]}
+{"t": "煞到底｜再往左拐", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "left"}]}
+{"t": "收一點油｜，慢慢往右帶", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right", "manner": "gentle"}]}
+{"t": "往左甩過去｜，出彎催下去", "c": [{"kind": "corner", "dir": "left", "manner": "sharp"}, {"kind": "go"}]}
+{"t": "你剛剛甩得好帥", "c": [{"kind": "chat"}]}
+{"t": "這個彎要怎麼甩啊", "c": [{"kind": "chat"}]}
+{"t": "我方向盤打太多了啦", "c": [{"kind": "chat"}]}
+{"t": "剛剛拐那下差點翻車", "c": [{"kind": "chat"}]}
+{"t": "他切得好漂亮喔", "c": [{"kind": "chat"}]}
+{"t": "我手扭到了", "c": [{"kind": "chat"}]}
+{"t": "這遊戲甩尾好難甩", "c": [{"kind": "chat"}]}
+{"t": "好想衝喔", "c": [{"kind": "chat"}]}
+{"t": "我煞車踩太晚了", "c": [{"kind": "chat"}]}
+{"t": "煞車是不是壞掉了", "c": [{"kind": "chat"}]}
+{"t": "那台怎麼停在路中間", "c": [{"kind": "chat"}]}
+{"t": "什麼時候可以停下來休息啊", "c": [{"kind": "chat"}]}
+{"t": "油門踩到腳好痠", "c": [{"kind": "chat"}]}
+{"t": "這台車加速好慢喔", "c": [{"kind": "chat"}]}
+{"t": "催不上去欸，好爛", "c": [{"kind": "chat"}]}
+{"t": "我剛剛全油結果撞牆", "c": [{"kind": "chat"}]}
+{"t": "你都不煞車的喔", "c": [{"kind": "chat"}]}
+{"t": "剛剛那邊應該要收油的", "c": [{"kind": "chat"}]}
+{"t": "我還以為你要停車", "c": [{"kind": "chat"}]}
+{"t": "衝太快被罰時了", "c": [{"kind": "chat"}]}
+{"t": "放慢的話會不會輸", "c": [{"kind": "chat"}]}
+{"t": "剛才那段直線我們開超快", "c": [{"kind": "chat"}]}
+{"t": "急煞的聲音好大聲", "c": [{"kind": "chat"}]}
+{"t": "他起步比我們快", "c": [{"kind": "chat"}]}
+{"t": "等一下比賽完要去哪吃", "c": [{"kind": "chat"}]}
+{"t": "踩死！煞車！", "c": [{"kind": "brake"}]}
+{"t": "煞車煞住別放", "c": [{"kind": "brake"}]}
+{"t": "要撞了啦快煞", "c": [{"kind": "brake", "when": "now"}]}
+{"t": "前面斷橋，煞到停", "c": [{"kind": "brake", "when": "ahead"}]}
+{"t": "大力煞下去", "c": [{"kind": "brake"}]}
+{"t": "等一下彎前重煞喔", "c": [{"kind": "brake", "when": "soon"}]}
+{"t": "煞車煞車！不要猶豫", "c": [{"kind": "brake"}]}
+{"t": "沙住", "c": [{"kind": "brake"}]}
+{"t": "車速收一下", "c": [{"kind": "slow"}]}
+{"t": "慢點開，路很滑", "c": [{"kind": "slow"}]}
+{"t": "放慢速度，溫柔點開", "c": [{"kind": "slow"}]}
+{"t": "油收掉一點", "c": [{"kind": "slow"}]}
+{"t": "帶點煞車進去", "c": [{"kind": "slow"}]}
+{"t": "點個煞車", "c": [{"kind": "slow"}]}
+{"t": "前面有坑，慢下來", "c": [{"kind": "slow", "when": "ahead"}]}
+{"t": "點一下煞車", "h": "turn R 90 @0", "c": [{"kind": "slow"}]}
+{"t": "輕輕煞一點點就好", "c": [{"kind": "slow"}]}
+{"t": "放慢放慢，不用急", "c": [{"kind": "slow"}]}
+{"t": "現在慢下來", "c": [{"kind": "slow", "when": "now"}]}
+{"t": "減個速", "c": [{"kind": "slow"}]}
+{"t": "點以下煞車", "c": [{"kind": "slow"}]}
+{"t": "車子先停", "c": [{"kind": "stop"}]}
+{"t": "停住停住", "c": [{"kind": "stop"}]}
+{"t": "路邊停一下", "c": [{"kind": "stop"}]}
+{"t": "停到旁邊去", "c": [{"kind": "stop"}]}
+{"t": "等一下過終點就停下來", "c": [{"kind": "stop", "when": "soon"}]}
+{"t": "現在停住", "c": [{"kind": "stop", "when": "now"}]}
+{"t": "聽下來", "c": [{"kind": "stop"}]}
+{"t": "給我衝衝衝啦", "c": [{"kind": "go"}]}
+{"t": "油門給下去", "c": [{"kind": "go"}]}
+{"t": "好了開始跑", "c": [{"kind": "go"}]}
+{"t": "走啦，還在等什麼", "c": [{"kind": "go"}]}
+{"t": "催油門啦", "c": [{"kind": "go"}]}
+{"t": "給它衝", "c": [{"kind": "go"}]}
+{"t": "加點油門", "c": [{"kind": "go"}]}
+{"t": "前面平了，給油", "c": [{"kind": "go", "when": "ahead"}]}
+{"t": "現在催下去", "c": [{"kind": "go", "when": "now"}]}
+{"t": "一百後油門踩下去", "c": [{"kind": "go", "nums": ["dist"]}]}
+{"t": "出發出發，走了喔", "c": [{"kind": "go"}]}
+{"t": "沖", "c": [{"kind": "go"}]}
+{"t": "直線油門踩到底不要放", "c": [{"kind": "straight"}]}
+{"t": "全油到下一個彎", "c": [{"kind": "straight"}]}
+{"t": "這段全開沒問題", "c": [{"kind": "straight"}]}
+{"t": "直直衝，油門到底", "c": [{"kind": "straight"}]}
+{"t": "等一下直線全油", "c": [{"kind": "straight", "when": "soon"}]}
+{"t": "八十後全開", "c": [{"kind": "straight", "nums": ["dist"]}]}
+{"t": "現在全開", "c": [{"kind": "straight", "when": "now"}]}
+{"t": "抄他內線", "c": [{"kind": "pass"}]}
+{"t": "外側繞過去超", "c": [{"kind": "pass"}]}
+{"t": "他跑外線，我們從右邊抄", "c": [{"kind": "pass", "dir": "right"}]}
+{"t": "前面那兩台一起超", "c": [{"kind": "pass"}]}
+{"t": "左邊過去把他超了", "c": [{"kind": "pass", "dir": "left"}]}
+{"t": "超他超他，右邊有位", "c": [{"kind": "pass", "dir": "right"}]}
+{"t": "等一下彎道出來抄過去", "c": [{"kind": "pass", "when": "soon"}]}
+{"t": "現在現在，繞過他", "c": [{"kind": "pass", "when": "now"}]}
+{"t": "七十後從右側超他", "c": [{"kind": "pass", "dir": "right", "nums": ["dist"]}]}
+{"t": "超他", "h": "lane L 3 @0", "c": [{"kind": "pass"}]}
+{"t": "趙過去", "c": [{"kind": "pass"}]}
+{"t": "往右邊閃過去", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "左邊讓開一些", "c": [{"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "車身偏過去左邊", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "右邊貼過去，貼牆走", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "閃過去右邊三公尺", "c": [{"kind": "lane", "dir": "right", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "往左擠，擠多一點", "c": [{"kind": "lane", "dir": "left", "lane_size": "big"}]}
+{"t": "稍微往右讓一點", "c": [{"kind": "lane", "dir": "right", "lane_size": "small"}]}
+{"t": "前面石頭，從左邊擠過去", "c": [{"kind": "lane", "dir": "left", "when": "ahead"}]}
+{"t": "馬上往右閃過去", "c": [{"kind": "lane", "dir": "right", "when": "now"}]}
+{"t": "溫柔點往左貼", "c": [{"kind": "lane", "dir": "left", "manner": "gentle"}]}
+{"t": "一口氣往右閃", "c": [{"kind": "lane", "dir": "right", "manner": "sharp"}]}
+{"t": "狠狠地往左擠過去", "c": [{"kind": "lane", "dir": "left", "manner": "sharp"}]}
+{"t": "往右偏過去等下再回來", "c": [{"kind": "lane", "dir": "right", "lane_hold": "temp"}]}
+{"t": "往又擠過去", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "往左讓開", "h": "turn R 45 @120", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "往右邊拐進去", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "左轉過去，現在", "c": [{"kind": "corner", "dir": "left", "when": "now"}]}
+{"t": "方向盤給它扭過去，右", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "向右打方向盤", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "往左邊打一點點", "c": [{"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "前面右邊彎過去", "c": [{"kind": "corner", "dir": "right", "when": "ahead"}]}
+{"t": "待會左拐九十", "c": [{"kind": "corner", "dir": "left", "when": "soon", "nums": ["angle"]}]}
+{"t": "左邊切下去", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "往右轉過去，稍微就好", "c": [{"kind": "corner", "dir": "right", "angle_word": "30"}]}
+{"t": "甩過去，左髮夾", "c": [{"kind": "corner", "dir": "left", "angle_word": "180", "manner": "sharp"}]}
+{"t": "右邊慢慢彎過去", "c": [{"kind": "corner", "dir": "right", "manner": "gentle"}]}
+{"t": "往左帶過去，柔一點", "c": [{"kind": "corner", "dir": "left", "manner": "gentle"}]}
+{"t": "往右狠狠地甩", "c": [{"kind": "corner", "dir": "right", "manner": "sharp"}]}
+{"t": "左轉，俐落點", "c": [{"kind": "corner", "dir": "left", "manner": "sharp"}]}
+{"t": "向左甩出去", "h": "turn R 90 @200", "c": [{"kind": "corner", "dir": "left", "manner": "sharp"}]}
+{"t": "往左帶一下", "h": "lane R 2 @0", "c": [{"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "往有拐", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "望左甩過去", "c": [{"kind": "corner", "dir": "left", "manner": "sharp"}]}
+{"t": "收油｜，往左拐", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "left"}]}
+{"t": "急煞｜然後往右甩過去", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right", "manner": "sharp"}]}
+{"t": "往右擠過去｜，然後給油", "c": [{"kind": "lane", "dir": "right"}, {"kind": "go"}]}
+{"t": "抄過去｜之後全油", "c": [{"kind": "pass"}, {"kind": "straight"}]}
+{"t": "油門放掉｜，點一下煞車｜再往左帶", "c": [{"kind": "slow"}, {"kind": "slow"}, {"kind": "corner", "dir": "left"}]}
+{"t": "左轉過去｜，出彎全開", "c": [{"kind": "corner", "dir": "left"}, {"kind": "straight"}]}
+{"t": "煞住｜，然後靠邊停", "c": [{"kind": "brake"}, {"kind": "stop"}]}
+{"t": "輕踩煞車一下｜然後往右彎過去", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right"}]}
+{"t": "他甩尾甩好大", "c": [{"kind": "chat"}]}
+{"t": "我覺得剛剛應該讓他過", "c": [{"kind": "chat"}]}
+{"t": "超車超失敗", "c": [{"kind": "chat"}]}
+{"t": "這邊好難閃喔", "c": [{"kind": "chat"}]}
+{"t": "為什麼他可以抄那麼快", "c": [{"kind": "chat"}]}
+{"t": "我剛那下帶太多了", "c": [{"kind": "chat"}]}
+{"t": "下次要記得早點煞", "c": [{"kind": "chat"}]}

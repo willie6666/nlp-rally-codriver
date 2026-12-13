@@ -1,0 +1,328 @@
+{"t": "朝右｜朝左｜朝右", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}]}
+{"t": "右手邊！｜左手邊！", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "右九十｜左九十｜右四十五", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "左｜右｜左", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "右｜左", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "左邊｜ 右邊", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}]}
+{"t": "往左，｜往右，｜往左", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "貼左邊｜超過去", "c": [{"kind": "lane", "dir": "left"}, {"kind": "pass"}]}
+{"t": "踩剎車｜左彎", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "left"}]}
+{"t": "右七十｜左二十五", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "左打！｜右打！｜左打！", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "往右｜往左", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "減速｜右轉九十", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "靠右｜加速", "c": [{"kind": "lane", "dir": "right"}, {"kind": "go"}]}
+{"t": "煞車！｜右邊髮夾！", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right", "angle_word": "180"}]}
+{"t": "左一點｜右一點", "c": [{"kind": "corner", "dir": "left", "angle_word": "10"}, {"kind": "corner", "dir": "right", "angle_word": "10"}]}
+{"t": "右邊急彎｜左邊急彎", "c": [{"kind": "corner", "dir": "right", "angle_word": "90"}, {"kind": "corner", "dir": "left", "angle_word": "90"}]}
+{"t": "收油｜左轉｜加速", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "left"}, {"kind": "go"}]}
+{"t": "左四十五 ｜右九十 ｜左四十五", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "急煞！｜右拐", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right"}]}
+{"t": "往右！｜往左！｜往右！｜往左！", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "右拐｜左拐", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "往左轉｜右轉｜再左轉", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "網右｜網左", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "又邊｜左邊", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "右三十｜ 左三十｜ 右三十", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "煞車煞車｜左轉左轉", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "left"}]}
+{"t": "加速｜超車｜靠右", "c": [{"kind": "go"}, {"kind": "pass"}, {"kind": "lane", "dir": "right"}]}
+{"t": "減速，｜左髮夾", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "left", "angle_word": "180"}]}
+{"t": "右小彎，｜左小彎，｜右中彎", "c": [{"kind": "corner", "dir": "right", "angle_word": "30"}, {"kind": "corner", "dir": "left", "angle_word": "30"}, {"kind": "corner", "dir": "right", "angle_word": "60"}]}
+{"t": "左邊靠一點｜右轉", "c": [{"kind": "lane", "dir": "left", "lane_size": "small"}, {"kind": "corner", "dir": "right"}]}
+{"t": "往左打｜往右打", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}]}
+{"t": "左轉九十度！｜右轉四十五度！", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "右直角｜左直角", "c": [{"kind": "corner", "dir": "right", "angle_word": "90"}, {"kind": "corner", "dir": "left", "angle_word": "90"}]}
+{"t": "左邊一點｜右邊一點", "c": [{"kind": "corner", "dir": "left", "angle_word": "10"}, {"kind": "corner", "dir": "right", "angle_word": "10"}]}
+{"t": "超車｜右轉", "c": [{"kind": "pass"}, {"kind": "corner", "dir": "right"}]}
+{"t": "直線全油｜右九十", "c": [{"kind": "straight"}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "右四十｜左四十", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "慢一點｜左轉一點", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "往右轉 ｜往左轉 ｜往右轉 ｜往左轉", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "煞車｜右轉｜加速出彎", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right"}, {"kind": "go"}]}
+{"t": "往左閃｜往右閃", "c": [{"kind": "lane", "dir": "left"}, {"kind": "lane", "dir": "right"}]}
+{"t": "左轉六十欸｜右轉六十", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "向右！｜向左！", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "右邊轉｜左邊轉", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "踩煞車｜往左", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "left"}]}
+{"t": "左轉｜煞車", "c": [{"kind": "corner", "dir": "left"}, {"kind": "brake"}]}
+{"t": "加速｜超車", "c": [{"kind": "go"}, {"kind": "pass"}]}
+{"t": "右九十｜左一百三十五", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "往左偏｜超車", "c": [{"kind": "lane", "dir": "left"}, {"kind": "pass"}]}
+{"t": "先右轉｜馬上左轉", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left", "when": "now"}]}
+{"t": "收油｜右邊銳角", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right", "angle_word": "135"}]}
+{"t": "左邊U彎｜右邊U彎", "c": [{"kind": "corner", "dir": "left", "angle_word": "180"}, {"kind": "corner", "dir": "right", "angle_word": "180"}]}
+{"t": "又九十｜左九十", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "左彎｜右彎｜左彎", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "煞車！｜減速！｜左轉！", "c": [{"kind": "brake"}, {"kind": "slow"}, {"kind": "corner", "dir": "left"}]}
+{"t": "右邊一點｜左邊緩彎", "c": [{"kind": "corner", "dir": "right", "angle_word": "10"}, {"kind": "corner", "dir": "left", "angle_word": "45"}]}
+{"t": "右邊｜左邊｜右邊｜衝", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}, {"kind": "go"}]}
+{"t": "左二十｜右二十｜左二十", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "閃左｜超他", "c": [{"kind": "lane", "dir": "left"}, {"kind": "pass"}]}
+{"t": "先煞一下｜煞完往左轉", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "left"}]}
+{"t": "催油門｜催完右轉", "c": [{"kind": "go"}, {"kind": "corner", "dir": "right"}]}
+{"t": "減速｜減完再靠右", "c": [{"kind": "slow"}, {"kind": "lane", "dir": "right"}]}
+{"t": "煞車｜煞好了再右轉九十", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "先停下來｜停好再往左", "c": [{"kind": "stop"}, {"kind": "corner", "dir": "left"}]}
+{"t": "先靠左｜靠完再超車", "c": [{"kind": "lane", "dir": "left"}, {"kind": "pass"}]}
+{"t": "超車｜超完再靠右", "c": [{"kind": "pass"}, {"kind": "lane", "dir": "right"}]}
+{"t": "右轉｜轉完加速", "c": [{"kind": "corner", "dir": "right"}, {"kind": "go"}]}
+{"t": "左轉九十｜轉完馬上煞車", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "brake", "when": "now"}]}
+{"t": "先煞車｜等煞完再左轉", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "left"}]}
+{"t": "減速一下｜減完速再右轉", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right"}]}
+{"t": "煞車｜之後靠左", "c": [{"kind": "brake"}, {"kind": "lane", "dir": "left"}]}
+{"t": "先加速｜再超車", "c": [{"kind": "go"}, {"kind": "pass"}]}
+{"t": "先往右靠｜再左轉", "c": [{"kind": "lane", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "先減速｜再右邊急彎", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right", "angle_word": "90"}]}
+{"t": "停車｜停完再出發", "c": [{"kind": "stop"}, {"kind": "go"}]}
+{"t": "先煞車｜然後減速｜再左轉", "c": [{"kind": "brake"}, {"kind": "slow"}, {"kind": "corner", "dir": "left"}]}
+{"t": "收油｜收完往右", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right"}]}
+{"t": "左轉｜之後直線全油", "c": [{"kind": "corner", "dir": "left"}, {"kind": "straight"}]}
+{"t": "右轉｜完加速", "c": [{"kind": "corner", "dir": "right"}, {"kind": "go"}]}
+{"t": "踩一下煞車｜踩完往右", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right"}]}
+{"t": "煞一下｜煞好再靠右一點", "c": [{"kind": "brake"}, {"kind": "lane", "dir": "right", "lane_size": "small"}]}
+{"t": "先加速｜加速完再靠左", "c": [{"kind": "go"}, {"kind": "lane", "dir": "left"}]}
+{"t": "減速｜減好了左轉六十", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "靠右｜靠好了再煞車", "c": [{"kind": "lane", "dir": "right"}, {"kind": "brake"}]}
+{"t": "超車｜超過去之後右轉", "c": [{"kind": "pass"}, {"kind": "corner", "dir": "right"}]}
+{"t": "先停｜停完之後左轉", "c": [{"kind": "stop"}, {"kind": "corner", "dir": "left"}]}
+{"t": "先左轉｜轉好再加速", "c": [{"kind": "corner", "dir": "left"}, {"kind": "go"}]}
+{"t": "等一下先煞車｜煞完再右轉", "c": [{"kind": "brake", "when": "soon"}, {"kind": "corner", "dir": "right"}]}
+{"t": "煞車煞一下｜煞完左轉喔", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "left"}]}
+{"t": "加速｜加完右轉四十五", "c": [{"kind": "go"}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "加一下速｜加完速左轉", "c": [{"kind": "go"}, {"kind": "corner", "dir": "left"}]}
+{"t": "先慢下來｜慢下來之後往右", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right"}]}
+{"t": "先往左移｜移完超車", "c": [{"kind": "lane", "dir": "left"}, {"kind": "pass"}]}
+{"t": "急煞｜煞完右邊髮夾", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right", "angle_word": "180"}]}
+{"t": "往右轉｜轉完往左轉", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "左轉｜轉完再左轉", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "left"}]}
+{"t": "減速｜等減完速再超車", "c": [{"kind": "slow"}, {"kind": "pass"}]}
+{"t": "煞車｜等煞好再轉右", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right"}]}
+{"t": "停下來｜等停好再出發", "c": [{"kind": "stop"}, {"kind": "go"}]}
+{"t": "先靠右｜等靠好再加速", "c": [{"kind": "lane", "dir": "right"}, {"kind": "go"}]}
+{"t": "右九十｜之後加速", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "go"}]}
+{"t": "超車｜之後回原車道", "c": [{"kind": "pass"}, {"kind": "fix", "fix": "back"}]}
+{"t": "先減速｜減完了再左轉三十", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "剎車｜剎完往右", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right"}]}
+{"t": "煞車｜傻完左轉", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "left"}]}
+{"t": "家速｜加完超車", "c": [{"kind": "go"}, {"kind": "pass"}]}
+{"t": "先加速｜之後往右靠", "c": [{"kind": "go"}, {"kind": "lane", "dir": "right"}]}
+{"t": "先收油｜再右中彎", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right", "angle_word": "60"}]}
+{"t": "左邊閃｜閃完加速", "c": [{"kind": "lane", "dir": "left"}, {"kind": "go"}]}
+{"t": "煞到底｜煞完再往左打方向盤", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "left"}]}
+{"t": "先煞車煞好｜再左轉", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "left"}]}
+{"t": "減速減到底｜後右轉", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right"}]}
+{"t": "左轉一點｜轉完就加速", "c": [{"kind": "corner", "dir": "left", "angle_word": "10"}, {"kind": "go"}]}
+{"t": "輕輕煞｜煞完慢慢右轉", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right", "manner": "gentle"}]}
+{"t": "等一下先減速｜減完右轉", "c": [{"kind": "slow", "when": "soon"}, {"kind": "corner", "dir": "right"}]}
+{"t": "減速｜減速完了以後左轉", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "left"}]}
+{"t": "先超車｜超完之後靠右", "c": [{"kind": "pass"}, {"kind": "lane", "dir": "right"}]}
+{"t": "加速衝｜衝完右轉", "c": [{"kind": "go"}, {"kind": "corner", "dir": "right"}]}
+{"t": "右轉｜轉完之後靠左", "c": [{"kind": "corner", "dir": "right"}, {"kind": "lane", "dir": "left"}]}
+{"t": "先左九十｜轉好之後右九十", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "先煞｜煞好了再右轉", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right"}]}
+{"t": "減速｜減完之後往左靠一點", "c": [{"kind": "slow"}, {"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "煞車喔｜煞完了才轉左邊", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "left"}]}
+{"t": "停一下｜停完往右開", "c": [{"kind": "stop"}, {"kind": "corner", "dir": "right"}]}
+{"t": "一百後左九十｜再五十右四五｜接著靠右", "c": [{"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}, {"kind": "lane", "dir": "right"}]}
+{"t": "八十後右轉｜五十後左轉｜再一百後右轉", "c": [{"kind": "corner", "dir": "right", "nums": ["dist"]}, {"kind": "corner", "dir": "left", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "nums": ["dist"]}]}
+{"t": "兩百後減速｜一百後左髮夾｜出彎加速", "c": [{"kind": "slow", "nums": ["dist"]}, {"kind": "corner", "dir": "left", "angle_word": "180", "nums": ["dist"]}, {"kind": "go"}]}
+{"t": "五十後煞車｜然後右九十｜接著三十後左四十五", "c": [{"kind": "brake", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}]}
+{"t": "一百五後靠左｜超車｜再五十後靠右", "c": [{"kind": "lane", "dir": "left", "nums": ["dist"]}, {"kind": "pass"}, {"kind": "lane", "dir": "right", "nums": ["dist"]}]}
+{"t": "七十後左轉六十｜接右轉三十｜再左轉三十｜然後直線全油", "c": [{"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "straight"}]}
+{"t": "前面先減速｜八十後右急彎｜再四十左小彎", "c": [{"kind": "slow", "when": "ahead"}, {"kind": "corner", "dir": "right", "angle_word": "90", "nums": ["dist"]}, {"kind": "corner", "dir": "left", "angle_word": "30", "nums": ["dist"]}]}
+{"t": "三百直線全油｜之後煞車｜接左九十", "c": [{"kind": "straight", "nums": ["dist"]}, {"kind": "brake"}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "一百二後右四十｜接左四十｜再六十後右八十", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}]}
+{"t": "等一下左轉｜大概五十後右轉｜然後加速", "c": [{"kind": "corner", "dir": "left", "when": "soon"}, {"kind": "corner", "dir": "right", "nums": ["dist"]}, {"kind": "go"}]}
+{"t": "六十後右三十｜接著一百後左一百三十五｜出彎靠右", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "lane", "dir": "right"}]}
+{"t": "九十後往左｜往右｜往左", "c": [{"kind": "corner", "dir": "left", "nums": ["dist"]}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "五十右九十，｜五十左九十，｜五十右九十", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}]}
+{"t": "兩百五後｜，右四十五｜接左一百", "c": [{"kind": "dist", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "一百後減速｜然後左轉｜再五十後右轉", "c": [{"kind": "slow", "nums": ["dist"]}, {"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right", "nums": ["dist"]}]}
+{"t": "八十公尺後右轉七十｜再三十公尺左轉二十｜接著靠左一點", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "先靠右｜一百後超車｜超完靠左", "c": [{"kind": "lane", "dir": "right"}, {"kind": "pass", "nums": ["dist"]}, {"kind": "lane", "dir": "left"}]}
+{"t": "三十後左一點｜右一點｜左一點", "c": [{"kind": "corner", "dir": "left", "angle_word": "10", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "angle_word": "10"}, {"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "一百後右轉｜再五十後右轉｜再五十後又右轉", "c": [{"kind": "corner", "dir": "right", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "nums": ["dist"]}]}
+{"t": "一百五後左六十｜接右九十｜再左三十", "c": [{"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "減速｜五十後右髮夾｜接左髮夾｜然後全油", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right", "angle_word": "180", "nums": ["dist"]}, {"kind": "corner", "dir": "left", "angle_word": "180"}, {"kind": "straight"}]}
+{"t": "四十後左急彎｜三十後右急彎｜接著直線", "c": [{"kind": "corner", "dir": "left", "angle_word": "90", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "angle_word": "90", "nums": ["dist"]}, {"kind": "straight"}]}
+{"t": "等等煞車｜然後七十後左轉｜轉完靠右", "c": [{"kind": "brake", "when": "soon"}, {"kind": "corner", "dir": "left", "nums": ["dist"]}, {"kind": "lane", "dir": "right"}]}
+{"t": "一百後往右四十五｜之後兩百往左九十", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}]}
+{"t": "前面右緩彎｜接左緩彎｜一百後右直角", "c": [{"kind": "corner", "dir": "right", "angle_word": "45", "when": "ahead"}, {"kind": "corner", "dir": "left", "angle_word": "45"}, {"kind": "corner", "dir": "right", "angle_word": "90", "nums": ["dist"]}]}
+{"t": "八十後右二十｜左二十｜右二十｜左二十", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "五十後靠左兩米｜超車｜再靠右兩米", "c": [{"kind": "lane", "dir": "left", "lane_size": "number", "nums": ["dist", "meters"]}, {"kind": "pass"}, {"kind": "lane", "dir": "right", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "一百後右轉九十度｜，接著五十後左轉四十五度｜，然後減速", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "slow"}]}
+{"t": "現在加速｜一百後煞車｜左轉", "c": [{"kind": "go", "when": "now"}, {"kind": "brake", "nums": ["dist"]}, {"kind": "corner", "dir": "left"}]}
+{"t": "七十後左邊｜右邊｜再七十左邊", "c": [{"kind": "corner", "dir": "left", "nums": ["dist"]}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left", "nums": ["dist"]}]}
+{"t": "一百後左九十｜接右九十｜接左九十｜接右九十", "c": [{"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "兩百後減速｜五十後右六十｜之後左三十", "c": [{"kind": "slow", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "六十後右轉一下｜四十後左轉一下", "c": [{"kind": "corner", "dir": "right", "angle_word": "10", "nums": ["dist"]}, {"kind": "corner", "dir": "left", "angle_word": "10", "nums": ["dist"]}]}
+{"t": "一百後煞車｜煞完右轉｜轉完加速", "c": [{"kind": "brake", "nums": ["dist"]}, {"kind": "corner", "dir": "right"}, {"kind": "go"}]}
+{"t": "一百後超車｜超完右轉｜再五十左轉", "c": [{"kind": "pass", "nums": ["dist"]}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left", "nums": ["dist"]}]}
+{"t": "等下右九十｜再一百左一百三十五｜，小心", "c": [{"kind": "corner", "dir": "right", "when": "soon", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "mod", "mod": "caution"}]}
+{"t": "八十後右轉會收緊｜接左轉", "c": [{"kind": "corner", "dir": "right", "mod": "tightens", "nums": ["dist"]}, {"kind": "corner", "dir": "left"}]}
+{"t": "五十後網左九十｜再三十網右四十", "c": [{"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}]}
+{"t": "一百後又轉六十｜接左轉六十｜再右轉三十", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "40後左45｜接右90｜再60後左30", "c": [{"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}]}
+{"t": "120後右轉｜80後左轉｜50後靠右", "c": [{"kind": "corner", "dir": "right", "nums": ["dist"]}, {"kind": "corner", "dir": "left", "nums": ["dist"]}, {"kind": "lane", "dir": "right", "nums": ["dist"]}]}
+{"t": "前面煞車｜接著右轉九十｜，九十後左轉九十", "c": [{"kind": "brake", "when": "ahead"}, {"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}]}
+{"t": "一百後慢一點｜右中彎｜左中彎", "c": [{"kind": "slow", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "angle_word": "60"}, {"kind": "corner", "dir": "left", "angle_word": "60"}]}
+{"t": "現在右｜五十後左｜再五十右", "c": [{"kind": "corner", "dir": "right", "when": "now"}, {"kind": "corner", "dir": "left", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "nums": ["dist"]}]}
+{"t": "三十後靠左｜靠完超車｜超完一百後右轉", "c": [{"kind": "lane", "dir": "left", "nums": ["dist"]}, {"kind": "pass"}, {"kind": "corner", "dir": "right", "nums": ["dist"]}]}
+{"t": "七十後左轉喔｜接著右轉喔｜再來左轉喔", "c": [{"kind": "corner", "dir": "left", "nums": ["dist"]}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "一百後左轉｜轉完五十後再右轉｜接直線", "c": [{"kind": "corner", "dir": "left", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "nums": ["dist"]}, {"kind": "straight"}]}
+{"t": "兩百公尺全油｜一百後煞車｜右髮夾", "c": [{"kind": "straight", "nums": ["dist"]}, {"kind": "brake", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "angle_word": "180"}]}
+{"t": "等一下靠右｜然後一百後左轉九十｜再加速", "c": [{"kind": "lane", "dir": "right", "when": "soon"}, {"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "go"}]}
+{"t": "一百後右四十五｜，五十後左四十五｜再五十後右四十五", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}]}
+{"t": "先減速｜八十後左轉｜再四十後右轉｜然後加速出彎", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "left", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "nums": ["dist"]}, {"kind": "go"}]}
+{"t": "五十後右｜五十後左", "c": [{"kind": "corner", "dir": "right", "nums": ["dist"]}, {"kind": "corner", "dir": "left", "nums": ["dist"]}]}
+{"t": "九十後右九十 ｜九十後左九十", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}]}
+{"t": "六十後往右靠一點｜一百後左緩彎｜接右緩彎", "c": [{"kind": "lane", "dir": "right", "lane_size": "small", "nums": ["dist"]}, {"kind": "corner", "dir": "left", "angle_word": "45", "nums": ["dist"]}, {"kind": "corner", "dir": "right", "angle_word": "45"}]}
+{"t": "一百後右轉三十｜接著再一百後右轉三十", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}]}
+{"t": "八十後減速｜減完右轉｜五十後再左轉｜再加速", "c": [{"kind": "slow", "nums": ["dist"]}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left", "nums": ["dist"]}, {"kind": "go"}]}
+{"t": "右轉喔，轉四十五度", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "右轉喔｜，再左轉四十五度", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "左轉，大概九十", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "左轉｜，然後右轉九十", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "靠左，靠兩米", "c": [{"kind": "lane", "dir": "left", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "靠左｜，然後再靠右兩米", "c": [{"kind": "lane", "dir": "left"}, {"kind": "lane", "dir": "right", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "六十後右轉喔，轉三十五度", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}]}
+{"t": "七十後右轉喔｜，再四十五後左轉", "c": [{"kind": "corner", "dir": "right", "nums": ["dist"]}, {"kind": "corner", "dir": "left", "nums": ["dist"]}]}
+{"t": "左邊，左邊轉六十", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "往右，往右三十度", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "往右｜，接著往左三十度", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "右轉，角度四十五", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "靠右，靠一點點就好", "c": [{"kind": "lane", "dir": "right", "lane_size": "small"}]}
+{"t": "靠右｜，然後左轉一點點", "c": [{"kind": "lane", "dir": "right"}, {"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "靠左，靠多一點", "c": [{"kind": "lane", "dir": "left", "lane_size": "big"}]}
+{"t": "右轉，轉一點點", "c": [{"kind": "corner", "dir": "right", "angle_word": "10"}]}
+{"t": "左轉，是緩彎", "c": [{"kind": "corner", "dir": "left", "angle_word": "45"}]}
+{"t": "右邊，右邊急彎", "c": [{"kind": "corner", "dir": "right", "angle_word": "90"}]}
+{"t": "右邊｜，再左邊急彎", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left", "angle_word": "90"}]}
+{"t": "左轉九十，對，九十度", "c": [{"kind": "corner", "dir": "left", "nums": ["angle", "angle"]}]}
+{"t": "往左轉，轉個三十度就好", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "往左轉｜，轉完再往右三十度", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "右轉，一百後，轉六十", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}]}
+{"t": "靠左邊，大概三米", "c": [{"kind": "lane", "dir": "left", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "左轉，左轉，四十五度", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "左轉｜，然後右轉，四十五度", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "右邊啦，轉九十度", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "左邊那個彎，轉一百三十五", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "往右邊，就是右轉七十", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "右轉，我說右轉四十", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "靠右，靠右邊一米", "c": [{"kind": "lane", "dir": "right", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "超車，從左邊超", "c": [{"kind": "pass", "dir": "left"}]}
+{"t": "靠右｜，從左邊超車", "c": [{"kind": "lane", "dir": "right"}, {"kind": "pass", "dir": "left"}]}
+{"t": "左轉，慢慢地轉過去", "c": [{"kind": "corner", "dir": "left", "manner": "gentle"}]}
+{"t": "右轉，用力打", "c": [{"kind": "corner", "dir": "right", "manner": "sharp"}]}
+{"t": "右轉七十｜，彎會收緊喔", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "mod", "mod": "tightens"}]}
+{"t": "左轉｜，再右轉會收緊", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right", "mod": "tightens"}]}
+{"t": "加速，加到底", "c": [{"kind": "go"}]}
+{"t": "右轉，現在轉", "c": [{"kind": "corner", "dir": "right", "when": "now"}]}
+{"t": "右轉｜，轉完馬上左轉", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left", "when": "now"}]}
+{"t": "左轉，等一下再轉", "c": [{"kind": "corner", "dir": "left", "when": "soon"}]}
+{"t": "右轉，前面那個", "c": [{"kind": "corner", "dir": "right", "when": "ahead"}]}
+{"t": "往左，往左四十五", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "往左｜，往右四十五", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "左轉四十五，四十五度喔", "c": [{"kind": "corner", "dir": "left", "nums": ["angle", "angle"]}]}
+{"t": "左轉四十五｜，再左轉四十五喔", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "右轉，是直角", "c": [{"kind": "corner", "dir": "right", "angle_word": "90"}]}
+{"t": "左轉，髮夾彎喔", "c": [{"kind": "corner", "dir": "left", "angle_word": "180"}]}
+{"t": "靠左，稍微靠一點", "c": [{"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "右轉，五十公尺後轉", "c": [{"kind": "corner", "dir": "right", "nums": ["dist"]}]}
+{"t": "右轉｜，五十公尺後再左轉", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left", "nums": ["dist"]}]}
+{"t": "左邊！左邊轉九十！", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "右轉，大概轉個六十", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "靠右喔，靠三米", "c": [{"kind": "lane", "dir": "right", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "往左偏，偏一點就好", "c": [{"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "右轉喔，轉的角度是八十", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "左轉，嗯，大概七十度吧", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "又轉，轉四十", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "左轉，轉五十度左右", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "靠左，靠兩公尺左右", "c": [{"kind": "lane", "dir": "left", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "右彎，小彎", "c": [{"kind": "corner", "dir": "right", "angle_word": "30"}]}
+{"t": "右彎｜，左小彎", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left", "angle_word": "30"}]}
+{"t": "左轉，中彎", "c": [{"kind": "corner", "dir": "left", "angle_word": "60"}]}
+{"t": "右轉右轉右轉", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "右轉｜，然後再右轉", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "right"}]}
+{"t": "右邊！往右邊！", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "往左往左往左", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "往左｜，等一下再往左", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "left", "when": "soon"}]}
+{"t": "靠右靠右", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "靠右｜，然後再靠右一點", "c": [{"kind": "lane", "dir": "right"}, {"kind": "lane", "dir": "right", "lane_size": "small"}]}
+{"t": "煞煞煞", "c": [{"kind": "brake"}]}
+{"t": "左轉！快左轉！", "c": [{"kind": "corner", "dir": "left", "when": "now"}]}
+{"t": "左轉｜接著又是左轉", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "left"}]}
+{"t": "右！右！右！", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "右｜，再右", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "right"}]}
+{"t": "快右轉右轉", "c": [{"kind": "corner", "dir": "right", "when": "now"}]}
+{"t": "轉右轉右", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "超車超車", "c": [{"kind": "pass"}]}
+{"t": "超車｜，超完再超一台", "c": [{"kind": "pass"}, {"kind": "pass"}]}
+{"t": "減速減速減速", "c": [{"kind": "slow"}]}
+{"t": "九十度右轉，右轉右轉", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "右轉九十｜，然後再右轉九十", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "左邊左邊，轉！", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "踩油門踩油門", "c": [{"kind": "go"}]}
+{"t": "網右網右", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "又轉又轉", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "右轉右轉｜，左轉左轉", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "往右往右｜往左往左", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "右轉｜，右轉完再右轉", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "right"}]}
+{"t": "轉左邊轉左邊", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "右轉｜、再右轉｜、再右轉", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "right"}]}
+{"t": "停車停車停下來", "c": [{"kind": "stop"}]}
+{"t": "右轉｜，下一個也是右轉", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "right"}]}
+{"t": "往左邊啦往左邊", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "向右向右", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "右轉 右轉 現在", "c": [{"kind": "corner", "dir": "right", "when": "now"}]}
+{"t": "左轉，那個彎大概六十度", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "右轉，不是很急，小彎", "c": [{"kind": "corner", "dir": "right", "angle_word": "30"}]}
+{"t": "左轉喔，是髮夾", "c": [{"kind": "corner", "dir": "left", "angle_word": "180"}]}
+{"t": "右邊，九十度", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "左轉六十，六十度的彎", "c": [{"kind": "corner", "dir": "left", "nums": ["angle", "angle"]}]}
+{"t": "靠左，靠左邊一點", "c": [{"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "八十後左轉，左轉九十度", "c": [{"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}]}
+{"t": "右轉，一點點就好", "c": [{"kind": "corner", "dir": "right", "angle_word": "10"}]}
+{"t": "靠右，大一點", "c": [{"kind": "lane", "dir": "right", "lane_size": "big"}]}
+{"t": "往右轉，對，右轉五十", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "左轉，角度不大，三十", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "五十後右轉，轉大概一百", "c": [{"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}]}
+{"t": "右轉，是那種緩彎", "c": [{"kind": "corner", "dir": "right", "angle_word": "45"}]}
+{"t": "左！九十度！", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "右轉喔，右轉四十五度喔", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "又轉，大概九十", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "靠左，左邊兩米", "c": [{"kind": "lane", "dir": "left", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "五十後右轉｜，接著左轉九十", "c": [{"kind": "corner", "dir": "right", "nums": ["dist"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "左轉六十｜，再右轉六十度的彎", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "靠左｜，然後左轉", "c": [{"kind": "lane", "dir": "left"}, {"kind": "corner", "dir": "left"}]}
+{"t": "左轉！｜右轉九十！", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "右轉，嗯，大概八十度那個", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "左邊喔，那邊靠一米就好", "c": [{"kind": "lane", "dir": "left", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "靠左｜，靠完再往右移一米", "c": [{"kind": "lane", "dir": "left"}, {"kind": "lane", "dir": "right", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "減速｜見完速往左", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "left"}]}
+{"t": "先殺車｜殺完右轉", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right"}]}
+{"t": "左轉｜在右轉", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}]}
+{"t": "靠左｜操車", "c": [{"kind": "lane", "dir": "left"}, {"kind": "pass"}]}
+{"t": "一百後左九十｜在五十右四十五", "c": [{"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}, {"kind": "corner", "dir": "right", "nums": ["dist", "angle"]}]}
+{"t": "又轉喔，轉四十五度", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "做轉，大概九十", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "做轉｜右轉｜做轉", "c": [{"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "加速｜家完速右轉", "c": [{"kind": "go"}, {"kind": "corner", "dir": "right"}]}
+{"t": "先煞一下｜傻完往右", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right"}]}
+{"t": "往右｜往做", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "靠又｜加速", "c": [{"kind": "lane", "dir": "right"}, {"kind": "go"}]}
+{"t": "停下來｜挺好再出發", "c": [{"kind": "stop"}, {"kind": "go"}]}
+{"t": "左轉九十｜接又轉九十", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "五十後又轉｜五十後做轉", "c": [{"kind": "corner", "dir": "right", "nums": ["dist"]}, {"kind": "corner", "dir": "left", "nums": ["dist"]}]}
+{"t": "減速｜減完在靠右", "c": [{"kind": "slow"}, {"kind": "lane", "dir": "right"}]}
+{"t": "超車｜超玩靠右", "c": [{"kind": "pass"}, {"kind": "lane", "dir": "right"}]}
+{"t": "右轉，轉四十五杜", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "靠做，靠兩米", "c": [{"kind": "lane", "dir": "left", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "收油｜收玩往左", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "left"}]}
+{"t": "又邊！｜做邊！｜又邊！", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}]}
+{"t": "煞車｜煞玩左轉九十", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "向又｜向左｜向又", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}]}
+{"t": "先見速｜在右轉", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right"}]}
+{"t": "右轉｜左轉｜右轉｜左轉", "c": [{"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}, {"kind": "corner", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "靠右｜超車", "c": [{"kind": "lane", "dir": "right"}, {"kind": "pass"}]}
+{"t": "煞車｜右轉", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "right"}]}
