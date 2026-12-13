@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pre  # noqa: E402
 import schema  # noqa: E402
 
-DEFAULT_CKPT = str(Path(__file__).resolve().parent / "ckpt_v6")
+DEFAULT_CKPT = str(Path(__file__).resolve().parent / "ckpt_v7")
 
 
 class LayaNLU:

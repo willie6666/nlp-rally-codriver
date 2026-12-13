@@ -24,22 +24,23 @@ func _init(w: RaceWorld, m := "oracle") -> void:
 	mode = m
 
 
-## 每一步呼叫；有話要說就回傳文字，沒有回傳 ""。
-func tick() -> String:
+## 每一步呼叫；有話要說就回傳 {text: 講的話, actions: 直接給車手的指令}，沒有回傳 {}。
+## 自動領航員是看賽道算出來的「標準答案」，不經過語言理解：文字只是顯示用。
+func tick() -> Dictionary:
 	var drv := world.driver
 	var car := world.car
 	if car.time < _next_time or drv.crashing():
-		return ""
+		return {}
 	_next_time = car.time + 0.25
 	if not drv.started:
-		return "出發"
+		return {"text": "出發", "actions": [{"type": "cmd", "cmd": "go"}]}
 	if mode == "none":
-		return ""
+		return {}
 	for m in drv.maneuvers:
 		if m["s0"] + m["len"] > drv.s_car - 1.0:
-			return ""  # 還有指令沒做完
+			return {}  # 還有指令沒做完
 	if drv.path_pts.size() < 2:
-		return ""
+		return {}
 	var p0 := drv.path_pts[drv._pi]
 	var dvec := drv.path_pts[mini(drv._pi + 1, drv.path_pts.size() - 1)] - p0
 	var yaw0 := atan2(-dvec.x, -dvec.y)
@@ -60,11 +61,13 @@ func tick() -> String:
 		# 前面直的夠長：順便把車拉回中間
 		if absf(lat0) > LAT_OK and absf(rad_to_deg(track.heading_error(yaw0, i0))) < 4.0:
 			var amt := clampi(roundi(absf(lat0)), 1, 10)
-			return "靠%s%d公尺" % ["左" if lat0 > 0.0 else "右", amt]
-		return ""
+			var ln := _note("lane", 1 if lat0 > 0.0 else -1, 0.0)
+			ln.amount = amt
+			return {"text": "靠%s%d公尺" % ["左" if lat0 > 0.0 else "右", amt], "actions": [{"type": "note", "note": ln}]}
+		return {}
 	var best := _best_turn(p0, yaw0, i0, s_hit)
 	if best.is_empty():
-		return ""
+		return {}
 	var d: float = best["d"]
 	var ang: int = best["angle"]
 	var dir: int = best["dir"]
@@ -80,10 +83,19 @@ func tick() -> String:
 		"flip":
 			dir = -dir
 	var side := "左" if dir > 0 else "右"
-	var dd := roundi(d / 5.0) * 5
-	if dd <= 0:
-		return "現在%s%d" % [side, ang]
-	return "%d後%s%d" % [dd, side, ang]
+	var dd := maxi(roundi(d / 5.0) * 5, 0)
+	var n := _note("corner", dir, dd)
+	n.angle = ang
+	var text := "現在%s%d" % [side, ang] if dd <= 0 else "%d後%s%d" % [dd, side, ang]
+	return {"text": text, "actions": [{"type": "note", "note": n}]}
+
+
+func _note(kind: String, dir: int, dist: float) -> PaceNote:
+	var n := PaceNote.new()
+	n.kind = kind
+	n.dir = dir
+	n.dist = dist
+	return n
 
 
 ## 找最好的（開始距離, 角度, 方向）：兩個方向、一串角度、一串開始距離都試，挑離中心線最近的。

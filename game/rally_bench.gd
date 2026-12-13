@@ -7,7 +7,6 @@ extends RefCounted
 ##   angle_big    角度 ×1.5
 ##   flip         左右講反
 ##   none         只說出發（直直開去撞牆）
-## 指令都先轉成文字、再經過解析器（順便測解析器）。
 ##
 ## godot --headless --path . -- --bench [--seed 2 | --classic] [--ai 0] [--only 類型 --events]
 
@@ -46,39 +45,8 @@ static func run_one(track: Track, kind: String, n_ai := 0) -> Dictionary:
 	while w.car.lap < 1 and w.car.time < TIME_CAP:
 		var say := nav.tick()
 		if not say.is_empty():
-			w.driver.apply(NoteParser.parse(say))
+			w.driver.apply(say["actions"])
 		w.step(DT)
 		vmax = maxf(vmax, w.car.speed)
 	return {"lap": w.car.last_lap if w.car.lap >= 1 else INF, "stats": w.driver.stats,
 		"vmax": roundi(vmax * 3.6), "events": w.driver.events}
-
-
-## 規則解析器批次解析（給 nlu/eval.py 比較用）：一行一句 → 一行 JSON（actions，和 nlu 同格式）。
-static func parse_file(inp: String, outp: String) -> void:
-	var f := FileAccess.open(inp, FileAccess.READ)
-	var o := FileAccess.open(outp, FileAccess.WRITE)
-	while not f.eof_reached():
-		var line := f.get_line()
-		if line.strip_edges().is_empty():
-			continue
-		var cols := line.split("\t")
-		var acts := []
-		for a in NoteParser.parse_with_question(cols[0], cols[1] if cols.size() > 1 else ""):
-			var d: Dictionary = a.duplicate()
-			if d.has("note"):
-				d["note"] = d["note"].to_dict()
-			acts.append(d)
-		o.store_line(JSON.stringify({"text": cols[0], "actions": acts}))
-	o.close()
-
-
-## 解析器自我測試：印出每句的解析結果。
-static func parse_test() -> void:
-	var samples := [
-		"出發", "100後右90", "一百後 左45 收緊", "右90", "現在右90", "50後右迴轉", "100後左九十接右四十五",
-		"80後右60 50後左135", "前面一百五十公尺右邊直角，小心", "靠左", "靠右2公尺", "50後靠左一點",
-		"往右一點", "左左左", "從左超車", "右邊超過去", "超車", "右邊超急", "早一點", "晚一點", "反了",
-		"轉多一點", "不是", "煞！", "慢一點", "停", "好漂亮", "30後右10", "直線兩百", "改成右40", "現在改直走",
-	]
-	for s in samples:
-		print("%-24s → %s" % [s, NoteParser.describe(NoteParser.parse(s))])

@@ -30,7 +30,7 @@ var replace := false  ## 「改成右40」：取代上一條（沒講距離就�
 var target := 1  ## replace 時取代哪一條：車手清單裡第幾近講的（1 = 最近）
 var dir := 0
 var angle := 90  ## 報的角度（度）
-var angle_given := true  ## 玩家有沒有講角度（沒講就當 90）
+var angle_given := true  ## 玩家有沒有講角度（沒講：車手先轉 Driver.STEER_ANGLE 度）
 var mods: Array[String] = []
 var dist := -1.0  ## 說「一百後」時的距離；-1 表示沒講
 var odo_at_call := 0.0  ## 下這條路書時車子的里程
@@ -131,7 +131,7 @@ func describe(with_dist := true) -> String:
 		if angle_given:
 			s = ("左" if dir > 0 else ("右" if dir < 0 else "轉")) + angle_text(angle)
 		else:
-			s = ("左轉" if dir > 0 else ("右轉" if dir < 0 else "轉彎"))  # 沒講多急：照 90 度轉
+			s = ("左" if dir > 0 else ("右" if dir < 0 else "轉")) + "（先 %d 度）" % Driver.STEER_ANGLE  # 沒講多急：像打方向盤，先轉一點
 	for m in mods:
 		s += " " + MODS[m]
 	if dist > 0.0 and with_dist:
@@ -166,3 +166,36 @@ static func from_dict(d: Dictionary) -> PaceNote:
 	p.replace = bool(d.get("replace", false))
 	p.target = maxi(int(d.get("target", 1)), 1)
 	return p
+
+
+## 給 HUD 看的「理解成」。
+static func describe_actions(actions: Array) -> String:
+	const CMD_ZH := {"brake_hard": "急煞", "stop": "停車", "slow": "減速", "go": "加速",
+		"nudge_left": "往左偏", "nudge_right": "往右偏"}
+	const FIX_ZH := {"straighten": "打直（停掉正在轉的彎）", "clear": "全部取消、直直開", "cancel": "取消上一條", "flip": "上一條左右對調", "tighter": "上一條角度加大", "looser": "上一條角度減小",
+		"earlier": "上一條提早 15 m", "later": "上一條延後 15 m"}
+	var parts: Array[String] = []
+	for a in actions:
+		match a["type"]:
+			"note":
+				parts.append("路書［%s］" % a["note"].describe())
+			"cmd":
+				parts.append("立即［%s］" % CMD_ZH[a["cmd"]])
+			"fix":
+				var fz: String = FIX_ZH[a["fix"]]
+				var t := int(a.get("target", 1))
+				if t != 1:  # Laya 看了之前的指令，挑了比較早講的那條
+					fz = fz.replace("上一條", "倒數第 %d 條" % t) if fz.contains("上一條") else "倒數第 %d 條：%s" % [t, fz]
+				parts.append("修正［%s］" % fz)
+			"chat":
+				parts.append("（沒聽懂，當作閒聊）")
+			"ask":
+				parts.append("（車手回問：%s）" % a.get("say", ""))
+			"answer":
+				var p := []
+				if a.has("dir"):
+					p.append("左" if a["dir"] > 0 else "右")
+				if a.has("dist"):
+					p.append("馬上" if a["dist"] == 0.0 else "%d m 後" % roundi(a["dist"]))
+				parts.append("回答［%s］" % "、".join(p))
+	return "、".join(parts)

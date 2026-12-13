@@ -3,6 +3,9 @@ extends RefCounted
 ## 車手 = 照領航員的指令開車的手。車手不看路、也不會自己回到路中間：
 ##   沒有指令 → 照目前車頭方向一直直開（全速），路彎了就衝出去
 ##   「100後右90」→ 再開 100 m，開始往右轉 90 度（半徑依角度，見 PaceNote.radius()），轉完再直開
+##   「向左」（沒講角度）→ 像打方向盤：馬上往左轉，轉 STEER_ANGLE 度就停；中途說「好／回正」就停在那裡，
+##     「再多一點」再加；「100後向左」一樣，只是 100 m 後才打
+##   「向左一點點」→ 車頭往左擺一點（10 度）就停，照新方向直開，不會擺回來
 ##   「靠左」「50後靠右2公尺」→ 平移車線
 ##   「從左超車」→ 往左平移 4 m，超過前車後再平移回來
 ## 車手唯一自己會做的事：前面有車擋在路線上就跟在後面（不會自己追撞）。
@@ -22,6 +25,7 @@ const FIX_ANGLE := 15  ## 「多一點／少一點」一次加減幾度
 
 # ---- 可調參數 ----
 const NOW_DIST := 5.0  ## 距離這麼近（「現在」「1」）就算立刻
+const STEER_ANGLE := 20  ## 轉彎沒講角度：先轉這麼多（說「好／回正」提早停、「多一點」再加）
 var a_lat_plan := 13.5  ## 轉彎速度 = sqrt(a_lat × 半徑)（前輪抓地約 16.8）
 var a_brake_plan := 11.0
 var v_top := 80.0
@@ -101,6 +105,10 @@ func _run(actions: Array, prev_end: float) -> void:
 				var note: PaceNote = a["note"]
 				if note.replace:
 					_take_over(note)
+				if note.kind == "corner" and not note.angle_given:
+					note.angle = STEER_ANGLE  # 像打方向盤：先轉一點，不是直接 90 度
+					if note.dist < 0.0 and not note.after_prev:
+						note.dist = 0.0  # 「向左」沒講什麼時候 = 現在
 				var slot := missing(note)
 				if slot != "":
 					# 講不完整：這條和同一句後面的先留著，問清楚再做

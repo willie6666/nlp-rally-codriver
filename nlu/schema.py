@@ -3,7 +3,7 @@
 每個子句問同一組選擇題（一次前向全部答完）；句子裡每個數字各問一題「這個數字是什麼」。
 數字本身由規則讀（pre.py），模型只挑它的角色，所以不會讀錯數字。
 
-actions 的格式和 game/note_parser.gd 的 parse() 一樣（JSON 版），遊戲端用 PaceNote.from_dict 轉回來：
+actions 是遊戲端 Driver.apply() 吃的格式（JSON 版），遊戲端用 PaceNote.from_dict 轉回來：
   {"type": "note", "note": {kind, dir, angle, angle_given, mods, dist, amount, after_prev}}
   {"type": "cmd", "cmd": brake_hard|stop|slow|go}
   {"type": "fix", "fix": cancel|flip|tighter|looser|earlier|later|straighten|clear}
@@ -37,6 +37,7 @@ KIND = {
 DIR = {"left": "左", "right": "右", "none": "沒講左右"}
 ANGLE_WORD = {
     "none": "沒有用詞形容彎多急",
+    "10": "方向盤往那邊一點點、一點、一下（很小的修正）",
     "30": "微彎、小彎、很緩、稍微轉一點",
     "45": "緩彎",
     "60": "中彎",
@@ -65,7 +66,7 @@ FIX = {
     "looser": "上一條轉少一點、比較緩：少一點、轉太多",
     "earlier": "上一條提早、近一點：近一點、早一點",
     "later": "上一條延後、遠一點：遠一點、晚一點",
-    "straighten": "打直：停掉正在轉的彎、回正",
+    "straighten": "打直：停掉正在轉的彎、回正；正在轉的時候說「好／夠了／可以了」也是",
     "clear": "全部取消：不要轉了、改直走、都不要了",
 }
 MANNER = {

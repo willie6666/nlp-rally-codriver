@@ -12,14 +12,18 @@ import time
 
 DEFAULT_MODEL = "Qwen/Qwen3-ASR-0.6B-hf"
 SR = 16000
-# 詞彙提示（放在 system prompt）。預設不用：沒講話（只有雜音）時模型會把整串詞彙唸出來。
-VOCAB = "詞彙：左轉、右轉、急彎、緩彎、髮夾彎、直角、收緊、放寬、別切、靠左、靠右、超車、煞車、打直、遠一點、近一點"
+# 詞彙提示（放在 system prompt）：32 句真人錄音上，0.6B 加這串比不加少錯 5 句（「網走」→「往左」、「懲罰」→「出發」），
+# 和 1.7B 差不多。副作用：沒講話時模型會把整串詞彙唸出來 → 先用音量擋掉沒講話的，再擋「唸詞彙」的輸出。
+VOCAB_WORDS = ["往左", "往右", "向左", "向右", "左轉", "右轉", "靠左", "靠右", "公尺後", "度", "一點點", "慢慢",
+               "出發", "煞車", "改成", "現在"]
+VOCAB = "詞彙：" + "、".join(VOCAB_WORDS)
+SPEECH_RATIO = 5.0  # 最大聲的 30 ms 要比背景（第 10 百分位）大這麼多倍才算有講話（真人錄音：沒講 3 倍、有講 ≥ 8 倍）
 # 沒講話時模型會輸出這種語助詞：當成沒聽到
 FILLER = set("嗯恩啊阿呃額喔哦唔嘛")
 
 
 class ASR:
-    def __init__(self, model_id=DEFAULT_MODEL, device=None, prompt=None):
+    def __init__(self, model_id=DEFAULT_MODEL, device=None, prompt=VOCAB):
         import opencc
         import torch
         from transformers import AutoProcessor, Qwen3ASRForConditionalGeneration
@@ -39,6 +43,8 @@ class ASR:
         import torch
 
         t0 = time.perf_counter()
+        if not has_speech(audio):
+            return "", "", round((time.perf_counter() - t0) * 1000, 1)
         inp = self.proc.apply_transcription_request(audio=audio, language="Chinese", prompt=self.prompt)
         inp = inp.to(self.device, self.dtype)
         with torch.inference_mode():
@@ -47,13 +53,33 @@ class ASR:
             out = self.model.generate(**inp, max_new_tokens=limit, do_sample=False)
         raw = self.proc.decode(out[:, inp["input_ids"].shape[1]:], return_format="transcription_only")[0].strip()
         text = self.cc.convert(raw)
-        if is_filler(text):
+        if is_filler(text) or (self.prompt and is_echo(text)):
             text = ""
         return text, raw, round((time.perf_counter() - t0) * 1000, 1)
 
     def transcribe_wav(self, data: bytes):
         """WAV 檔的位元組（任何取樣率、聲道）→ transcribe()。"""
         return self.transcribe(load_wav(data))
+
+
+def has_speech(audio):
+    """音量有沒有起伏：沒講話（只有背景雜音）回傳 False。"""
+    import numpy as np
+
+    w = int(SR * 0.03)
+    if len(audio) < w * 4:
+        return False
+    a = np.asarray(audio, dtype=np.float64)
+    n = len(a) // w
+    rms = np.sqrt((a[: n * w].reshape(n, w) ** 2).mean(axis=1))
+    floor = max(np.percentile(rms, 10), 1e-4)
+    return rms.max() > SPEECH_RATIO * floor
+
+
+def is_echo(text):
+    """模型把詞彙提示唸出來（「往左、往右、向左…」）：用頓號連著 3 個以上提示詞。"""
+    parts = [p.strip("，。！？ ") for p in text.split("、")]
+    return sum(p in VOCAB_WORDS for p in parts) >= 3
 
 
 def is_filler(text):

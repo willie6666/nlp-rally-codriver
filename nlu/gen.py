@@ -14,6 +14,7 @@ import argparse
 from collections import Counter
 import json
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -257,9 +258,24 @@ def c_corner(first):
         pre_txt = dist_text(slots, lab)
     elif r < 0.8:
         pre_txt = when_text(lab, first)
+    # 「向左一點點」= 方向盤往左一點（小角度，沒講時機就是現在）；靠／移／閃 才是平移車線
+    if R.random() < 0.1:
+        lab["angle_word"] = "10"
+        if not pre_txt and first:
+            lab["when"] = "now"
+        tail = R.choice(["一點", "一點點", "一下", "一些", "一點就好", "一點點就好"])
+        v = wpick([(f"向{s}", 3), (f"往{s}", 3), (f"朝{s}", 1), (f"向{s}轉", 1), (f"往{s}轉", 1), (f"{s}轉", 1.5),
+                   (f"方向盤往{s}", 1), (f"方向盤向{s}", 0.5), (f"往{s}打", 1), (f"{s}打", 0.5), (f"頭往{s}", 0.7),
+                   (f"車頭往{s}", 0.7), (f"車頭向{s}", 0.5), (f"往{s}拐", 0.3)])
+        text = maybe_replace(pre_txt + manner_text(lab, 0.15) + v + tail, lab, first)
+        return text, lab, slots
     # 角度：數字、形容詞，或都沒有
     r = R.random()
-    if r < 0.65:
+    if r < 0.08:  # 角度放前面：「五十度向左」「一百後四十五度往右」
+        an = num(rand_angle(), "angle", slots)
+        turn = wpick([(f"{an}度向{s}", 2), (f"{an}度往{s}", 2), (f"{an}度{s}轉", 1.5), (f"{an}度{s}", 1),
+                      (f"{an}度的{s}彎", 0.5), (f"轉{an}度往{s}", 0.5), (f"{an}度朝{s}", 0.5)])
+    elif r < 0.65:
         a = rand_angle()
         an = num(a, "angle", slots, "rally" if R.random() < 0.15 else None)
         turn = wpick([
@@ -611,9 +627,46 @@ def ref_replace():
     return [(R.choice(REF_REPLACE).format(d=d), lab, slots), (t2, lab2, slots2)]
 
 
+# 正在轉的時候說這些 = 停在這個角度（打直）；沒在轉的時候「好／OK」是閒聊
+ENOUGH = ["好", "好了", "夠了", "可以了", "OK", "好喔", "可以", "就這樣", "這樣就好", "停在這", "好好好", "好了好了",
+          "夠了夠了", "好，夠了", "OK夠了", "好，停在這", "這樣可以", "可以可以", "好就這樣"]
+ENOUGH_CHAT = {"好", "OK", "好喔", "可以"}  # 這幾個閒聊也會講
+
+# 語音辨識常聽錯的字（真人錄音：「七十後」→「七十號」、「往左」→「網走／上左」、「向左」→「像左」）
+ASR_NOISE = [(re.compile(r"(?<=[0-9零〇一二兩三四五六七八九十百])後"), ["號", "厚"]),
+             (re.compile(r"往(?=[左右])"), ["網", "上", "忘"]),
+             (re.compile(r"向(?=[左右])"), ["像", "上", "項"])]
+
+
+def _turning():
+    return any(h["kind"] == "corner" and h["in"] == 0 for h in HIST)
+
+
+def asr_noise(text):
+    for rx, subs in ASR_NOISE:
+        if R.random() < 0.6:
+            text = rx.sub(lambda m: R.choice(subs), text)
+    return text
+
+
 def utterance(asked=None):
+    text, parts = _utterance(asked)
+    if R.random() < 0.12:
+        text = asr_noise(text)  # 同樣長度、同樣的數字，切開和標籤都不變
+    return text, parts
+
+
+def _utterance(asked=None):
     global HIST
     HIST = rand_hist()
+    if R.random() < 0.05:  # 正在轉的時候說「好／夠了」
+        if not _turning():
+            HIST.append({"kind": "corner", "dir": R.choice([1, -1]), "angle": R.choice([20, 20, 30, 45, 60, 90]),
+                         "angle_given": True, "amount": 0.0, "in": 0})
+            HIST = HIST[-schema.MAX_HISTORY:]
+        lab = dict(blank(), kind="fix", fix="straighten")
+        t = R.choice(ENOUGH)
+        return t + R.choice(FILL_END), [(t, lab, [])]
     if HIST and R.random() < 0.07:
         parts = ref_replace()
         if parts:
@@ -634,6 +687,9 @@ def utterance(asked=None):
         if i == 0 and fn is c_dist:
             continue
         parts.append(fn(i == 0))
+    if _turning():  # 正在轉的時候，閒聊的「好／OK」= 停在這個角度
+        parts = [(t, dict(blank(), kind="fix", fix="straighten"), sl) if lab["kind"] == "chat" and t in ENOUGH_CHAT
+                 else (t, lab, sl) for t, lab, sl in parts]
     # 只有距離的子句放在轉彎前面或後面（「一百後，左90」「左45，一百後」「右90 100」）
     last = parts[-1] if parts else None
     if last and last[1]["kind"] == "corner" and last[1]["dir"] != "none" and not any(r == "dist" for _, r in last[2]):

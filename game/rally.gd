@@ -2,8 +2,8 @@ extends Node3D
 ## 拉力領航模式（主場景）：玩家是領航員；車手不看路、不會自己回到路中間，只照玩家講的指令開。
 ## 打字時時間變得非常慢（子彈時間），可以看預定路線（藍色帶子＋距離刻度）決定要怎麼講。
 ## 指令用打字輸入，或按住 V 說話（Qwen3-ASR，在 nlu/server.py 裡）；
-## 解析器有兩種（F6 切換）：規則（NoteParser）或 Laya 編碼器分類模型（nlu/server.py）。
-## Laya 模式送出後子彈時間會維持到模型回覆；服務沒開或逾時就改用規則解析器。
+## 語言理解只用 Laya 編碼器分類模型（nlu/server.py，遊戲會自己啟動）；沒有規則解析器。
+## 送出後子彈時間會維持到模型回覆；服務還沒好或逾時，這句就不算（打的字會放回輸入框）。
 ##
 ## 命令列（放在 -- 之後）：
 ##   --seed 2 | --classic  隨機賽道的種子（預設 2）／改用原本的手工賽道
@@ -16,7 +16,6 @@ extends Node3D
 ##
 ## 命令列工具（不開畫面，加 --headless）：
 ##   --bench [--seed 2] [--ai 3] [--only oracle]   不同品質路書的圈速比較（rally_bench.gd）
-##   --parsetest [--parsefile in.txt --parseout out.jsonl]   規則解析器自我測試／批次解析
 ##   --trackinfo [--seed 2]                          印出賽道資訊
 const SPEECH_SECONDS := 3.5
 const PREDICT_SECONDS := 8.0
@@ -62,7 +61,6 @@ var input_box: LineEdit
 var show_debug := false
 
 var demo := false
-var nlu_mode := "rule"  ## rule／laya
 var nlu: NluClient
 var voice: Voice
 var _nlu_status := ""  ## HUD 顯示：上一句的延遲或錯誤
@@ -105,10 +103,8 @@ func _ready() -> void:
 	voice = Voice.new()
 	add_child(voice)
 	voice.finished.connect(_on_voice)
-	nlu_mode = str(args.get("nlu", "rule"))
 	nlu.url = str(args.get("nlu_url", nlu.url))
-	if nlu_mode == "laya":
-		nlu.ensure_server()
+	nlu.ensure_server()
 	cam_yaw = car.yaw
 	if args.has("at"):
 		var i := int(float(args["at"]) / track.ds) % track.n
@@ -204,10 +200,9 @@ func _physics_process(delta: float) -> void:
 	if driver == null:
 		return
 	if demo:
-		var say := navigator.tick()
+		var say := navigator.tick()  # 自動領航員直接給指令（標準答案），不經過語言理解
 		if not say.is_empty():
-			_submit(say, true)
-			parse_label.text = "示範領航：" + parse_label.text
+			_apply(say["text"], say["actions"], "demo", _gold_context(), {})
 	world.step(delta)
 	if car.lap > _laps_logged:
 		_laps_logged = car.lap
@@ -270,11 +265,9 @@ func _input(event: InputEvent) -> void:
 			chase_cam = not chase_cam
 		KEY_F5:
 			_change_track()
-		KEY_F6:
-			nlu_mode = "laya" if nlu_mode == "rule" else "rule"
+		KEY_F6:  # Laya 服務啟動失敗時再試一次
 			_nlu_status = ""
-			if nlu_mode == "laya":
-				nlu.ensure_server()
+			nlu.ensure_server()
 		KEY_F11:
 			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -307,7 +300,7 @@ func _on_voice(wav: PackedByteArray) -> void:
 		if text.strip_edges().is_empty():
 			parse_label.text = "🎙 沒聽到，再說一次"
 			return
-		_submit(text, false, {"asr_ms": info.get("ms", 0), "rtt_ms": info.get("rtt", 0), "raw": info.get("raw", ""),
+		_submit(text, {"asr_ms": info.get("ms", 0), "rtt_ms": info.get("rtt", 0), "raw": info.get("raw", ""),
 			"wav": path}))
 
 ## 按住 V 說話。輸入框裡已經有字（正在打字）時 V 就是打字。回傳 true = 這個按鍵已經處理掉了。
@@ -331,44 +324,44 @@ func _push_to_talk(event: InputEvent) -> bool:
 
 
 ## voice = 語音輸入的資訊（辨識時間、模型原始輸出），打字就是空的。
-func _submit(text: String, by_demo := false, voice_info := {}) -> void:
+func _submit(text: String, voice_info := {}) -> void:
 	text = text.strip_edges()
 	if text.is_empty():
 		return
 	var context := _gold_context()  # 說出口的當下（模型回覆前）
-	# 車手在等回答：規則版先試著當成簡短回答；Laya 版把問題一起送給模型判斷
-	var asked: String = driver.question["slot"] if driver.asking() and not by_demo else ""
-	var rule := NoteParser.parse_with_question(text, asked, driver.question_note() if not asked.is_empty() else null)
+	# 車手在等回答：把問題一起送給模型，由模型判斷這句是回答還是新的指令
+	var asked: String = driver.question["slot"] if driver.asking() else ""
 	context["asked"] = asked
 	var history := driver.history_for_nlu()  # 之前講過、還沒做完的指令：「不要向右急轉了」要知道是哪一條
 	context["history"] = history
 	if not voice_info.is_empty():
 		context["voice"] = voice_info
-	if nlu_mode != "laya" or by_demo:
-		_apply(text, rule, "rule", context, {})
-		return
 	parse_label.text = "「%s」→ 車手想一下…" % text
 	nlu.parse(text, func(ok: bool, acts: Array, info: Dictionary) -> void:
 		if not is_inside_tree():
 			return
 		if ok:
 			_nlu_status = "Laya %d ms" % info["ms"]
-			_apply(text, acts, "laya", context, info, rule)
+			_apply(text, acts, "laya", context, info)
 		else:
-			_nlu_status = "%s → 改用規則" % info.get("error", "失敗")
-			_apply(text, rule, "rule_fallback", context, info), asked, history)
+			_nlu_status = str(info.get("error", "失敗"))
+			parse_label.text = "「%s」沒送出：%s" % [text, _nlu_status]
+			if voice_info.is_empty() and input_box.text.is_empty():
+				input_box.text = text  # 打的字放回去，服務好了再按 Enter
+				input_box.caret_column = text.length()
+			_write_log({"kind": "input_failed", "text": text, "error": _nlu_status, "context": context}), asked, history)
 
 
-func _apply(text: String, actions: Array, parser: String, context: Dictionary, info: Dictionary, rule := []) -> void:
+## parser：laya（玩家說的，模型解析）／demo（自動領航員直接給的指令）
+func _apply(text: String, actions: Array, parser: String, context: Dictionary, info: Dictionary) -> void:
 	driver.apply(actions)
-	var tag: String = {"laya": "［Laya］", "rule_fallback": "［規則・備援］"}.get(parser, "")
+	var tag: String = {"laya": "［Laya］", "demo": "示範領航："}.get(parser, "")
 	if context.has("voice"):
 		tag = "🎙" + tag
-	parse_label.text = "%s「%s」→ %s" % [tag, text, NoteParser.describe(actions)]
+	parse_label.text = "%s「%s」→ %s" % [tag, text, PaceNote.describe_actions(actions)]
 	var entry := {"kind": "input", "text": text, "parser": parser, "actions": actions.map(driver._action_dict),
 		"context": context}
-	if parser != "rule":
-		entry["rule_actions"] = (rule if not rule.is_empty() else actions).map(driver._action_dict)
+	if parser == "laya":
 		entry["nlu"] = info
 	_write_log(entry)
 
@@ -585,7 +578,7 @@ func _build_rally_hud() -> void:
 	input_box.text_submitted.connect(_on_input_submitted)
 	hb.add_child(input_box)
 	var help := Label.new()
-	help.text = "F1 示範｜F2 重來｜F3 除錯｜F4 鏡頭｜F5 換賽道｜F6 解析器｜F11 全螢幕｜Esc 離開"
+	help.text = "F1 示範｜F2 重來｜F3 除錯｜F4 鏡頭｜F5 換賽道｜F6 重啟 Laya｜F11 全螢幕｜Esc 離開"
 	help.add_theme_font_size_override("font_size", 14)
 	help.modulate = Color(1, 1, 1, 0.7)
 	hb.add_child(help)
@@ -631,13 +624,11 @@ func _update_hud() -> void:
 	info += "\n賽道 %s" % ("手工" if track_seed < 0 else "#%d" % track_seed)
 	if demo:
 		info += "\n示範模式（F1 關閉）"
-	info += "\n解析：%s（F6 切換）" % ("Laya 模型" if nlu_mode == "laya" else "規則")
-	if nlu_mode == "laya":
-		var st := nlu.status_text()
-		if not st.is_empty():
-			info += "\n" + st
-		elif not _nlu_status.is_empty():
-			info += "\n" + _nlu_status
+	var st := nlu.status_text()
+	if not st.is_empty():
+		info += "\n" + st
+	elif not _nlu_status.is_empty():
+		info += "\n" + _nlu_status
 	if nlu.busy():
 		info += "\n🤔 模型解析中…"
 	if show_debug:
@@ -820,11 +811,6 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 static func _run_cli(args: Dictionary) -> bool:
 	if args.has("bench"):
 		RallyBench.run(args)
-	elif args.has("parsetest"):
-		if args.has("parsefile"):
-			RallyBench.parse_file(str(args["parsefile"]), str(args.get("parseout", "user://parsed.jsonl")))
-		else:
-			RallyBench.parse_test()
 	elif args.has("trackinfo"):
 		var t := Track.generate(int(args["seed"])) if args.has("seed") else Track.new()
 		if args.has("seed"):

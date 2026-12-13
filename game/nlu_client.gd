@@ -1,12 +1,12 @@
 class_name NluClient
 extends Node
 ## 把玩家的話送到本機 NLU 服務（nlu/server.py，Laya 編碼器分類模型），拿回 actions。
-## 服務沒開、逾時或回傳壞掉時回報失敗，由呼叫端改用規則解析器。
+## 服務沒開、逾時或回傳壞掉時回報失敗（這句就不算）。
 ## ensure_server()：服務沒開就在背景自動啟動（nix-shell + python nlu/server.py，載入約 20 秒），
 ## 服務帶著遊戲的 PID，遊戲結束它也跟著結束。輸出寫到 data/nlu_server.log。
 ##
 ## 用法：client.parse(text, func(ok: bool, actions: Array, info: Dictionary): ...)
-##   actions 和 NoteParser.parse() 同格式（note 已轉成 PaceNote）；info 有 ms、clauses、error。
+##   actions：[{type: note|cmd|fix|chat|ask|answer, ...}]（note 已轉成 PaceNote）；info 有 ms、clauses、error。
 ## 語音：client.asr(wav_bytes, func(ok: bool, text: String, info: Dictionary): ...)（按住 V 說話）
 
 const TIMEOUT_MS := 1500  ## 真實時間（不受子彈時間影響）
@@ -70,9 +70,9 @@ func status_text() -> String:
 		Server.CHECKING:
 			return "檢查 NLU 服務…"
 		Server.STARTING:
-			return "⏳ Laya 載入中 %d 秒（先用規則）" % ((Time.get_ticks_msec() - _start_ms) / 1000)
+			return "⏳ Laya 載入中 %d 秒（好了才能下指令）" % ((Time.get_ticks_msec() - _start_ms) / 1000)
 		Server.FAILED:
-			return "Laya 啟動失敗：%s（用規則；F6 再試）" % server_error
+			return "Laya 啟動失敗：%s（F6 再試）" % server_error
 	return ""
 
 

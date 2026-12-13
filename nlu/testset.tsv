@@ -1,4 +1,5 @@
 # 人寫的評測句（不拿來訓練）。格式：句子<TAB>標準答案（DSL，見 nlu/dsl.py）
+# v7：「往左／向左」改成轉向（打方向盤），「立刻往左」的標準答案從 lane L 3 改成 turn L ?（設計改變，不是照錯誤改）。
 100後右90	turn R 90 @100
 一百五後左四五	turn L 45 @150
 兩百公尺後右轉直角	turn R 90 @200
@@ -67,7 +68,7 @@
 先煞車再右轉九十	cmd brake_hard; turn R 90 @-
 一百後右九十 接著左四十五 再接右六十	turn R 90 @100; turn L 45 +0; turn R 60 +0
 慢一點然後右90	cmd slow; turn R 90 @-
-立刻往左	lane L 3 @0
+立刻往左	turn L ? @0
 現在靠右	lane R 3 @0
 左邊一點	lane L 1.5 @0
 三百米左邊直角收緊	turn L 90 @300 tightens

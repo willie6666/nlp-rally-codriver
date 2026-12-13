@@ -1,17 +1,13 @@
-"""評測：規則解析器（Godot 的 NoteParser）vs Laya，整句指令完全正確的比例。
+"""評測：Laya 整句指令完全正確的比例（可以拿兩個版本比較）。
 
 用法：nix-shell --run "python nlu/eval.py"                       人寫的 nlu/testset.tsv
       nix-shell --run "python nlu/eval.py --synthetic data/nlu/dev_utt.jsonl"
-      加 --ckpt nlu/ckpt_v2 換模型、--show 印出所有錯的句子
-
-規則解析器的結果用 Godot headless 批次跑（--parsetest --parsefile）。
+      加 --ckpt nlu/ckpt_v2 換模型、--vs nlu/ckpt_v6 多一欄舊版本、--show 印出所有錯的句子
 """
 
 import argparse
 import json
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,16 +32,6 @@ def load_jsonl(path):
     return [(d["text"], d["gold"], d.get("asked"), d.get("history", [])) for d in map(json.loads, open(path))]
 
 
-def rule_parse(cases):
-    with tempfile.TemporaryDirectory() as td:
-        inp, out = Path(td) / "in.txt", Path(td) / "out.jsonl"
-        inp.write_text("".join(f"{t}\t{a or ''}\n" for t, _, a, _ in cases))
-        subprocess.run(["godot", "--headless", "--path", str(ROOT), "--", "--parsetest",
-                        "--parsefile", str(inp), "--parseout", str(out)],
-                       check=True, capture_output=True)
-        return [d["actions"] for d in map(json.loads, out.read_text().splitlines())]
-
-
 def kind_of(gold):
     kinds = {x["note"]["kind"] if x["type"] == "note" else x["type"] for x in gold}
     if len(kinds) == 1 and "fix" in kinds:
@@ -61,41 +47,38 @@ def main():
     ap.add_argument("--synthetic")
     ap.add_argument("--tsv", default=str(ROOT / "nlu/testset.tsv"), help="人寫的評測句（預設 testset.tsv；難的：testset_hard.tsv）")
     ap.add_argument("--ckpt", default=DEFAULT_CKPT)
+    ap.add_argument("--vs", help="另一個版本（例如 nlu/ckpt_v6），多一欄比較")
     ap.add_argument("--show", action="store_true")
     args = ap.parse_args()
     cases = load_jsonl(args.synthetic) if args.synthetic else load_tsv(args.tsv)
-    rule = rule_parse(cases)
-    model = LayaNLU(args.ckpt)
-    laya_out = [model.parse(t, a, h) for t, _, a, h in cases]
-
+    names = [Path(args.vs).name, Path(args.ckpt).name] if args.vs else [Path(args.ckpt).name]
+    outs = []
+    for ck in ([args.vs] if args.vs else []) + [args.ckpt]:
+        model = LayaNLU(ck)
+        outs.append([model.parse(t, a, h) for t, _, a, h in cases])
+        del model
     by_kind = {}
-    ms = []
     wrong = []
-    for (text, gold, asked, hist), r, l in zip(cases, rule, laya_out):
+    for i, (text, gold, asked, hist) in enumerate(cases):
         g = schema.canon(gold)
-        ok_r = schema.canon(r) == g
-        ok_l = schema.canon(l["actions"]) == g
-        ms.append(l["ms"])
-        k = kind_of(gold)
-        s = by_kind.setdefault(k, [0, 0, 0])
+        oks = [schema.canon(o[i]["actions"]) == g for o in outs]
+        s = by_kind.setdefault(kind_of(gold), [0] + [0] * len(outs))
         s[0] += 1
-        s[1] += ok_r
-        s[2] += ok_l
-        if not ok_l or not ok_r:
+        for j, ok in enumerate(oks):
+            s[j + 1] += ok
+        if not all(oks):
             ctx = (f"（車手問 {asked}）" if asked else "") + (f"（之前：{schema.history_text(hist)}）" if hist else "")
-            wrong.append((text + ctx, dsl.show(gold), dsl.show(r) if not ok_r else "✓", dsl.show(l["actions"]) if not ok_l else "✓"))
-
+            wrong.append([text + ctx, dsl.show(gold)] + [("✓" if ok else dsl.show(o[i]["actions"])) for o, ok in zip(outs, oks)])
     n = len(cases)
-    tot_r = sum(v[1] for v in by_kind.values())
-    tot_l = sum(v[2] for v in by_kind.values())
-    print(f"| 類型 | 句數 | 規則 | Laya |\n|---|---|---|---|")
-    for k, (c, r, l) in sorted(by_kind.items(), key=lambda kv: -kv[1][0]):
-        print(f"| {k} | {c} | {r / c:.0%} | {l / c:.0%} |")
-    print(f"| **全部** | {n} | **{tot_r / n:.1%}** | **{tot_l / n:.1%}** |")
-    ms.sort()
-    print(f"\nLaya 延遲（{model.device}）：中位數 {ms[len(ms) // 2]} ms，最慢 {ms[-1]} ms")
+    print("| 類型 | 句數 | " + " | ".join(names) + " |\n|---|---|" + "---|" * len(names))
+    for k, v in sorted(by_kind.items(), key=lambda kv: -kv[1][0]):
+        print(f"| {k} | {v[0]} | " + " | ".join(f"{x / v[0]:.0%}" for x in v[1:]) + " |")
+    tots = [sum(v[j + 1] for v in by_kind.values()) for j in range(len(outs))]
+    print(f"| **全部** | {n} | " + " | ".join(f"**{t / n:.1%}**" for t in tots) + " |")
+    ms = sorted(o["ms"] for o in outs[-1])
+    print(f"\n{names[-1]} 延遲：中位數 {ms[len(ms) // 2]} ms，最慢 {ms[-1]} ms")
     if args.show or not args.synthetic:
-        print("\n錯的句子（標準 / 規則 / Laya，✓ = 對）：")
+        print("\n錯的句子（標準 / " + " / ".join(names) + "，✓ = 對）：")
         for w in wrong:
             print("  " + " ｜ ".join(w))
 

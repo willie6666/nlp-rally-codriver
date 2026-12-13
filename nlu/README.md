@@ -1,6 +1,7 @@
 # NLU：用 Laya（編碼器分類模型）把玩家的話轉成指令
 
-遊戲裡的另一個解析器（F6 切換）。規則解析器（`game/note_parser.gd`）是基準線，也是備援。
+遊戲唯一的解析器。v7 起刪掉了規則解析器（`game/note_parser.gd`，自然語言處理課的作業，語意全部要模型學）；
+下面表格的「規則」欄是刪掉前量的基準線，留著當比較。
 接下來要做什麼見 [PLAN.md](PLAN.md)。
 
 模型：[Laya](https://huggingface.co/convaiinnovations/laya) 的 `multilingual` 版（mmBERT-base 編碼器，322M，Apache-2.0），
@@ -23,7 +24,7 @@
       怎麼轉（沒講／慢慢、輕輕 = gentle／快速、用力、重 = sharp）
       修正或改掉的是清單裡哪一條（1 = 最近；「不要向右急轉好了」→ 清單裡那條右 90）
       每個數字各一題：距離／角度／平移公尺／其他
-  └ schema.assemble()：組回 actions（和 NoteParser 同格式）
+  └ schema.assemble()：組回 actions（遊戲端 Driver.apply() 吃的格式）
       沒數字的時機：現在 = 0、前面 = 50 m、等一下 = 100 m（有數字就用數字）
       轉彎或平移的方向信心 < 0.6 或沒講方向 → 路書的 dir = 0，車手回問「左還是右？」
       回答車手 → {"type": "answer", dir?, dist?}；「不是，改成左45」的「不是」併進取代
@@ -38,18 +39,23 @@
 
 ## 結果
 
-整句完全正確的比例（`python nlu/eval.py`）。規則 = `note_parser.gd`。
+整句完全正確的比例（`python nlu/eval.py`；`--vs nlu/ckpt_v6` 多一欄比較）。規則 = 刪掉前的 `note_parser.gd`。
 
-| 評測句 | 句數 | 規則 | Laya v1 | Laya v2 | Laya v3 | Laya v5 | Laya v6 |
-|---|---|---|---|---|---|---|---|
-| 人寫・之前的指令（`testset_hist.tsv`，寫產生器前寫的） | 26 | 11.5% | – | – | – | 84.6% | **92.3%** |
-| 人寫・怎麼轉（`testset_manner.tsv`，寫產生器前寫的） | 26 | 15.4% | – | – | – | **92.3%** | 88.5% |
-| 人寫・v4 修正（`testset_v4.tsv`，改產生器前寫的） | 49 | 59.2% | – | – | – | 93.9% → 95.9%*** | **98.0%** |
-| 人寫・v3 新功能（`testset_v3.tsv`） | 43 | 79.1% | – | – | 100% | 100% | 100% |
-| 人寫（`testset.tsv`） | 105 | 91.4% | – | 98.1% | 98.1% | 98.1% | 98.1% |
-| 人寫・困難（`testset_hard.tsv`） | 40 | 52.5% | 67.5% | 87.5%* | 82.5% | 90.0%† | 90.0%† |
-| 人寫・困難 2（`testset_hard2.tsv`） | 30 | 60.0% | 66.7% | 90.0%** | 83.3% | **93.3%**† | 90.0%† |
-| 合成（v5：`dev_v5_utt`；v6：`dev_v6_utt`，沒有矛盾的新產生器） | 500 | 47.6–47.8% | – | – | – | 96.6% / 98.2% | 98.0% |
+| 評測句 | 句數 | 規則 | Laya v1 | Laya v2 | Laya v3 | Laya v5 | Laya v6 | Laya v7 |
+|---|---|---|---|---|---|---|---|---|
+| 人寫・向左一點點／角度在前（`testset_nudge.tsv`，改產生器前寫的） | 26 | 26.9% | – | – | – | – | 34.6%‡ | **96.2%** |
+| 人寫・轉彎中說「好／夠了」（`testset_enough.tsv`，改產生器前寫的） | 13 | 61.5% | – | – | – | – | 23.1% | **69.2%** |
+| 人寫・之前的指令（`testset_hist.tsv`，寫產生器前寫的） | 26 | 11.5% | – | – | – | 84.6% | **92.3%** | 84.6% |
+| 人寫・怎麼轉（`testset_manner.tsv`，寫產生器前寫的） | 26 | 15.4% | – | – | – | 92.3% | 88.5% | **96.2%** |
+| 人寫・v4 修正（`testset_v4.tsv`，改產生器前寫的） | 49 | 59.2% | – | – | – | 93.9% → 95.9%*** | **98.0%** | 95.9% |
+| 人寫・v3 新功能（`testset_v3.tsv`） | 43 | 79.1% | – | – | 100% | 100% | 100% | 97.7% |
+| 人寫（`testset.tsv`） | 105 | 91.4% | – | 98.1% | 98.1% | 98.1% | 98.1% | 97.1%§ |
+| 人寫・困難（`testset_hard.tsv`） | 40 | 52.5% | 67.5% | 87.5%* | 82.5% | 90.0%† | 90.0%† | 85.0% |
+| 人寫・困難 2（`testset_hard2.tsv`） | 30 | 60.0% | 66.7% | 90.0%** | 83.3% | **93.3%**† | 90.0%† | 90.0% |
+| 合成（v5：`dev_v5_utt`；v6：`dev_v6_utt`；v7：`dev_v7_utt`） | 500／1500 | 47.6–47.8% | – | – | – | 96.6% / 98.2% | 98.0% | 98.7% |
+
+‡ v7 加了題目選項（角度詞「一點點 = 10 度」），v6 用新題目重算；v6 在其他評測集上也因此差 ±1 句。
+§ v7 起「立刻往左」= 打方向盤（轉向），不是平移；標準答案跟著改（設計改變，不是照錯誤改）。
 
 只看**沒在訓練資料裡一字不差出現過的句子**：v4 修正 29/32（90.6%）、之前的指令 17/21（81.0%）、怎麼轉 23/25（92.0%）。
 （「不要向右急轉好了」「稍微靠右」這類短句，產生器自己也會組出來。）
@@ -85,6 +91,20 @@
   - 「左轉四十五 慢慢的」多了一個減速：產生器把「慢慢的」同時放進減速和怎麼轉，是資料的錯
   - 「轉太兇了」
 
+**v7**（轉向邏輯改成像打方向盤＋語音辨識雜訊；規則解析器刪掉）：
+- 遊戲端：「向左」沒講角度 → 馬上往左轉 20 度就停，「好／夠了」停在那裡、「多一點」再加；
+  「向左一點點」→ 車頭擺 10 度；平移只有「靠／移／閃／車身」。
+- 產生器：「向左一點點」類（角度詞 10）、角度放前面（「五十度向左」）、轉彎中的「好／夠了／OK」= 打直
+  （沒在轉的時候「好／OK」還是閒聊，要看「之前的指令」裡有沒有「正在做」）、
+  語音辨識雜訊（真人錄音裡的錯：「七十後」→「七十號」、「往左」→「網左／上左」、「向左」→「像左」，12% 的句子）。
+- 從 v6 挑難題：1.4 萬句裡 1520 句難（10.9%）＋ 2000 句舊題，3.1 萬題、2 輪（挑題約 15 分鐘＋訓練約 30 分鐘）。
+- 結果：新說法 34.6% → 96.2%、「好／夠了」23.1% → 69.2%；舊的評測集大多掉 1–2 句：
+  - 「晚一點才轉」「那個左轉晚一點再轉」→ 早一點（v6 對）
+  - 之前的指令挑錯條（#2／#3 變成 #1），之前的指令 92.3% → 84.6%
+  - 沒在轉時「好／OK／好喔」也當成打直（遊戲裡無害：車手會說「現在沒在轉啊」），「哇差點撞到」→ 打直
+- 語音辨識：詞彙提示加回來（32 句真人錄音少錯 5 句），但沒講話時會把整串詞彙唸出來 →
+  先用音量擋（最大聲的 30 ms 要比背景大 5 倍），再擋「頓號連著 3 個以上提示詞」的輸出。1.7B 沒有比較好。
+
 **v6**（整理資料）：
 - 產生器修掉 12 組「同一段話、不同答案」的矛盾（靠邊／讓一下的平移量、「慢慢的」、單一個「右」…），
   `gen.py` 每次產生都會檢查矛盾（`--strict` 有矛盾就失敗）。
@@ -110,12 +130,12 @@
 | `schema.py` | 題目與選項、組回 actions、比較用的 `canon()` |
 | `dsl.py` | 短指令文字（`turn L 90 @100; turn R 45 +0`）↔ actions，寫標準答案用 |
 | `gen.py` | 合成訓練資料：先決定答案再寫成各種說法；切句對不上的丟掉（比例會印出來） |
-| `nlu.py` | `LayaNLU.parse(text, asked=None)` |
+| `nlu.py` | `LayaNLU.parse(text, asked=None, history=None)`；預設 `ckpt_v7` |
 | `server.py` | 本機 HTTP 服務，遊戲呼叫它（`POST /parse {"text": ..., "asked": null／"dir"／"dist", "history": [...]}`） |
 | `asr.py` | 語音辨識：Qwen3-ASR-0.6B（transformers 內建的 `-hf` 版）＋ OpenCC 簡轉台灣繁體；server 的 `POST /asr {"wav_b64": ...}` 用它（`--no-asr` 不載入）。單獨跑：`python nlu/asr.py a.wav` |
 | `mine.py` | 挑難題：產生一大批句子，只留目前模型答錯或沒把握的，加一些隨機舊題 |
 | `train_fast.py` | 微調（每段只訓練有關的題目、可以只跑 1 輪）；`laya-train` 也可以用 |
-| `eval.py` | 規則 vs Laya 的整句正確率（規則那邊用 Godot headless 批次解析） |
+| `eval.py` | Laya 的整句正確率（`--vs` 和另一個版本比） |
 | `testset*.tsv` | 人寫的評測句（不拿來訓練）；第三欄 = 車手剛問了什麼，第四欄 = 之前的指令（DSL） |
 | `PLAN.md` | 已決定的事、接下來要做的 |
 
@@ -129,22 +149,23 @@ uv pip install "laya[serve]==0.6.0" soundfile soxr opencc   # 後三個是語音
 python nlu/gen.py --n 11000 --seed 41 --out data/nlu/train_v5.jsonl --utterances data/nlu/train_v5_utt.jsonl
 python nlu/gen.py --n 500 --seed 42 --out data/nlu/dev_v5.jsonl --utterances data/nlu/dev_v5_utt.jsonl
 python nlu/train_fast.py --data data/nlu/train_v5.jsonl --base nlu/ckpt_v3 --out nlu/ckpt_v5 --epochs 1 --checkpointing
-# v6：從 v5 挑難題再訓練（挑題約 21 分鐘、訓練約 30 分鐘）
+# v6：從 v5 挑難題再訓練（挑題約 21 分鐘、訓練約 30 分鐘）；v7 一樣，換成 --ckpt nlu/ckpt_v6 --pool 14000 --seed 61
 python nlu/mine.py --ckpt nlu/ckpt_v5 --pool 20000 --seed 51 --replay 2000 --out data/nlu/train_v6.jsonl --hard-out data/nlu/hard_v6.jsonl
 python nlu/train_fast.py --data data/nlu/train_v6.jsonl --base nlu/ckpt_v5 --out nlu/ckpt_v6 --epochs 2 --checkpointing
 # 從頭訓練：--base $(ls -d ~/.cache/huggingface/hub/models--convaiinnovations--laya/snapshots/*/multilingual)
 
 # 評測
 python nlu/eval.py                                    # testset.tsv
+python nlu/eval.py --tsv nlu/testset_nudge.tsv --vs nlu/ckpt_v6 --show   # 和 v6 比
 python nlu/eval.py --tsv nlu/testset_hist.tsv --show
 python nlu/eval.py --synthetic data/nlu/dev_v5_utt.jsonl --show
 
-# 遊戲按 F6 會自己啟動服務（帶 --parent-pid，遊戲結束就結束）；想讓它一直開著就手動開：
+# 遊戲會自己啟動服務（帶 --parent-pid，遊戲結束就結束）；想讓它一直開著就手動開：
 python nlu/server.py
 ```
 
 基底模型第一次用時會從 Hugging Face 下載到 `~/.cache/huggingface`（`laya.load` 時也會）。
 `nlu/ckpt_*/`（每個約 1.3 GB）和 `data/nlu/` 不進 git，照上面的指令可以重新產生。
 
-遊戲裡送出後子彈時間會維持到模型回覆（最多 1.5 秒），服務沒開或逾時就改用規則解析器，右上角會顯示原因。
-遊玩紀錄（`data/rally_*.jsonl`）每句存兩種解析器的結果、各題答案與信心、延遲，之後拿來補訓練資料。
+遊戲裡送出後子彈時間會維持到模型回覆（最多 1.5 秒），服務沒開或逾時這句就不算，右上角會顯示原因。
+遊玩紀錄（`data/rally_*.jsonl`）每句存模型的結果、各題答案與信心、延遲（語音另外存辨識結果和 `data/voice/` 的錄音），之後拿來補訓練資料。
