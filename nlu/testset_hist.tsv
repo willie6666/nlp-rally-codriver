@@ -1,0 +1,28 @@
+# 「之前的指令」保留評測句：在寫產生器的這部分之前寫的，之後不照錯誤改資料。
+# 欄位：句子、標準答案、車手剛問（空白 = 沒問）、之前的指令（DSL，舊 → 新，@N = 還有 N m，@0 = 正在做）。#k = 清單第 k 條（1 = 最近）。
+不要向右急轉好了	fix cancel #2		turn R 90 @120; lane L 3 @40
+不要向右急轉好了	fix cancel		lane L 3 @40; turn R 90 @120
+不要向右急轉好了	fix cancel		
+左邊那個彎取消	fix cancel #2		turn L 45 @150; turn R 60 @60
+超車那個不用了	fix cancel #3		pass R @200; turn L 90 @100; lane R 3 @30
+靠右的不要了	fix cancel #2		lane R 3 @80; turn L 60 @50
+右90那個晚一點	fix later #2		turn R 90 @100; turn L 45 @60
+左轉那個多轉一點	fix tighter #2		turn L 60 @120; turn R 30 @40
+髮夾彎早一點	fix earlier #2		turn R 180 @200; turn L 45 @50
+右邊那個急彎是左邊啦	fix flip #2		turn R 90 @150; turn R 30 @50
+剛剛那個不要	fix cancel		turn R 90 @150; turn L 30 @50
+上上個取消	fix cancel #2		turn R 90 @150; turn L 30 @50
+把左45改成右45	turn R 45 @- replace #2		turn L 45 @150; lane R 3 @20
+右急彎改成右緩彎	turn R 45 @- replace #2		turn R 90 @150; turn L 60 @50
+靠左那邊再多一點	fix tighter #2		lane L 3 @90; turn R 45 @40
+不要轉右了	fix cancel #2		turn R 90 @120; lane L 3 @20
+向右急轉那個不要了	fix cancel		turn L 45 @200; turn R 90 @60
+那個左轉晚一點再轉	fix later #2		turn L 90 @150; pass R @30
+右轉少轉一點	fix looser #2		turn R 90 @150; turn L 90 @60
+從左超車的取消	fix cancel #2		pass L @100; turn R 45 @40
+多一點	fix tighter		turn R 90 @150; turn L 45 @60
+正在轉的那個不要了	fix cancel #2		turn L 90 @0; turn R 45 @80
+左邊緩彎遠一點	fix later #3		turn L 45 @250; turn R 90 @150; turn L 90 @60
+右急彎不要 然後靠左	fix cancel #2; lane L 3 @0		turn R 90 @150; turn L 30 @60
+右轉	turn R ? @-		turn R 90 @150; turn L 30 @60
+等一下左急彎	turn L 90 @100		turn R 90 @150
