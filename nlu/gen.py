@@ -129,7 +129,7 @@ def maybe_replace(text, lab, first):
 
 
 def blank():
-    return {"kind": "chat", "dir": "none", "angle_word": "none", "lane_size": "normal",
+    return {"kind": "chat", "dir": "none", "angle_word": "none", "lane_size": "normal", "lane_hold": "stay",
             "mod": "none", "fix": "none", "fix_size": "normal", "when": "none", "edit": "new", "target": "1",
             "manner": "none"}
 
@@ -175,6 +175,7 @@ def rand_hist():
             n["angle_given"] = R.random() < 0.9
         elif k == "lane":
             n["amount"] = R.choice([1.5, 3.0, 3.0, 5.0, 2.0])
+            n["temp"] = R.random() < 0.25
         hist.append(n)
     # 最近的在後面；離車子越近的通常越早講，大致照距離排（不強求）
     return hist
@@ -316,6 +317,24 @@ def c_corner(first):
     return text, lab, slots
 
 
+TEMP_BACK = ["再回來", "就回來", "再回原車道", "再回去", "等等再回來", "過了再回來", "等一下就回來",
+             "一會兒再回來", "一陣子就回來", "一段就回來", "等等回原位", "再回中間", "待會回來", "一下子就回來"]
+STAY_WORDS = [("一直", ""), ("", "就好"), ("", "不用回來"), ("", "不要回來"), ("", "就待著"), ("一直", "不要回來"),
+              ("", "就一直靠著")]
+
+
+def temp_lane(text, lab, slots):
+    """「暫時靠左」「先靠右再回來」：平移過去、開一段自己回來（lane_hold = temp）。"""
+    lab["lane_hold"] = "temp"
+    r = R.random()
+    if r < 0.45:
+        return R.choice(["暫時", "暫時", "短暫", "暫時先", "先暫時", "臨時"]) + text
+    back = R.choice(TEMP_BACK)
+    if back.startswith("一陣子") or back.startswith("一段"):
+        slots.append((1, "other"))  # pre.py 會把「一陣子」的「一」讀成數字
+    return (R.choice(["先", "先", ""]) + text + back) if r < 0.9 else ("暫時" + text + back)
+
+
 def c_lane(first):
     lab = blank()
     lab["kind"] = "lane"
@@ -335,6 +354,8 @@ def c_lane(first):
                       f"躲{s}邊", f"{s}邊走", f"走{s}邊", f"靠{s}邊開", f"偏{s}邊開", f"往{s}邊挪",
                       f"挪{s}邊一點", f"閃{s}邊一點"])
         lab["lane_size"] = "small" if v.endswith("一點") else "normal"
+        if R.random() < 0.12:
+            v = temp_lane(v, lab, slots)
         return v, lab, slots
     pre_txt = ""
     if R.random() < 0.35:
@@ -362,11 +383,19 @@ def c_lane(first):
     if tail == "" and R.random() < 0.15:  # 「稍微靠右」
         lab["lane_size"] = "small"
         verb = R.choice(["稍微", "稍稍", "微微"]) + verb
-    text = pre_txt + manner_text(lab, 0.15) + verb + tail
+    core = manner_text(lab, 0.15) + verb + tail
+    r = R.random()
+    if r < 0.16:
+        core = temp_lane(core, lab, slots)
+    elif r < 0.21:  # 「一直靠右」「靠左就好」「靠右不用回來」：待在那邊
+        a, b = R.choice(STAY_WORDS)
+        core = a + core + b
+    text = pre_txt + core
     # 「左左左」「右！」
     if not slots and R.random() < 0.12:
         text = R.choice([s * 2, s * 3, s + "邊", s * 2 + "邊"])  # 單一個「右」是轉彎
         lab["lane_size"] = "small"
+        lab["lane_hold"] = "stay"
         lab["manner"] = "none"
         lab["when"] = "none"
         return text, lab, slots
@@ -483,6 +512,9 @@ def c_fix(first):
                         "打直打直", "回正回正", "先打直", "車頭擺正", "別轉了打直"], []),
         ("clear", ["不要轉了", "改直走", "全部取消", "都取消", "通通不要", "全部不要了", "剛剛的全部取消",
                    "直走就好", "全部作廢", "剛剛說的都不算", "都不要轉"], []),
+        ("back", ["回來", "回去", "回原車道", "回原本的車道", "回中間", "可以回來了", "回來吧", "回原位",
+                  "回到原本的位置", "回本來那邊", "靠回來", "移回來", "回原來的線", "回來了", "好回來",
+                  "可以回去了", "回到中間", "回車道"], []),
     ])
     if f in COMPLAINT and R.random() < 0.35:
         words = [complaint(f)]
@@ -687,6 +719,14 @@ def _utterance(asked=None):
         if i == 0 and fn is c_dist:
             continue
         parts.append(fn(i == 0))
+    # 「先往左靠，等等再回來」：第二段補充「暫時」（kind = mod，lane_hold = temp）
+    if parts and parts[-1][1]["kind"] == "lane" and parts[-1][1]["lane_hold"] == "stay" and R.random() < 0.15:
+        back = R.choice(["等等再回來", "過了再回來", "等一下回來", "待會回來", "再回來", "過去再回原車道",
+                         "一會兒就回來", "等下再回去", "過了就回來"])
+        t0, l0, s0 = parts[-1]
+        if R.random() < 0.5 and not t0.startswith("先"):
+            parts[-1] = ("先" + t0, l0, s0)
+        parts.append((back, dict(blank(), kind="mod", lane_hold="temp"), []))
     if _turning():  # 正在轉的時候，閒聊的「好／OK」= 停在這個角度
         parts = [(t, dict(blank(), kind="fix", fix="straighten"), sl) if lab["kind"] == "chat" and t in ENOUGH_CHAT
                  else (t, lab, sl) for t, lab, sl in parts]

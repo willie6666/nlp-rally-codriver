@@ -2,7 +2,8 @@ class_name PaceNote
 extends RefCounted
 ## 一條路書（駕駛指令）。車手完全照字面執行，不看路。
 ##   corner：「100後右90」= 再開 100 m，開始往右轉 90 度（轉彎半徑依角度，見 radius()）
-##   lane  ：「靠左」「50後靠右2公尺」= 平移車線（預設 3 m）
+##   lane  ：「靠左」「50後靠右2公尺」= 平移車線（預設 3 m），移過去就待在那邊；
+##           temp（「暫時靠左」「先靠右再回來」）= 移過去開 Driver.TEMP_HOLD 公尺再自己回來
 ##   pass  ：「從左超車」= 往左平移 4 m 超過前車，超過後回來
 ## dir：1 = 左、-1 = 右（與 Track 相同）。
 ## dist：從講的當下車子的位置量；同一句話裡的第二條以後，從上一條做完的地方量（after_prev）。
@@ -25,6 +26,7 @@ const PASS_SHIFT := 4.0  ## 超車時平移的距離
 
 var kind := "corner"  ## corner／lane／pass／straight
 var amount := 0.0  ## lane：平移幾公尺
+var temp := false  ## lane：暫時平移，開一段自己回來
 var after_prev := false  ## dist 從同一句話的上一條做完的地方算
 var replace := false  ## 「改成右40」：取代上一條（沒講距離就沿用上一條的開始點）
 var target := 1  ## replace 時取代哪一條：車手清單裡第幾近講的（1 = 最近）
@@ -125,7 +127,7 @@ func describe(with_dist := true) -> String:
 	if kind == "straight":
 		s = "直線"
 	elif kind == "lane":
-		s = "靠%s %s m" % [side, String.num(snappedf(amount, 0.5))]
+		s = ("暫時" if temp else "") + "靠%s %s m" % [side, String.num(snappedf(amount, 0.5))]
 	elif kind == "pass":
 		s = "從%s超車" % side
 	else:
@@ -148,7 +150,7 @@ func to_dict() -> Dictionary:
 	return {
 		"kind": kind, "dir": dir, "angle": angle, "angle_given": angle_given,
 		"mods": mods.duplicate(), "dist": dist, "amount": amount, "after_prev": after_prev,
-		"replace": replace, "target": target,
+		"replace": replace, "target": target, "temp": temp,
 	}
 
 
@@ -163,6 +165,7 @@ static func from_dict(d: Dictionary) -> PaceNote:
 		p.mods.append(str(m))
 	p.dist = float(d.get("dist", -1.0))
 	p.amount = float(d.get("amount", 0.0))
+	p.temp = bool(d.get("temp", false))
 	p.after_prev = bool(d.get("after_prev", false))
 	p.replace = bool(d.get("replace", false))
 	p.target = maxi(int(d.get("target", 1)), 1)
@@ -173,7 +176,7 @@ static func from_dict(d: Dictionary) -> PaceNote:
 static func describe_actions(actions: Array) -> String:
 	const CMD_ZH := {"brake_hard": "急煞", "stop": "停車", "slow": "減速", "go": "加速",
 		"nudge_left": "往左偏", "nudge_right": "往右偏"}
-	const FIX_ZH := {"straighten": "打直（停掉正在轉的彎）", "clear": "全部取消、直直開", "cancel": "取消上一條", "flip": "上一條左右對調", "tighter": "上一條角度加大", "looser": "上一條角度減小",
+	const FIX_ZH := {"straighten": "打直（停掉正在轉的彎）", "clear": "全部取消、直直開", "back": "回到原本的位置", "cancel": "取消上一條", "flip": "上一條左右對調", "tighter": "上一條角度加大", "looser": "上一條角度減小",
 		"earlier": "上一條提早 15 m", "later": "上一條延後 15 m"}
 	var parts: Array[String] = []
 	for a in actions:

@@ -30,6 +30,7 @@ const FIX_ANGLE := 15  ## 「多一點／少一點」一次加減幾度
 const NOW_DIST := 5.0  ## 距離這麼近（「現在」「1」）就算立刻
 const OPEN_MAX := 90  ## 轉彎沒講角度：一直轉，最多轉這麼多（說「好／回正」停）
 const OPEN_RADIUS := 30.0  ## 沒講角度時打方向盤的半徑（公尺）：夠慢，來得及說「好」
+const TEMP_HOLD := 50.0  ## 「暫時靠左」：移過去之後開這麼遠再回來
 const SETTLE_RATE := 0.06  ## 收方向盤：車子轉動（rad/s）小於這個才算穩，之後照車頭方向直開
 var a_lat_plan := 13.5  ## 轉彎速度 = sqrt(a_lat × 半徑)（前輪抓地約 16.8）
 var a_brake_plan := 11.0
@@ -62,6 +63,7 @@ var _stopped := false
 var _crash_until := -INF
 var _bumps_seen := 0
 var _settle := false  ## 收方向盤中（見 _settle_step）
+var _last_lane := {}  ## 最近做完、沒有回來的平移 {dir, amount}：「回來」用
 
 var speech := ""
 var speech_time := -INF
@@ -85,6 +87,7 @@ func reset() -> void:
 	_bumps_seen = car.bumps
 	_seq = 0
 	_settle = false
+	_last_lane = {}
 	question = {}
 	_rebase_at_car()
 
@@ -344,7 +347,7 @@ func _shape(m: Dictionary) -> void:
 				m["radius"] = maxf(m["radius"], car.speed * car.speed / a_lat_plan)
 			m["len"] = deg_to_rad(note.angle) * m["radius"]
 		"lane", "pass":
-			var amt := note.amount if m["kind"] == "lane" and not m.get("returning", false) else PaceNote.PASS_SHIFT
+			var amt: float = m.get("amt", note.amount if m["kind"] == "lane" else PaceNote.PASS_SHIFT)
 			m["shift"] = amt * m["dir"]
 			m["len"] = _lane_len(amt) * (note.manner_scale() if m["kind"] == "lane" else 1.0)
 			if m["kind"] == "pass" and m["pass_car"] < 0:
@@ -395,6 +398,9 @@ func _command(cmd: String) -> void:
 func _fix(fix: String, target := 1) -> void:
 	if fix == "straighten":
 		_straighten()
+		return
+	if fix == "back":
+		_back()
 		return
 	if fix == "clear":  # 「不要轉了」「改直走」：全部取消，正在做的也停，直直開
 		maneuvers.clear()
@@ -524,9 +530,11 @@ func _maybe_rebase() -> void:
 		var e: float = m["s0"] + m["len"]
 		if s_car >= m["s0"] - 2.0 and s_car < e + 2.0:
 			return  # 正在做
-		if e < s_car - 2.0 and not (m["kind"] == "pass" and not m["returned"]):
+		if e < s_car - 2.0 and not _waits_return(m):
 			done.append(m)
 	for m in done:
+		if m["kind"] == "lane" and not m.get("returning", false) and not m["note"].temp and not m["returned"]:
+			_last_lane = {"dir": m["dir"], "amount": m["note"].amount}  # 「回來」用
 		if m["kind"] == "corner" and not m["note"].exact and (m.get("open", false) or m["note"].angle <= 15):
 			_settle = true  # 打方向盤式的轉彎做完：收方向盤，不拉回算好的線
 	if done.is_empty() and _pi < int(PLAN_LEN * 0.4 / PS):
@@ -635,10 +643,58 @@ func _plan_speed() -> float:
 	return v
 
 
-## 超車：超過對象（對象在車後 6 m）之後，平移回原本的車線。
+## 超車、暫時平移：移過去之後還要自己回來、還沒回來。
+func _waits_return(m: Dictionary) -> bool:
+	return (m["kind"] == "pass" or (m["kind"] == "lane" and m["note"].temp)) and not m["returned"]
+
+
+## 回到原本的位置（m 已經移過去了）。
+func _return(m: Dictionary, say: String) -> void:
+	m["returned"] = true
+	var amt: float = m["note"].amount if m["kind"] == "lane" else PaceNote.PASS_SHIFT
+	var back := {"note": m["note"], "kind": "lane", "dir": -m["dir"], "s0": s_car + 2.0, "amt": amt,
+		"returning": true, "returned": true, "pass_car": -1}
+	_shape(back)
+	maneuvers.append(back)
+	_sort()
+	_dirty = true
+	_say(say)
+
+
+## 「回來」：最近的平移（暫時的、超車、或做完待在旁邊的）回到原本的位置；還沒開始的就不移了。
+func _back() -> void:
+	var best := {}
+	for m in maneuvers:
+		if m["kind"] in ["lane", "pass"] and not m.get("returning", false) and not m["returned"]:
+			if best.is_empty() or m["seq"] > best["seq"]:
+				best = m
+	if not best.is_empty():
+		if best["s0"] > s_car:
+			maneuvers.erase(best)
+			_dirty = true
+			_say("好，不移了")
+		else:
+			_return(best, "好，回來")
+		return
+	if _last_lane.is_empty():
+		_say("現在沒有偏到旁邊啊")
+		return
+	var n := PaceNote.new()
+	n.kind = "lane"
+	n.amount = _last_lane["amount"]
+	var m := {"note": n, "kind": "lane", "dir": _last_lane["dir"], "s0": s_car, "returned": false, "pass_car": -1}
+	_last_lane = {}
+	_return(m, "好，回來")
+
+
+## 超車：超過對象（對象在車後 6 m）之後，平移回原本的車線。暫時平移：移過去開 TEMP_HOLD 再回來。
 func _update_pass() -> void:
 	for m in maneuvers.duplicate():
-		if m["kind"] != "pass" or m["returned"] or s_car < m["s0"] + m["len"]:
+		if not _waits_return(m) or s_car < m["s0"] + m["len"]:
+			continue
+		if m["kind"] == "lane":
+			if s_car >= m["s0"] + m["len"] + TEMP_HOLD:
+				_return(m, "回來了")
 			continue
 		var passed := true
 		if m["pass_car"] >= 0 and m["pass_car"] < others.size():
@@ -647,14 +703,7 @@ func _update_pass() -> void:
 		elif s_car < m["s0"] + m["len"] + 60.0:
 			passed = false  # 沒有對象：平移後開 60 m 再回來
 		if passed:
-			m["returned"] = true
-			var back := {"note": m["note"], "kind": "lane", "dir": -m["dir"], "s0": s_car + 2.0,
-				"returning": true, "returned": true, "pass_car": -1}
-			_shape(back)
-			maneuvers.append(back)
-			_sort()
-			_dirty = true
-			_say("超過了，回來")
+			_return(m, "超過了，回來")
 
 
 # ---------------- 撞車 ----------------
@@ -675,6 +724,7 @@ func _check_crash() -> void:
 		maneuvers.clear()
 		question = {}
 		_settle = false
+		_last_lane = {}
 		_rebase_at_car()
 		_say("放回路上了，重新報吧")
 
@@ -699,7 +749,7 @@ func queue() -> Array:
 			continue
 		var d: float = m["s0"] - s_car
 		var prog := clampf(-d / m["len"], 0.0, 1.0)
-		if prog >= 1.0 and not (m["kind"] == "pass" and not m["returned"]):
+		if prog >= 1.0 and not _waits_return(m):
 			continue
 		out.append({"note": m["note"], "dist": d, "progress": prog})
 	return out

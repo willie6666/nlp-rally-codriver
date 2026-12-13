@@ -104,6 +104,8 @@ def main():
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--device")
     ap.add_argument("--no-asr", action="store_true", help="不載入語音辨識（省 1.5 GB 顯示卡記憶體）")
+    ap.add_argument("--asr-model", default=None,
+                    help="語音辨識模型（預設 Qwen/Qwen3-ASR-0.6B-hf；也可以 MediaTek-Research/Breeze-ASR-25）")
     ap.add_argument("--parent-pid", type=int, help="這個程式結束時服務也跟著結束（遊戲自動啟動時用）")
     args = ap.parse_args()
     if args.parent_pid:
@@ -112,8 +114,8 @@ def main():
     asr, asr_error = None, ""
     if not args.no_asr:
         try:
-            from asr import ASR
-            asr = ASR(device=args.device)
+            from asr import ASR, DEFAULT_MODEL
+            asr = ASR(model_id=args.asr_model or DEFAULT_MODEL, device=args.device)
         except Exception as e:  # 沒裝 opencc／soundfile、下載失敗…：文字解析照常
             asr_error = f"{type(e).__name__}: {e}"
             print("語音辨識載入失敗（文字解析照常）：" + asr_error, flush=True)

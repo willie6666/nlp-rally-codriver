@@ -4,9 +4,10 @@
 數字本身由規則讀（pre.py），模型只挑它的角色，所以不會讀錯數字。
 
 actions 是遊戲端 Driver.apply() 吃的格式（JSON 版），遊戲端用 PaceNote.from_dict 轉回來：
-  {"type": "note", "note": {kind, dir, angle, angle_given, mods, dist, amount, after_prev}}
+  {"type": "note", "note": {kind, dir, angle, angle_given, mods, dist, amount, after_prev, temp}}
+                                           ← temp：暫時平移（「暫時靠左」），開一段自己回來
   {"type": "cmd", "cmd": brake_hard|stop|slow|go}
-  {"type": "fix", "fix": cancel|flip|tighter|looser|earlier|later|straighten|clear}
+  {"type": "fix", "fix": cancel|flip|tighter|looser|earlier|later|straighten|clear|back}
   {"type": "answer", "dir"?, "dist"?}     ← 回答車手剛問的（「右」「現在」「前面」）
   note 的 dir = 0                          ← 方向沒講或模型不確定：車手回問「左還是右？」
   note 的 replace = true                   ← 「改成右40」：取代上一條
@@ -51,6 +52,10 @@ LANE_SIZE = {
     "big": "多一點、很多、大一點",
     "number": "講了幾公尺",
 }
+LANE_HOLD = {
+    "stay": "移過去就待在那邊（沒說要回來）",
+    "temp": "暫時、短暫、先移過去、一陣子、過了再回來：之後自己回到原本的位置",
+}
 MOD = {
     "none": "沒有補充",
     "tightens": "會收緊、越來越急",
@@ -68,6 +73,7 @@ FIX = {
     "later": "上一條延後、遠一點：遠一點、晚一點",
     "straighten": "打直：停掉正在轉的彎、回正；正在轉的時候說「好／夠了／可以了」也是",
     "clear": "全部取消：不要轉了、改直走、都不要了",
+    "back": "平移過去之後回到原本的位置：回來、回去、回原車道、回中間",
 }
 MANNER = {
     "none": "沒講怎麼轉（照平常）",
@@ -115,7 +121,7 @@ def note_text(n):
     if k == "corner":
         t = f"{side}轉 {int(n['angle'])} 度" if n.get("angle_given", True) else f"{side}轉"
     elif k == "lane":
-        t = f"靠{side} {float(n.get('amount', 3.0)):g} 公尺"
+        t = ("暫時" if n.get("temp") else "") + f"靠{side} {float(n.get('amount', 3.0)):g} 公尺"
     elif k == "pass":
         t = f"從{side}邊超車"
     else:
@@ -142,6 +148,7 @@ def questions(clause):
         "dir": _choice("往哪一邊？", DIR),
         "angle_word": _choice("用什麼詞形容彎有多急？", ANGLE_WORD),
         "lane_size": _choice("平移車線時，要移多少？", LANE_SIZE),
+        "lane_hold": _choice("平移車線是移過去就待著，還是暫時、之後要回來？", LANE_HOLD),
         "mod": _choice("有沒有補充說明？", MOD),
         "fix": _choice("如果是修正上一條，是哪一種？", FIX),
         "fix_size": _choice("修正的幅度？", FIX_SIZE),
@@ -161,11 +168,11 @@ def relevant(kind, clause):
     if kind == "corner":
         keys += ["angle_word", "mod", "manner"]
     if kind == "lane":
-        keys += ["lane_size", "manner"]
+        keys += ["lane_size", "lane_hold", "manner"]
     if kind in ("corner", "lane", "pass"):
         keys += ["edit", "target"]
     if kind == "mod":
-        keys += ["mod", "manner"]
+        keys += ["mod", "manner", "lane_hold"]
     if kind == "fix":
         keys += ["fix", "fix_size", "target"]
     keys += [f"n{i}" for i in range(min(len(clause.numbers), MAX_NUMBERS))]
@@ -213,6 +220,8 @@ def assemble(clauses, answers):
             for m in (a["mod"][0], a.get("manner", ("none",))[0]):
                 if last and m != "none" and m not in last["note"]["mods"]:
                     last["note"]["mods"].append(m)
+            if last and last["note"]["kind"] == "lane" and a.get("lane_hold", ("stay",))[0] == "temp":
+                last["note"]["temp"] = True  # 「先往左靠，等等再回來」
         elif kind == "dist":
             if dist is not None:
                 pending_dist = dist
@@ -240,6 +249,7 @@ def assemble(clauses, answers):
             if kind in ("corner", "lane") and a.get("manner", ("none",))[0] != "none":
                 note["mods"].append(a["manner"][0])
             if kind == "lane":
+                note["temp"] = a.get("lane_hold", ("stay",))[0] == "temp"
                 size = a["lane_size"][0]
                 meters = next((float(v) for v, r in roles if r == "meters"), None)
                 if size == "number" and meters is not None:
@@ -304,6 +314,7 @@ def canon(actions):
                     tuple(sorted(n["mods"])) if k == "corner" else (),
                     round(float(n["dist"]), 1), round(float(n["amount"]), 1) if k == "lane" else 0.0,
                     tuple(sorted(n["mods"])) if k == "lane" else (),
+                    bool(n.get("temp", False)) if k == "lane" else False,
                     bool(n["after_prev"]), bool(n.get("replace", False)),
                     int(n.get("target", 1)) if n.get("replace", False) else 1)
         elif x["type"] == "cmd":

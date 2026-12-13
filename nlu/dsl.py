@@ -8,12 +8,14 @@
   turn R 40 @- replace 「改成右40」：取代上一條（任何路書都可以在最後加 replace）
   turn R ? @- gentle   慢慢／輕輕（弧線放大）；sharp = 快速／用力／重（弧線縮小）
   lane L 3 @0          往左平移 3 m（也可以加 gentle／sharp）
+  lane L 3 @0 temp     暫時往左平移 3 m，開一段自己回來
   pass R @0            從右超車
   straight             直線
   cmd brake_hard | cmd stop | cmd slow | cmd go
   fix cancel | fix flip | fix tighter | fix looser | fix earlier | fix later
   fix clear            全部取消（正在做的也停），直直開
   fix straighten       打直：只停掉正在轉的彎
+  fix back             平移過去之後回到原本的位置（回來）
   fix cancel #2        改「之前的指令」清單裡第 2 條（#1 = 最近的，可省略）；replace 後面也可以加 #k
   answer R @50         回答車手的問題（只有有講的部分：answer R、answer @0）
   ask                  車手回問（左還是右？）
@@ -56,7 +58,8 @@ def parse(s):
                 note["dir"] = {"L": 1, "R": -1}.get(t[1], 0)
                 note["amount"] = float(t[2])
                 note["dist"], note["after_prev"] = _when(t[3])
-                note["mods"] = t[4:]
+                note["temp"] = "temp" in t[4:]
+                note["mods"] = [x for x in t[4:] if x != "temp"]
             elif k == "pass":
                 note["dir"] = {"L": 1, "R": -1}.get(t[1], 0)
                 note["dist"], note["after_prev"] = _when(t[2])
@@ -115,7 +118,8 @@ def show(actions):
                 ang = str(n["angle"]) if n["angle_given"] else "?"
                 parts.append(" ".join([f"turn {side} {ang} {_w(n)}"] + list(n["mods"])))
             elif n["kind"] == "lane":
-                parts.append(" ".join([f"lane {side} {n['amount']:g} {_w(n)}"] + list(n["mods"])))
+                parts.append(" ".join([f"lane {side} {n['amount']:g} {_w(n)}"] + list(n["mods"])
+                                      + (["temp"] if n.get("temp") else [])))
             elif n["kind"] == "pass":
                 parts.append(f"pass {side} {_w(n)}")
             else:
