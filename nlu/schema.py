@@ -1,7 +1,9 @@
 """Laya 要回答的題目，以及把每個子句的答案組回遊戲指令（actions）。
 
-每個子句問同一組選擇題（一次前向全部答完）；句子裡每個數字各問一題「這個數字是什麼」。
-數字本身由規則讀（pre.py），模型只挑它的角色，所以不會讀錯數字。
+兩步：
+  1. 切句：整句話每個字和字之間問一題「這裡要不要切開」（noul，split_questions），切成子句。
+  2. 每個子句問同一組選擇題（一次前向全部答完）；子句裡每個數字各問一題「這個數字是什麼」。
+數字本身由 pre.py 讀（抄寫，不是理解），模型只挑它的角色，所以不會讀錯數字。
 
 actions 是遊戲端 Driver.apply() 吃的格式（JSON 版），遊戲端用 PaceNote.from_dict 轉回來：
   {"type": "note", "note": {kind, dir, angle, angle_given, mods, dist, amount, after_prev, temp}}
@@ -112,6 +114,22 @@ ASK_THRESHOLD = 0.6  # 方向的信心低於這個 → 車手回問
 
 def _choice(instr, crit):
     return {"type": "choice", "instructions": instr, "criteria": dict(crit)}
+
+
+SPLIT_CRIT = {
+    "true": "要切開：「｜」前後是不同的兩段（各自是一個指令、一段補充、一段距離，或閒聊）",
+    "false": "不切：「｜」前後是同一段話（同一個指令裡的一部分）",
+}
+
+
+def split_state(t):
+    return {"整句": t}
+
+
+def split_questions(t, positions):
+    """t = pre.read() 之後的整句；positions = 要問的切點（pre.candidates）。題目 id = cut{位置}。"""
+    return {f"cut{i}": {"type": "noul", "instructions": f"「{t[:i]}｜{t[i:]}」：在「｜」這裡切開嗎？",
+                        "criteria": dict(SPLIT_CRIT)} for i in positions}
 
 
 def note_text(n):

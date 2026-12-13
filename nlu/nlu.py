@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pre  # noqa: E402
 import schema  # noqa: E402
 
-DEFAULT_CKPT = str(Path(__file__).resolve().parent / "ckpt_v71")
+DEFAULT_CKPT = str(Path(__file__).resolve().parent / "ckpt_v8")
 
 
 class LayaNLU:
@@ -25,8 +25,13 @@ class LayaNLU:
         """asked = 車手剛問的（"dir" 左還是右、"dist" 什麼時候轉），沒有就 None。
         history = 之前講過、還沒做完的指令（PaceNote dict 加 "in"），舊 → 新。"""
         t0 = time.perf_counter()
-        clauses = pre.split(text)
-        utt = pre.normalize(text)
+        utt, _ = pre.read(text)
+        cands = pre.candidates(utt)
+        cuts = []
+        if cands:  # 1. 切句：每個候選切點一題（同一次前向）
+            r = self.agent.predict(schema.split_state(utt), schema.split_questions(utt, cands))["answers"]
+            cuts = [i for i in cands if float(r[f"cut{i}"]["noul"]) >= 0.5]
+        clauses = pre.split_at(utt, cuts)
         answers, detail = [], []
         for c in clauses:
             r = self.agent.predict(schema.state(c, utt, asked, history), schema.questions(c))["answers"]
@@ -35,4 +40,5 @@ class LayaNLU:
             detail.append({"text": c.text, "numbers": [n.value for n in c.numbers],
                            "answers": {k: [v[0], round(v[1], 3)] for k, v in a.items()}})
         actions = schema.assemble(clauses, answers)
-        return {"actions": actions, "clauses": detail, "ms": round((time.perf_counter() - t0) * 1000, 1)}
+        return {"actions": actions, "clauses": detail, "cuts": cuts,
+                "ms": round((time.perf_counter() - t0) * 1000, 1)}

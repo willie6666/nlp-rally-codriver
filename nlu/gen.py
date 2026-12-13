@@ -5,9 +5,11 @@
 
 每一句話：
   1. 隨機挑 1–3 個子句（轉彎、平移、超車、修正、閒聊…），每個子句記下它的答案（各題的選項、每個數字的角色）。
-  2. 用連接詞串起來，加語助詞。
-  3. 用 pre.split() 重新切開；切出來的子句和數字跟產生時一樣才收（不一樣的比例印出來，順便檢查切句規則）。
-  4. 輸出 laya-train 讀的 JSONL：每個子句一列 {state, questions, expected}。
+  2. 用連接詞串起來，加語助詞；記下子句的分界（切點），連接詞（然後、接、，）算下一段的開頭。
+  3. pre.read() 讀數字後照切點切開；數字對得上才收。
+  4. 輸出 laya-train 讀的 JSONL：
+     - 一列「切句」{整句 → 每個候選切點要不要切}（切點全部＋隨機幾個不切的＋標點旁邊的）
+     - 每個子句一列 {state, questions, expected}。
 """
 
 import argparse
@@ -681,10 +683,34 @@ def asr_noise(text):
 
 
 def utterance(asked=None):
-    text, parts = _utterance(asked)
+    """回傳 (文字, 子句們, 切點)：切點 = 原文裡第 2、3… 段開始的位置。"""
+    text, parts, cuts = _utterance(asked)
     if R.random() < 0.12:
         text = asr_noise(text)  # 同樣長度、同樣的數字，切開和標籤都不變
-    return text, parts
+    return text, parts, cuts
+
+
+def _join(pieces, seps):
+    """pieces 用 seps（長度少 1）串起來，回傳 (文字, 切點)；分隔符算下一段的開頭。"""
+    text, cuts = "", []
+    for i, p in enumerate(pieces):
+        if i:
+            cuts.append(len(text))
+            text += seps[i - 1]
+        text += p
+    return text, cuts
+
+
+NUM_CHARS = set("0123456789" + pre.CN_CHARS)
+
+
+def asr_comma(t):
+    """語音辨識會在停頓的地方亂加逗號（「等一下，左轉」「八十後向右，九十」）：同一段裡隨便一個地方插一個。"""
+    pos = [i for i in range(1, len(t)) if not (t[i - 1] in NUM_CHARS and t[i] in NUM_CHARS)]
+    if not pos:
+        return t
+    i = R.choice(pos)
+    return t[:i] + R.choice(["，", "，", " ", "。"]) + t[i:]
 
 
 def _utterance(asked=None):
@@ -698,20 +724,23 @@ def _utterance(asked=None):
             HIST = HIST[-schema.MAX_HISTORY:]
         lab = dict(blank(), kind="fix", fix="straighten")
         t = R.choice(ENOUGH)
-        return t + R.choice(FILL_END), [(t, lab, [])]
+        return t + R.choice(FILL_END), [(t, lab, [])], []
     if HIST and R.random() < 0.07:
         parts = ref_replace()
         if parts:
-            return R.choice(["", "", " ", "，"]).join(t for t, _, _ in parts) + R.choice(FILL_END), parts
+            sep = R.choice(["", "", " ", "，"])
+            text, cuts = _join([t for t, _, _ in parts], [sep] * (len(parts) - 1))
+            return text + R.choice(FILL_END), parts, cuts
     if HIST and R.random() < 0.12:  # 只講「修正哪一條」
         f = R.choices(list(REF_FIX), [0.35, 0.1, 0.14, 0.14, 0.13, 0.14])[0]
         r = ref_fix(f, dict(blank(), kind="fix", fix=f))
         if r:
-            return r[0] + R.choice(FILL_END), [r]
+            return r[0] + R.choice(FILL_END), [r], []
     if asked and R.random() < 0.6:
         parts = c_answer(asked)
-        text = R.choice([" ", "，"]).join(t for t, _, _ in parts) + R.choice(FILL_END)
-        return text, parts
+        sep = R.choice([" ", "，"])
+        text, cuts = _join([t for t, _, _ in parts], [sep] * (len(parts) - 1))
+        return text + R.choice(FILL_END), parts, cuts
     n = R.choices([1, 2, 3], [0.6, 0.3, 0.1])[0]
     parts = []
     for i in range(n):
@@ -737,25 +766,65 @@ def _utterance(asked=None):
             parts.append(c_dist(False))
     if parts and parts[0][1]["edit"] == "replace" and R.random() < 0.3:
         parts.insert(0, (R.choice(["不是", "不對", "錯了", "不是啦"]), dict(blank(), kind="fix", fix="cancel"), []))
-    text = ""
+    pieces, seps = [], []
     for i, (t, lab, slots) in enumerate(parts):
         if i > 0:
             prev_kind = parts[i - 1][1]["kind"]
-            j = wpick([("，", 5), (" ", 2), ("然後", 2), ("再來", 0.5), ("接著", 0.5), ("、", 0.5)])
+            j = wpick([("，", 5), (" ", 2), ("然後", 2), ("再來", 0.5), ("接著", 0.5), ("、", 0.5), ("接下來", 0.3),
+                       ("之後", 0.3), ("。", 0.5), ("", 0.5)])
             if lab["kind"] == "corner" and prev_kind == "corner":
                 j = wpick([("，", 3), ("接", 3), ("然後", 1), ("", 1.5 if t[0] in "左右" else 0), (" ", 1)])
-            text += j
-        text += t + R.choice(FILL_END)
-    return text, parts
+            seps.append(j)
+        if R.random() < 0.1:
+            t = asr_comma(t)
+        pieces.append(t + R.choice(FILL_END))
+    text, cuts = _join(pieces, seps)
+    return text, parts, cuts
 
 
-def to_rows(text, parts, asked=None, hist=None):
-    """切開後對得上才回傳 rows；對不上回傳 None。"""
-    clauses = pre.split(text)
+def _clauses(text, parts, cuts):
+    """(讀過數字的整句, 子句們, 切點)；切點落在數字中間、切出來的段數不對 → None。"""
+    t, pos = pre.read(text)
+    new = [pos[c] for c in cuts]
+    if any(c <= 0 for c in new):
+        return None
+    clauses = pre.split_at(t, new)
     if len(clauses) != len(parts):
         return None
+    return t, clauses, new
+
+
+def split_row(t, cuts, neg=6):
+    """切句的訓練列：切點（和它前後只隔著空白、標點的位置）= 要切；其他候選隨機挑幾個＋標點旁邊的 = 不切。"""
+    cands = pre.candidates(t)
+    yes = set()
+    for c in cuts:
+        a, b = c, c
+        while a > 0 and t[a - 1] in pre.EDGE:
+            a -= 1
+        while b < len(t) and t[b] in pre.EDGE:
+            b += 1
+        yes |= {i for i in cands if a <= i <= b}
+    no = [i for i in cands if i not in yes]
+    near_punct = [i for i in no if t[i - 1] in pre.EDGE or t[i] in pre.EDGE]
+    pick = set(near_punct) | set(R.sample(no, min(neg, len(no))))
+    ask = sorted(yes | pick)
+    if not ask:
+        return None
+    return {"state": schema.split_state(t), "questions": schema.split_questions(t, ask),
+            "expected": {f"cut{i}": i in yes for i in ask}}
+
+
+def to_rows(text, parts, cuts, asked=None, hist=None):
+    """切開後對得上才回傳 rows；對不上回傳 None。"""
+    r = _clauses(text, parts, cuts)
+    if r is None:
+        return None
+    utt, clauses, new = r
     rows = []
-    utt = pre.normalize(text)
+    sr = split_row(utt, new)
+    if sr:
+        rows.append(sr)
     for c, (_, lab, slots) in zip(clauses, parts):
         if [n.value for n in c.numbers] != [v for v, _ in slots]:
             return None
@@ -772,8 +841,8 @@ def to_rows(text, parts, asked=None, hist=None):
     return rows
 
 
-def gold_actions(text, parts):
-    clauses = pre.split(text)
+def gold_actions(text, parts, cuts):
+    clauses = _clauses(text, parts, cuts)[1]
     answers = []
     for c, (_, lab, slots) in zip(clauses, parts):
         a = {k: (v, 1.0) for k, v in lab.items()}
@@ -788,7 +857,7 @@ def find_conflicts(rows):
     seen = {}
     for r in rows:
         st = r["state"]
-        if st["車手剛問"] != schema.ASKED[None] or st["這段"] != st["整句"]:
+        if "這段" not in st or st["車手剛問"] != schema.ASKED[None] or st["這段"] != st["整句"]:
             continue
         seg = st["這段"].rstrip("喔啦！欸吧 ")
         for k, v in r["expected"].items():
@@ -817,10 +886,10 @@ def main():
     with out.open("w") as f:
         while ok < args.n:
             asked = R.choice(["dir", "dist"]) if R.random() < args.asked else None
-            text, parts = utterance(asked)
+            text, parts, cuts = utterance(asked)
             if not parts:
                 continue
-            rows = to_rows(text, parts, asked, HIST)
+            rows = to_rows(text, parts, cuts, asked, HIST)
             if rows is None:
                 bad += 1
                 if len(bad_examples) < 15:
@@ -831,10 +900,11 @@ def main():
             for r in rows:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
             if utt_f:
-                utt_f.write(json.dumps({"text": text, "asked": asked, "history": HIST, "gold": gold_actions(text, parts)}, ensure_ascii=False) + "\n")
-    print(f"{ok} 句收下，{bad} 句切不對（{bad / (ok + bad):.1%}）")
+                utt_f.write(json.dumps({"text": text, "asked": asked, "history": HIST,
+                                        "gold": gold_actions(text, parts, cuts)}, ensure_ascii=False) + "\n")
+    print(f"{ok} 句收下，{bad} 句數字對不上（{bad / (ok + bad):.1%}）")
     for t in bad_examples:
-        print("  切不對：", t, "→", [c.text for c in pre.split(t)])
+        print("  對不上：", t, "→", pre.read(t)[0])
     conflicts = find_conflicts(all_rows)
     print(f"標籤矛盾：{len(conflicts)} 組")
     for (seg, k), c in sorted(conflicts.items(), key=lambda kv: -sum(kv[1].values()))[:20]:

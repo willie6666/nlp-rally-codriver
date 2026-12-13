@@ -25,13 +25,13 @@ def make_pool(n, seed, asked_frac=0.25):
     pool = []
     while len(pool) < n:
         asked = gen.R.choice(["dir", "dist"]) if gen.R.random() < asked_frac else None
-        text, parts = gen.utterance(asked)
+        text, parts, cuts = gen.utterance(asked)
         if not parts:
             continue
-        rows = gen.to_rows(text, parts, asked, gen.HIST)
+        rows = gen.to_rows(text, parts, cuts, asked, gen.HIST)
         if rows is None:
             continue
-        pool.append((text, asked, list(gen.HIST), rows, gen.gold_actions(text, parts)))
+        pool.append((text, asked, list(gen.HIST), rows, gen.gold_actions(text, parts, cuts)))
     return pool
 
 

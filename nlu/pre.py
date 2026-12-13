@@ -1,7 +1,8 @@
-"""規則前處理：正規化、讀數字、切成子句。不判斷語意（語意交給 Laya）。
+"""前處理：只做「抄寫」——全形轉半形、中文數字讀成阿拉伯數字。不判斷語意，也不切句。
 
-一句話 → [Clause]，每個子句帶著它裡面的數字（值與位置）。
-例：「一百後左九十接右四五」→ 「100後左90」「接右45」，數字 [100, 90]、[45]。
+切成子句由 Laya 決定（schema.split_questions：每個字和字之間問一題「這裡要不要切開」），
+這裡只提供切點候選（數字中間不切）和照切點切開。
+例：read("一百後左九十然後靠右") → "100後左90然後靠右"；Laya 說在「90｜然後」切 → 「100後左90」「然後靠右」。
 """
 
 import re
@@ -13,14 +14,11 @@ CN_CHARS = "零〇一二兩两三四五六七八九十百"
 FULLWIDTH = str.maketrans("０１２３４５６７８９，。！？；：", "0123456789,.!?;:")
 
 # 「一點」「一下」「一直」…裡的「一」不是數字
-NOT_NUMBER_AFTER = "點点下些直樣起定邊半會側台個次"
+NOT_NUMBER_AFTER = "點点下些直樣起定邊半會側台個次口"
 RE_NUM = re.compile(rf"[0-9]+|[{CN_CHARS}]+")
 
-# 子句分隔：標點、連接詞。「接」本身留在下一段開頭（表示緊接著）。
-SEPARATORS = "，,。.、；;？?！!\n"
-CONNECTORS = ("然後", "接著", "再來", "之後再", "接下來")
-FILLERS = set("啦喔欸耶呀啊阿吧嘛哦呢嗯唷 ")
-DIRS = "左右"
+# 子句兩端去掉的：空白、標點（不判斷語意，只是不讓「，」「。」黏在子句頭尾）
+EDGE = " \t\n，,。.、；;？?！!：:"
 
 
 @dataclass
@@ -65,125 +63,65 @@ def cn_number(s: str) -> int:
     return total
 
 
-def normalize(text: str) -> str:
-    t = text.strip().translate(FULLWIDTH)
-    t = t.replace("剎車", "煞車")
-    for w in CONNECTORS:
-        t = t.replace(w, "，")
-    return t
+def read(text: str):
+    """全形轉半形、中文數字換成阿拉伯數字。回傳 (文字, pos)：pos[i] = 原文第 i 個位置在新文字裡的位置
+    （數字中間的位置是 -1）。「一點」「一下」「兩邊」這種不是數字的不換。"""
+    t = text.translate(FULLWIDTH).replace("剎車", "煞車")
+    out, pos, src = [], [], 0
+    for m in RE_NUM.finditer(t):
+        raw = m.group()
+        nxt = t[m.end():m.end() + 1]
+        if raw.isdigit() or (raw == "一" and nxt and nxt in NOT_NUMBER_AFTER) or (
+                raw in ("兩", "两", "二") and nxt in ("邊", "側", "台", "個")):
+            continue
+        for ch in t[src:m.start()]:
+            pos.append(len("".join(out)))
+            out.append(ch)
+        val = str(cn_number(raw))
+        n0 = len("".join(out))
+        pos += [n0] + [-1] * (len(raw) - 1)
+        out.append(val)
+        src = m.end()
+    for ch in t[src:]:
+        pos.append(len("".join(out)))
+        out.append(ch)
+    new = "".join(out)
+    pos.append(len(new))
+    # 頭尾空白去掉（位置跟著移）
+    lead = len(new) - len(new.lstrip())
+    stripped = new.strip()
+    pos = [min(max(p - lead, 0), len(stripped)) if p >= 0 else -1 for p in pos]
+    return stripped, pos
+
+
+def candidates(t: str) -> list:
+    """可以切的位置（第 i 個字前面）：每個字和字之間，數字中間除外。"""
+    return [i for i in range(1, len(t)) if not (t[i - 1].isdigit() and t[i].isdigit())]
+
+
+def split_at(t: str, cuts) -> list:
+    """照切點切開；子句頭尾的空白、標點去掉，空的丟掉。"""
+    clauses, pos = [], 0
+    for c in sorted(set(cuts)) + [len(t)]:
+        seg = t[pos:c]
+        pos = c
+        excl = seg.rstrip().endswith(("!", "！"))
+        seg = seg.strip(EDGE)
+        if seg:
+            clauses.append(Clause(seg, _find_numbers(seg), excl))
+    return clauses
 
 
 def _numbers_to_arabic(s: str) -> str:
-    """子句裡的中文數字換成阿拉伯數字（模型看到的文字比較一致）。"""
-    out, pos = [], 0
-    for m in RE_NUM.finditer(s):
-        raw = m.group()
-        if raw.isdigit():
-            continue
-        nxt = s[m.end():m.end() + 1]
-        if raw == "一" and nxt and nxt in NOT_NUMBER_AFTER:
-            continue
-        if raw in ("兩", "两", "二") and nxt in ("邊", "側", "台", "個"):
-            continue
-        out.append(s[pos:m.start()])
-        out.append(str(cn_number(raw)))
-        pos = m.end()
-    out.append(s[pos:])
-    return "".join(out)
+    return read(s)[0]
 
 
 def _find_numbers(s: str) -> list:
     return [Number(int(m.group()), m.start(), m.end(), m.group()) for m in re.finditer(r"[0-9]+", s)]
 
 
-def _split_by_dirs(s: str) -> list:
-    """一段裡有好幾個方向字（「右90左45」）時切開；「左左左」這種中間沒東西的不切。
-
-    方向字前面緊接的距離（「右90 80左45」的 80、「左90 100後右45」的 100後）算下一段的。
-    """
-    idx = [i for i, ch in enumerate(s) if ch in DIRS]
-    if len(idx) < 2:
-        return [s]
-    cuts = []
-    for a, b in zip(idx, idx[1:]):
-        between = s[a + 1:b]
-        if not any(ch not in FILLERS and ch not in "邊側" for ch in between):
-            continue
-        # 第二個方向字前面的「靠／往／偏／從…」和距離一起歸到下一段
-        k = b
-        while k > a + 1 and s[k - 1] in "靠往偏移從轉向打邊側 ":
-            k -= 1
-        m = re.search(r"(?:再\s*)?[0-9]+\s*(?:公尺|米|m)?\s*(?:之後|以後|後|過)?\s*$", s[a + 1:k])
-        # 角度緊接方向字（「左90」）不能被當成下一段的距離：至少要留一個數字給前一段
-        if m:
-            head = s[a + 1:a + 1 + m.start()]
-            if re.search(r"[0-9]", head) or re.search(r"(後|過)\s*$", m.group()) or m.group().startswith("再"):
-                k = a + 1 + m.start()
-        cuts.append(k)
-    parts, pos = [], 0
-    for c in cuts:
-        parts.append(s[pos:c])
-        pos = c
-    parts.append(s[pos:])
-    return [p for p in (x.strip() for x in parts) if p]
-
-
-RE_PURE_DIST = re.compile(r"^(?:再|接|過|大概|前面)?(?:[0-9]+(?:公尺|米|m)?(?:之後|以後|後)?)?$")
-RE_LEAD_NUM = re.compile(r"^[0-9]+(?![0-9]|\s*(?:公尺|米|m)?\s*(?:之後|以後|後))")
-
-
-def _strip_fill(t: str) -> str:
-    return "".join(ch for ch in t if ch not in FILLERS)
-
-
-def _split_spaces(s: str) -> list:
-    """空白也是分隔，但「100 右90」（只有距離）、「右 90」（只有角度）要黏回去。"""
-    toks = [t for t in re.split(r"\s+", s) if t]
-    out = []
-    carry = ""
-    for t in toks:
-        a = _strip_fill(_numbers_to_arabic(t))
-        if out and not carry and RE_LEAD_NUM.match(a) and re.search(r"[左右轉彎手邊靠移]$", _strip_fill(out[-1])):
-            out[-1] += " " + t
-            continue
-        if RE_PURE_DIST.match(a):
-            carry += t + " "
-            continue
-        out.append(carry + t)
-        carry = ""
-    if carry:
-        out.append(carry.strip())
-    return out
-
-
-def split(text: str) -> list:
-    t = normalize(text)
-    t = re.sub(r"(?<![直連迎承^])接", "，接", t)
-    segs, cur = [], ""
-    for ch in t:
-        if ch in SEPARATORS:
-            if cur.strip():
-                segs.append([cur.strip(), ch == "!"])
-            elif ch == "!" and segs:
-                segs[-1][1] = True
-            cur = ""
-        else:
-            cur += ch
-    if cur.strip():
-        segs.append([cur.strip(), False])
-    clauses = []
-    for seg, excl in segs:
-        for s in _split_spaces(seg):
-            s = _numbers_to_arabic(s)
-            for p in _split_by_dirs(s):
-                if not _strip_fill(p).strip("再接著"):
-                    continue  # 只剩連接詞（「再接右60」切開後的「再」）
-                clauses.append(Clause(p, _find_numbers(p), excl))
-    return clauses
-
-
 if __name__ == "__main__":
     import sys
-    for line in sys.argv[1:] or ["一百後左九十接右四五", "右90 80 左45", "左左左", "100後靠右然後從左邊超車",
-                                 "往左一點", "一百五十公尺後右轉九十度，小心", "左90 100後右45", "兩邊都可以"]:
-        print(line, "→", [(c.text, [n.value for n in c.numbers]) for c in split(line)])
+    for line in sys.argv[1:] or ["一百後左九十接右四五", "右90 80 左45", "往左一點", "兩邊都可以", " 一百五十公尺後，右轉九十度。"]:
+        t, pos = read(line)
+        print(line, "→", t, "候選切點", len(candidates(t)))

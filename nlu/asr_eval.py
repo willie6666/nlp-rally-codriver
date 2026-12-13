@@ -24,7 +24,7 @@ MODELS = ["Qwen/Qwen3-ASR-0.6B-hf", "MediaTek-Research/Breeze-ASR-25"]
 
 def norm(t):
     """比字用：數字讀成阿拉伯數字、去掉標點和空白。"""
-    return "".join(ch for ch in pre._numbers_to_arabic(pre.normalize(t)) if ch.isalnum())
+    return "".join(ch for ch in pre.read(t)[0] if ch.isalnum())
 
 
 def edit(a, b):
