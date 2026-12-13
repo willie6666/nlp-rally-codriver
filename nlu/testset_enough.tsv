@@ -1,0 +1,15 @@
+# 轉彎中說「好／夠了」= 停在現在這個角度（打直）。沒在轉的時候「好」是閒聊。
+# 在產生器加這部分之前寫的，之後不照錯誤改資料。
+好了	fix straighten		turn L 20 @0
+夠了	fix straighten		turn R 20 @0
+好	fix straighten		turn L 20 @0
+可以了	fix straighten		turn R 45 @0
+OK	fix straighten		lane L 3 @80; turn R 20 @0
+好，夠了	fix straighten		turn L 20 @0
+這樣就好	fix straighten		turn R 20 @0
+好了好了	fix straighten		turn L 60 @0
+夠了啦	fix straighten		turn R 20 @0; turn L 90 @150
+停在這	fix straighten		turn L 20 @0
+好	chat		
+OK	chat		turn R 90 @120
+好喔	chat		
