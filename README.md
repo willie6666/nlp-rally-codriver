@@ -24,6 +24,19 @@ godot --path .                  # 玩（遊戲會自己啟動 NLU 服務，載�
 真人語句 95.8%、日常調整（彎加大、更早入彎、煞車後往左轉、轉很多）100%，15 組評測合計 86.0%（v9.1 83.4%）。
 [各組結果及限制](nlu/README.md#v92-補寫資料訓練-6-輪)。
 
+## 隨身碟（離線）版
+
+隨身碟上的 `nlp-rally/` 是這個 repo（含 `.git`）加上兩個不進 git 的模型，不用上網：
+
+| 路徑 | 內容 |
+|---|---|
+| `nlu/ckpt_v92/` | 微調好的 Laya v9.2（約 650 MB，含編碼器和 tokenizer，不需要下載原始 Laya） |
+| `models/Qwen3-ASR-0.6B-hf/` | 語音辨識模型（約 1.5 GB）；`nlu/asr.py` 看到它就不從網路下載 |
+
+另一台電腦需要：Godot 4.7、Python 3.13 和套件（`uv pip install "laya[serve]==0.6.0" soundfile soxr opencc`；
+NixOS 直接 `nix-shell`）。隨身碟是 exFAT，建議先整個資料夾複製到電腦上再跑（`.venv` 不在隨身碟上，第一次會重建）。
+沒有 NVIDIA 顯示卡也能跑（CPU，較慢）。
+
 ## 分機執行
 
 遊戲可以直接連兩台主機。打字只送到 Laya，按住 V 說話時，遊戲會先把錄音送到 Qwen，再把辨識出的文字送到 Laya。

@@ -11,8 +11,13 @@ server.py 的 POST /asr 用它（--asr-model 換模型）；也可以單獨跑�
 import io
 import sys
 import time
+from pathlib import Path
 
 DEFAULT_MODEL = "Qwen/Qwen3-ASR-0.6B-hf"
+# 專案裡有離線副本（例如隨身碟版的 models/Qwen3-ASR-0.6B-hf）就用它，不用上網下載
+_LOCAL = Path(__file__).resolve().parent.parent / "models" / "Qwen3-ASR-0.6B-hf"
+if (_LOCAL / "model.safetensors").exists():
+    DEFAULT_MODEL = str(_LOCAL)
 SR = 16000
 # 詞彙提示（Qwen 放在 system prompt、Whisper 放在 prompt_ids）：32 句真人錄音上，0.6B 加提示比不加少錯 5 句
 # （「網走」→「往左」、「懲罰」→「出發」），和 1.7B 差不多。「一百後」「九十度」兩種都放（不偏向「後」或「度」），
