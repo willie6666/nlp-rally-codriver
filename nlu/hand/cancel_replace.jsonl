@@ -1,0 +1,265 @@
+{"t": "不是啊", "h": "turn L 90 @80", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "不是不是", "h": "lane R 4.5 @0", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "錯了", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "欸錯了錯了", "h": "turn L 45 @120; lane L 3 @0", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "算了", "h": "pass L @60", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "算了啦", "h": "turn R 60 @150", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "講錯了", "h": "turn L 90 @100", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "我講錯了｜，抱歉", "h": "lane L 4.5 @40", "c": [{"kind": "fix", "fix": "cancel"}, {"kind": "chat"}]}
+{"t": "剛剛那個不算", "h": "turn R 30 @90", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "剛剛那句不算喔", "h": "lane R 3 @0; turn L 90 @200", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "收回", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "我收回剛剛說的", "h": "pass R @80", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "取消掉", "h": "turn R 135 @70", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "取消取消", "h": "lane L 6 @0", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "剛才那個取消", "h": "turn L 90 @50; pass R @120", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "那個取消掉", "h": "turn R 45 @100", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "不對", "h": "turn L 60 @80", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "不對不對不對", "h": "turn R 90 @0", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "等等，不是這樣", "h": "lane R 4.5 @30", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "啊不是啦", "h": "turn L 30 @60", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "欸不對，剛剛講錯", "h": "turn R 90 @140; lane L 3 @0", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "喔算了算了", "h": "pass L @0", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "那個當我沒說", "h": "turn L 180 @90", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "當我沒講", "h": "lane R 6 @50", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "剛剛的作廢", "h": "turn R 45 @60", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "撤回", "h": "turn L 90 @110", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "上一個取消", "h": "turn R ? @80", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "最後那個不要了", "h": "turn L 90 @200; turn R 45 @250", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "不是喔，我亂講的", "h": "lane L 4.5 @0", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "剛那個是口誤", "h": "turn R 60 @90", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "不算不算", "h": "turn L 45 @70", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "抱歉講錯，取消", "h": "turn R 90 @100", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "錯了啦不是那樣", "h": "pass R @40", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "不不不", "h": "turn L 90 @60", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "唉不是", "h": "lane R 3 @80", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "剛剛說的取消一下", "h": "turn L 135 @100", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "那個不用了", "h": "turn R 30 @50", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "剛才那條刪掉", "h": "lane L 4.5 @60; turn R 90 @180", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "我說錯了耶", "h": "turn L 60 @0", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "剛剛那個左轉取消", "h": "turn L 90 @80; lane R 4.5 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 2}]}
+{"t": "靠右那個不算", "h": "lane R 4.5 @50; turn L 45 @150", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 2}]}
+{"t": "超車那個取消", "h": "pass L @70; turn R 90 @200", "c": [{"kind": "fix", "fix": "cancel", "target": 2}]}
+{"t": "右轉那個收回", "h": "turn R 60 @90; turn L 90 @180; lane L 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 3}]}
+{"t": "左四十五那個取消", "h": "turn L 45 @100; turn L 90 @160", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 2, "nums": ["angle"]}]}
+{"t": "那個九十度的不要了", "h": "turn R 90 @60; turn L 30 @120", "c": [{"kind": "fix", "fix": "cancel", "target": 2, "nums": ["angle"]}]}
+{"t": "剛剛那個先取消", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "不是，取消", "h": "turn L 90 @90", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "錯錯錯", "h": "lane L 3 @0", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "還是不要左轉好了", "h": "turn L ? @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "還是不要左轉好了", "h": "turn R 90 @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "還是不要左轉好了", "h": "turn L 90 @120; lane R 4.5 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 2}]}
+{"t": "還是不要左轉好了", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "不需要再向左一點了", "h": "turn L 20 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "不需要再向左一點了", "h": "lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "別靠右", "h": "lane R 4.5 @50", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "別靠右", "h": "turn R 90 @50", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "別靠右", "h": "lane R 3 @0; turn L 45 @100", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 2}]}
+{"t": "那左轉就免了", "h": "turn L 60 @100", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "那左轉就免了", "h": "pass L @60", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "先不用超車了", "h": "pass R @40", "c": [{"kind": "fix", "fix": "cancel", "target": 1}]}
+{"t": "先不用超車了", "h": "lane L 4.5 @0", "c": [{"kind": "fix", "fix": "cancel", "target": 0}]}
+{"t": "先不用超車了", "h": "pass L @80; turn R 90 @150", "c": [{"kind": "fix", "fix": "cancel", "target": 2}]}
+{"t": "右轉不用了", "h": "turn R 45 @90", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "右轉不用了", "h": "turn L 45 @90", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "右轉不用了", "h": "turn R ? @0; lane L 3 @60", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 2}]}
+{"t": "右轉不用了", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "不要再往左了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "不要再往左了", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "不要左轉九十", "h": "turn L 90 @100", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1, "nums": ["angle"]}]}
+{"t": "不要左轉九十", "h": "turn L 45 @100", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0, "nums": ["angle"]}]}
+{"t": "不要左轉九十", "h": "turn L 90 @130; turn R 30 @150", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 2, "nums": ["angle"]}]}
+{"t": "不要右45", "h": "turn R 45 @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1, "nums": ["angle"]}]}
+{"t": "不要右45", "h": "turn R 90 @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0, "nums": ["angle"]}]}
+{"t": "不要往右靠", "h": "lane R 4.5 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "不要往右靠", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "不要從左邊超", "h": "pass L @50", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "不要從左邊超", "h": "pass R @50", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "別右轉喔", "h": "turn R 60 @70", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "別右轉喔", "h": "lane R 4.5 @70", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "不用往左移了", "h": "lane L 3 @30", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "不用往左移了", "h": "turn L 90 @30", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "不要迴轉", "h": "turn L 180 @60", "c": [{"kind": "fix", "fix": "cancel", "target": 1}]}
+{"t": "不要迴轉", "h": "turn L 90 @60", "c": [{"kind": "fix", "fix": "cancel", "target": 0}]}
+{"t": "不要往左偏", "h": "lane L 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "不要往左偏", "h": "lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "不要右轉了啦", "h": "turn L 90 @60; turn R 45 @160", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "不要右轉了啦", "h": "turn L 90 @60", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "靠左不用", "h": "lane L 4.5 @40", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "靠左不用", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "我沒有要你左轉", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "我沒有要你左轉", "h": "lane L 4.5 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "不要超", "h": "pass R @30", "c": [{"kind": "fix", "fix": "cancel", "target": 1}]}
+{"t": "不要超", "h": "turn R 90 @60", "c": [{"kind": "fix", "fix": "cancel", "target": 0}]}
+{"t": "別往右", "h": "turn R ? @50", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "別往右", "h": "turn L ? @50", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "其實不必靠左", "h": "lane L 6 @80; turn R 90 @200", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 2}]}
+{"t": "其實不必靠左", "h": "lane R 6 @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "左邊不要靠", "h": "lane L 4.5 @20", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "左邊不要靠", "h": "pass L @20", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "不要往右轉一點", "h": "turn R 20 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "不要往右轉一點", "h": "lane L 3 @40; pass R @100", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "不要急彎", "h": "turn R 90 @70", "c": [{"kind": "fix", "fix": "cancel", "target": 1}]}
+{"t": "不要急彎", "h": "turn R 30 @70", "c": [{"kind": "fix", "fix": "cancel", "target": 0}]}
+{"t": "哎呀不要左轉啦！", "h": "turn L 90 @40", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "哎呀不要左轉啦！", "h": "lane L 4.5 @0; turn R 45 @90", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "前面那個左轉不要了", "h": "turn R 30 @50; turn L 60 @120", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "前面那個左轉不要了", "h": "turn R 30 @50", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "右邊不要超｜，太危險了", "h": "pass R @60", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}, {"kind": "chat"}]}
+{"t": "右邊不要超｜，太危險了", "h": "turn L 90 @0; pass L @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}, {"kind": "chat"}]}
+{"t": "拜託不要再靠左了", "h": "lane L 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "拜託不要再靠左了", "h": "turn L 90 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "那個左九十不用了", "h": "turn L 90 @150; lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 2, "nums": ["angle"]}]}
+{"t": "那個左九十不用了", "h": "turn L 45 @150; lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0, "nums": ["angle"]}]}
+{"t": "往右移就不必了", "h": "lane R 4.5 @70", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "往右移就不必了", "h": "lane L 4.5 @70", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "不要網左", "h": "turn L ? @60", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "不要網左", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "不要轉右", "h": "turn R 90 @90", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "不要轉右", "h": "turn L 90 @90; lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "不用右轉一百三十五", "h": "turn R 135 @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1, "nums": ["angle"]}]}
+{"t": "不用右轉一百三十五", "h": "turn R 90 @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0, "nums": ["angle"]}]}
+{"t": "先別超車", "h": "pass L @30", "c": [{"kind": "fix", "fix": "cancel", "target": 1}]}
+{"t": "不要超車喔", "h": "lane R 4.5 @0; turn L 90 @100", "c": [{"kind": "fix", "fix": "cancel", "target": 0}]}
+{"t": "不要往左打", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "方向盤不要往左", "h": "turn L 30 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "方向盤不要往左", "h": "turn R 30 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "我不是要你靠右", "h": "lane R 4.5 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "我不是要你靠右", "h": "pass R @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "靠右的部分取消", "h": "lane R 3 @40; turn L 90 @120; pass L @200", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 3}]}
+{"t": "左轉就不用了吧", "h": "turn R 60 @70; turn L 90 @150; lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 2}]}
+{"t": "不要右轉九十度", "h": "turn L 90 @60; turn R 90 @110", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1, "nums": ["angle"]}]}
+{"t": "不要右轉九十度", "h": "turn R 60 @110", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0, "nums": ["angle"]}]}
+{"t": "不要往右邊閃", "h": "lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "不要往右邊閃", "h": "lane L 3 @0; turn R ? @100", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "左邊就不要超了", "h": "pass L @90", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "左邊就不要超了", "h": "pass R @90", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "不要掉頭", "h": "turn R 180 @50", "c": [{"kind": "fix", "fix": "cancel", "target": 1}]}
+{"t": "不要掉頭", "h": "turn R 135 @50", "c": [{"kind": "fix", "fix": "cancel", "target": 0}]}
+{"t": "你不要往左轉喔", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "不准靠左", "h": "lane L 6 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "不准靠左", "h": "lane R 4.5 @50", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "往左一點就不用了", "h": "turn L 20 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "往左一點就不用了", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "這邊不要右轉", "h": "turn R ? @30", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "這邊不要右轉", "h": "turn L ? @30; pass R @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "不要左45啦，那個取消", "h": "turn L 45 @90", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1, "nums": ["angle"]}]}
+{"t": "嗯不要右轉", "h": "lane L 3 @0; turn R 90 @70", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "剛剛說要靠左，不用了", "h": "lane L 4.5 @60", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "剛剛說要靠左，不用了", "h": "turn R 45 @60", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "不要從右邊超車", "h": "pass R @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "不要從右邊超車", "h": "pass L @0; lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "不要向右偏", "h": "lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "再一百公尺那個左轉不要了", "h": "turn L 90 @100", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1, "nums": ["dist"]}]}
+{"t": "不要靠右三公尺", "h": "lane R 3 @20", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1, "nums": ["meters"]}]}
+{"t": "不要靠右三公尺", "h": "lane L 3 @20", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0, "nums": ["meters"]}]}
+{"t": "不要左轉｜，右轉", "h": "turn L ? @50", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "corner", "dir": "right"}]}
+{"t": "不要左轉｜，右轉", "h": "lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}, {"kind": "corner", "dir": "right"}]}
+{"t": "別靠左｜，靠右", "h": "lane L 4.5 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "lane", "dir": "right"}]}
+{"t": "別靠左｜，靠右", "h": "turn R 90 @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}, {"kind": "lane", "dir": "right"}]}
+{"t": "不要右轉｜，往左", "h": "turn R 60 @90; pass L @150", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 2}, {"kind": "corner", "dir": "left"}]}
+{"t": "不要右轉｜，往左", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}, {"kind": "corner", "dir": "left"}]}
+{"t": "不是左是右", "h": "turn L 90 @80", "c": [{"kind": "fix", "fix": "flip", "dir": "left", "target": 1}]}
+{"t": "不是左是右", "h": "turn L 45 @60; lane R 3 @0", "c": [{"kind": "fix", "fix": "flip", "dir": "left", "target": 2}]}
+{"t": "不是右邊，是左邊", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "flip", "dir": "right", "target": 1}]}
+{"t": "不是靠左是靠右", "h": "lane L 4.5 @30", "c": [{"kind": "fix", "fix": "flip", "dir": "left", "target": 1}]}
+{"t": "我是說右轉不是左轉", "h": "turn L 90 @100", "c": [{"kind": "fix", "fix": "flip", "dir": "left", "target": 1}]}
+{"t": "不要超車｜，靠右就好", "h": "pass L @40", "c": [{"kind": "fix", "fix": "cancel", "target": 1}, {"kind": "lane", "dir": "right"}]}
+{"t": "不要超車｜，靠右就好", "h": "turn L 90 @100", "c": [{"kind": "fix", "fix": "cancel", "target": 0}, {"kind": "lane", "dir": "right"}]}
+{"t": "右轉不用了｜，直接左轉九十", "h": "turn R 90 @70", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "不要左九十｜，左四十五", "h": "turn L 90 @100", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1, "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "不要左九十｜，左四十五", "h": "turn L 60 @100", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0, "nums": ["angle"]}, {"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "別往右移了｜，往左移一點", "h": "lane R 4.5 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}, {"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "不要從左超｜，從右邊超", "h": "pass L @60", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "pass", "dir": "right"}]}
+{"t": "不要從左超｜，從右邊超", "h": "lane L 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}, {"kind": "pass", "dir": "right"}]}
+{"t": "不要靠右｜，往右轉", "h": "lane R 4.5 @50", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}, {"kind": "corner", "dir": "right"}]}
+{"t": "不要靠右｜，往右轉", "h": "turn R ? @50", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}, {"kind": "corner", "dir": "right"}]}
+{"t": "不要往左轉｜，往左靠就好", "h": "turn L ? @40", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "lane", "dir": "left"}]}
+{"t": "不要往左轉｜，往左靠就好", "h": "lane L 4.5 @40", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}, {"kind": "lane", "dir": "left"}]}
+{"t": "現在不要右轉｜，一百後再右轉", "h": "turn R 90 @20", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1, "when": "now"}, {"kind": "corner", "dir": "right", "nums": ["dist"]}]}
+{"t": "不要靠左啦｜，靠右兩公尺", "h": "lane L 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "lane", "dir": "right", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "不需要右轉｜，往左一點", "h": "turn R 30 @60", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}, {"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "不需要右轉｜，往左一點", "h": "lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}, {"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "超車不要｜，先煞車", "h": "pass R @30", "c": [{"kind": "fix", "fix": "cancel", "target": 1}, {"kind": "brake"}]}
+{"t": "不要左轉｜，先慢一點", "h": "turn L 90 @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "slow"}]}
+{"t": "不要左轉｜，先慢一點", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}, {"kind": "slow"}]}
+{"t": "不是右轉，是左轉", "h": "turn R 90 @50", "c": [{"kind": "fix", "fix": "flip", "dir": "right", "target": 1}]}
+{"t": "反了，不是右是左", "h": "turn R 45 @80", "c": [{"kind": "fix", "fix": "flip", "dir": "right", "target": 1}]}
+{"t": "不是左邊超是右邊超", "h": "pass L @50", "c": [{"kind": "fix", "fix": "flip", "dir": "left", "target": 1}]}
+{"t": "不要往右偏｜，往左偏", "h": "lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}, {"kind": "lane", "dir": "left"}]}
+{"t": "不要左轉｜右轉啦", "h": "turn L 60 @70", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "corner", "dir": "right"}]}
+{"t": "不要右45｜，右90", "h": "turn R 45 @90", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1, "nums": ["angle"]}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "不要靠右｜，超車", "h": "lane R 4.5 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}, {"kind": "pass"}]}
+{"t": "別左轉別左轉｜，右轉右轉", "h": "turn L ? @30", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "corner", "dir": "right"}]}
+{"t": "不是要左轉｜是要靠左", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "lane", "dir": "left"}]}
+{"t": "不是要超車｜，是要靠右", "h": "pass R @50", "c": [{"kind": "fix", "fix": "cancel", "target": 1}, {"kind": "lane", "dir": "right"}]}
+{"t": "不用左轉｜，接著右轉九十", "h": "turn L 90 @60", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "左轉取消｜，改右轉", "h": "turn L 90 @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "corner", "dir": "right", "edit": "replace"}]}
+{"t": "沒有要靠左喔｜，往左轉一點就好", "h": "lane L 4.5 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "沒有要靠左喔｜，往左轉一點就好", "h": "turn L 20 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}, {"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "不要急煞｜，慢慢減速", "h": "turn R 60 @120", "c": [{"kind": "fix", "fix": "cancel", "target": 0}, {"kind": "slow"}]}
+{"t": "那條換成右轉55度好了", "h": "turn L 45 @100", "c": [{"kind": "corner", "dir": "right", "edit": "replace", "nums": ["angle"]}]}
+{"t": "改成右四十度", "h": "turn R 90 @60; lane L 3 @0; turn R 60 @150", "c": [{"kind": "corner", "dir": "right", "edit": "replace", "nums": ["angle"]}]}
+{"t": "換成靠左", "h": "lane R 4.5 @50", "c": [{"kind": "lane", "dir": "left", "edit": "replace"}]}
+{"t": "換成靠左啦", "h": "pass R @80", "c": [{"kind": "lane", "dir": "left", "edit": "replace"}]}
+{"t": "改成左轉九十", "h": "turn R 90 @80", "c": [{"kind": "corner", "dir": "left", "edit": "replace", "nums": ["angle"]}]}
+{"t": "改一百後右轉", "h": "turn R 90 @50", "c": [{"kind": "corner", "dir": "right", "edit": "replace", "nums": ["dist"]}]}
+{"t": "改五十後左轉", "h": "turn L 90 @120", "c": [{"kind": "corner", "dir": "left", "edit": "replace", "nums": ["dist"]}]}
+{"t": "我說錯啦｜改成左四十五", "h": "turn L 90 @70", "c": [{"kind": "fix", "fix": "cancel"}, {"kind": "corner", "dir": "left", "edit": "replace", "nums": ["angle"]}]}
+{"t": "不對不對｜，改成往右靠一點", "h": "lane L 3 @0", "c": [{"kind": "fix", "fix": "cancel"}, {"kind": "lane", "dir": "right", "lane_size": "small", "edit": "replace"}]}
+{"t": "右30那邊幫我換成｜右75", "h": "turn R 30 @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1, "nums": ["angle"]}, {"kind": "corner", "dir": "right", "edit": "replace", "target": 1, "nums": ["angle"]}]}
+{"t": "把那個右30換成｜右60度", "h": "turn R 30 @80; lane L 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 2, "nums": ["angle"]}, {"kind": "corner", "dir": "right", "edit": "replace", "target": 2, "nums": ["angle"]}]}
+{"t": "原本的右三十改成｜右九十", "h": "turn L 90 @50; turn R 30 @120", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1, "nums": ["angle"]}, {"kind": "corner", "dir": "right", "edit": "replace", "target": 1, "nums": ["angle"]}]}
+{"t": "把靠左改成｜靠右", "h": "lane L 4.5 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "lane", "dir": "right", "edit": "replace", "target": 1}]}
+{"t": "把靠左改成｜靠右", "h": "lane L 4.5 @40; turn R 90 @150", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 2}, {"kind": "lane", "dir": "right", "edit": "replace", "target": 2}]}
+{"t": "第二個改成左轉", "h": "turn R 90 @60; turn R 45 @120; lane L 3 @200", "c": [{"kind": "corner", "dir": "left", "edit": "replace", "target": 2}]}
+{"t": "換成從右邊超", "h": "pass L @50", "c": [{"kind": "pass", "dir": "right", "edit": "replace"}]}
+{"t": "改成往左靠三公尺", "h": "lane L 4.5 @0", "c": [{"kind": "lane", "dir": "left", "lane_size": "number", "edit": "replace", "nums": ["meters"]}]}
+{"t": "改成右轉", "h": "turn L 60 @90", "c": [{"kind": "corner", "dir": "right", "edit": "replace"}]}
+{"t": "那改成右轉好了", "h": "lane R 4.5 @40", "c": [{"kind": "corner", "dir": "right", "edit": "replace"}]}
+{"t": "不是｜，換成右轉", "h": "turn L ? @30", "c": [{"kind": "fix", "fix": "cancel"}, {"kind": "corner", "dir": "right", "edit": "replace"}]}
+{"t": "改成右邊緩彎", "h": "turn R 90 @110", "c": [{"kind": "corner", "dir": "right", "angle_word": "45", "edit": "replace"}]}
+{"t": "換成左邊髮夾", "h": "turn L 90 @80", "c": [{"kind": "corner", "dir": "left", "angle_word": "180", "edit": "replace"}]}
+{"t": "左轉那個改成｜右轉", "h": "turn L 90 @80; lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 2}, {"kind": "corner", "dir": "right", "edit": "replace", "target": 2}]}
+{"t": "把超車改成｜靠右", "h": "pass R @40", "c": [{"kind": "fix", "fix": "cancel", "target": 1}, {"kind": "lane", "dir": "right", "edit": "replace", "target": 1}]}
+{"t": "把右九十改成｜左四十五", "h": "turn R 90 @100", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1, "nums": ["angle"]}, {"kind": "corner", "dir": "left", "edit": "replace", "target": 1, "nums": ["angle"]}]}
+{"t": "改成一百五十後右九十", "h": "turn R 90 @50", "c": [{"kind": "corner", "dir": "right", "edit": "replace", "nums": ["dist", "angle"]}]}
+{"t": "換成慢慢左轉", "h": "turn L 90 @60", "c": [{"kind": "corner", "dir": "left", "manner": "gentle", "edit": "replace"}]}
+{"t": "改成右四十五｜，然後靠左", "h": "turn R 90 @70", "c": [{"kind": "corner", "dir": "right", "edit": "replace", "nums": ["angle"]}, {"kind": "lane", "dir": "left"}]}
+{"t": "把第二個改成｜右六十", "h": "turn L 90 @60; turn L 45 @120; pass R @200", "c": [{"kind": "fix", "fix": "cancel", "target": 2}, {"kind": "corner", "dir": "right", "edit": "replace", "target": 2, "nums": ["angle"]}]}
+{"t": "最後那個改成靠右", "h": "turn L 45 @50; lane L 4.5 @130", "c": [{"kind": "lane", "dir": "right", "edit": "replace", "target": 1}]}
+{"t": "靠左那個換成｜往左轉", "h": "lane L 4.5 @40; turn R 90 @150", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 2}, {"kind": "corner", "dir": "left", "edit": "replace", "target": 2}]}
+{"t": "改成網右四十", "h": "turn R 60 @90", "c": [{"kind": "corner", "dir": "right", "edit": "replace", "nums": ["angle"]}]}
+{"t": "欸那個改成左轉三十就好了", "h": "turn L 90 @0", "c": [{"kind": "corner", "dir": "left", "edit": "replace", "nums": ["angle"]}]}
+{"t": "換成右邊六十度", "h": "turn L 45 @80; turn R 90 @140", "c": [{"kind": "corner", "dir": "right", "edit": "replace", "nums": ["angle"]}]}
+{"t": "改成往左移一點就好", "h": "lane L 6 @0", "c": [{"kind": "lane", "dir": "left", "lane_size": "small", "edit": "replace"}]}
+{"t": "換成往右閃很多", "h": "lane R 3 @20", "c": [{"kind": "lane", "dir": "right", "lane_size": "big", "edit": "replace"}]}
+{"t": "改成暫時靠右", "h": "lane R 4.5 @50", "c": [{"kind": "lane", "dir": "right", "lane_hold": "temp", "edit": "replace"}]}
+{"t": "改從左邊超車", "h": "pass R @70", "c": [{"kind": "pass", "dir": "left", "edit": "replace"}]}
+{"t": "算了｜，改成左轉", "h": "turn R 45 @60", "c": [{"kind": "fix", "fix": "cancel"}, {"kind": "corner", "dir": "left", "edit": "replace"}]}
+{"t": "錯了錯了｜，換成右一百三十五", "h": "turn R 90 @50", "c": [{"kind": "fix", "fix": "cancel"}, {"kind": "corner", "dir": "right", "edit": "replace", "nums": ["angle"]}]}
+{"t": "那個右轉改成｜左轉九十度", "h": "turn R ? @70; lane L 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 2}, {"kind": "corner", "dir": "left", "edit": "replace", "target": 2, "nums": ["angle"]}]}
+{"t": "把左轉改成｜靠左", "h": "turn L ? @60", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}, {"kind": "lane", "dir": "left", "edit": "replace", "target": 1}]}
+{"t": "把靠右兩公尺改成｜靠右四公尺", "h": "lane R 2 @30", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1, "nums": ["meters"]}, {"kind": "lane", "dir": "right", "lane_size": "number", "edit": "replace", "target": 1, "nums": ["meters"]}]}
+{"t": "把左60改成｜左90", "h": "turn L 60 @100; turn R 45 @180; lane R 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 3, "nums": ["angle"]}, {"kind": "corner", "dir": "left", "edit": "replace", "target": 3, "nums": ["angle"]}]}
+{"t": "把那個左45改成｜右45", "h": "turn R 90 @40; turn L 45 @90", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1, "nums": ["angle"]}, {"kind": "corner", "dir": "right", "edit": "replace", "target": 1, "nums": ["angle"]}]}
+{"t": "改成兩百後再左轉", "h": "turn L 90 @80", "c": [{"kind": "corner", "dir": "left", "edit": "replace", "nums": ["dist"]}]}
+{"t": "改成等一下再右轉", "h": "turn R 60 @0", "c": [{"kind": "corner", "dir": "right", "when": "soon", "edit": "replace"}]}
+{"t": "換成馬上左轉", "h": "turn L 90 @150", "c": [{"kind": "corner", "dir": "left", "when": "now", "edit": "replace"}]}
+{"t": "改成右邊小彎", "h": "turn R 90 @60", "c": [{"kind": "corner", "dir": "right", "angle_word": "30", "edit": "replace"}]}
+{"t": "改成左急彎喔", "h": "turn L 45 @70", "c": [{"kind": "corner", "dir": "left", "angle_word": "90", "edit": "replace"}]}
+{"t": "不對啦｜，改成右轉四十五度", "h": "turn L 45 @100; pass L @30", "c": [{"kind": "fix", "fix": "cancel"}, {"kind": "corner", "dir": "right", "edit": "replace", "nums": ["angle"]}]}
+{"t": "換成往右靠", "h": "turn R ? @0", "c": [{"kind": "lane", "dir": "right", "edit": "replace"}]}
+{"t": "改超車", "h": "lane L 4.5 @60", "c": [{"kind": "pass", "edit": "replace"}]}
+{"t": "改成右六十", "c": [{"kind": "corner", "dir": "right", "edit": "replace", "nums": ["angle"]}]}
+{"t": "超車那個改成｜靠左就好", "h": "pass L @60; turn R 45 @140", "c": [{"kind": "fix", "fix": "cancel", "target": 2}, {"kind": "lane", "dir": "left", "edit": "replace", "target": 2}]}
+{"t": "欸，靠右那句當我沒講", "h": "lane R 3 @15; turn R 90 @90", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 2}]}
+{"t": "欸，靠右那句當我沒講", "h": "pass R @20; turn R 90 @90", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "超車先免了｜，跟著他就好", "h": "turn R 45 @0; pass L @60", "c": [{"kind": "fix", "fix": "cancel"}, {"kind": "chat"}]}
+{"t": "不用往左邊打了", "h": "turn L 60 @0; turn R 45 @70; lane L 3 @160", "c": [{"kind": "fix", "dir": "left", "fix": "cancel", "target": 3}]}
+{"t": "不用往左邊打了", "h": "turn R 60 @0; pass L @70; lane L 3 @160", "c": [{"kind": "fix", "dir": "left", "fix": "cancel", "target": 0}]}
+{"t": "先前說的左髮夾換成｜左邊直角", "h": "turn L 180 @95; turn L 45 @170", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 2}, {"kind": "corner", "dir": "left", "angle_word": "90", "edit": "replace", "target": 2}]}
+{"t": "中間那條改成從右邊超過去", "h": "lane R 3 @5; pass L @25; turn R 90 @105", "c": [{"kind": "pass", "dir": "right", "edit": "replace", "target": 2}]}
+{"t": "最前面那條改到八十公尺後再往左", "h": "turn L ? @30; turn R 60 @150; lane R 6 @240", "c": [{"kind": "corner", "dir": "left", "edit": "replace", "target": 3, "nums": ["dist"]}]}
+{"t": "剛說要右轉的地方改成｜往左貼一點", "h": "turn R 30 @65", "c": [{"kind": "fix", "fix": "cancel", "dir": "right"}, {"kind": "lane", "dir": "left", "lane_size": "small", "edit": "replace"}]}
+{"t": "最早那個左轉不用做了", "h": "turn L ? @40; turn R ? @130; turn L 90 @260", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 3}]}

@@ -12,6 +12,7 @@
   lane L 3 @0 temp     暫時往左平移 3 m，開一段自己回來
   pass R @0            從右超車
   straight             直線
+  straight @100        100 後直線
   cmd brake_hard | cmd stop | cmd slow | cmd go
   fix cancel | fix flip | fix tighter | fix looser | fix earlier | fix later
   fix clear            全部取消（正在做的也停），直直開
@@ -64,6 +65,8 @@ def parse(s):
             elif k == "pass":
                 note["dir"] = {"L": 1, "R": -1}.get(t[1], 0)
                 note["dist"], note["after_prev"] = _when(t[2])
+            elif k == "straight" and len(t) > 1:
+                note["dist"], note["after_prev"] = _when(t[1])
             if rep:
                 note["target"] = 1 if target is None else target
             out.append({"type": "note", "note": note})
@@ -124,7 +127,7 @@ def show(actions):
             elif n["kind"] == "pass":
                 parts.append(f"pass {side} {_w(n)}")
             else:
-                parts.append("straight")
+                parts.append("straight" if n["dist"] == 0 and not n["after_prev"] else f"straight {_w(n)}")
             if n.get("replace"):
                 parts[-1] += " replace"
                 if n.get("target", 1) != 1:

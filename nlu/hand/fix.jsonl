@@ -1,0 +1,384 @@
+{"t": "多一點好了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "少一點好了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "再多一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "再少一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "再轉多一點喔", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "再轉少一點點喔", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "還要多一點", "h": "turn R 45 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "還要少一點", "h": "turn R 90 @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "更多", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "更少", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "轉更多一些", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "轉更少啦", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "稍微多一點點", "h": "turn L 30 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "稍微少一點點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "要多轉一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "要少轉一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "你轉太少了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "轉太多了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "哎呀轉太少了", "h": "turn R 45 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "欸轉太多了啦", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "轉不夠", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "轉不夠啦再多", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "轉過頭了", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "把彎加大", "h": "turn L ? @80", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "這個彎變小一點", "h": "turn L ? @80", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "彎可以再大一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "彎再小一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "角度大一點", "h": "turn L ? @50", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "角度弄小一點", "h": "turn L ? @50", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "角度好像太大了", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "角度太小了啦", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "急一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "緩一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "再急一點", "h": "turn R 60 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "再緩一點", "h": "turn R 90 @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "打多一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "打少一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "方向盤再打一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "方向盤回一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "要多很多", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big"}]}
+{"t": "要少很多", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser", "fix_size": "big"}]}
+{"t": "再轉超多", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big"}]}
+{"t": "再轉少很多", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser", "fix_size": "big"}]}
+{"t": "多一點，多一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "少一點少一點少一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "還不夠，再多", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "太多了太多了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "都一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "在轉多一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "在轉少一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "灣加大一點", "h": "turn R ? @60", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "可以再多一些", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "可以再少一些", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "往左再多一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter", "dir": "left"}]}
+{"t": "往左再少一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser", "dir": "left"}]}
+{"t": "往右再多轉一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter", "dir": "right"}]}
+{"t": "往右再少轉一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser", "dir": "right"}]}
+{"t": "往左轉很多", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big", "dir": "left"}]}
+{"t": "往右轉很多很多", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big", "dir": "right"}]}
+{"t": "左邊轉超多啦", "h": "turn L 45 @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big", "dir": "left"}]}
+{"t": "向右轉非常多", "h": "turn R 30 @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big", "dir": "right"}]}
+{"t": "左轉多一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter", "dir": "left"}]}
+{"t": "左轉少一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser", "dir": "left"}]}
+{"t": "右轉還要再多", "h": "turn R 60 @0", "c": [{"kind": "fix", "fix": "tighter", "dir": "right"}]}
+{"t": "右轉還要再少", "h": "turn R 60 @0", "c": [{"kind": "fix", "fix": "looser", "dir": "right"}]}
+{"t": "左邊再打多一點啦", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter", "dir": "left"}]}
+{"t": "左邊打少一點啦", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser", "dir": "left"}]}
+{"t": "網左再多一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter", "dir": "left"}]}
+{"t": "往右在少一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser", "dir": "right"}]}
+{"t": "方向盤往右再打一些", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter", "dir": "right"}]}
+{"t": "方向盤稍微回來一些", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "右邊那個彎加大", "h": "turn L ? @40; turn R ? @150", "c": [{"kind": "fix", "fix": "tighter", "dir": "right"}]}
+{"t": "左邊那個彎小一點", "h": "turn L ? @40; turn R ? @150", "c": [{"kind": "fix", "fix": "looser", "dir": "left", "target": 2}]}
+{"t": "左轉那個再多一點", "h": "turn L ? @0; turn R 90 @120", "c": [{"kind": "fix", "fix": "tighter", "dir": "left", "target": 2}]}
+{"t": "右轉那個少一點", "h": "turn L ? @0; turn R 90 @120", "c": [{"kind": "fix", "fix": "looser", "dir": "right"}]}
+{"t": "現在這個多一點", "h": "turn L ? @0; turn R ? @100", "c": [{"kind": "fix", "fix": "tighter", "target": 2}]}
+{"t": "現在這個少一點", "h": "turn R ? @0; turn L ? @90", "c": [{"kind": "fix", "fix": "looser", "target": 2}]}
+{"t": "下一個彎角度大一點", "h": "turn L ? @0; turn R ? @100", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "下一個彎角度小一點", "h": "turn R ? @0; turn L ? @90", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "右90那個再多一點", "h": "turn R 90 @60; turn L 45 @180", "c": [{"kind": "fix", "fix": "tighter", "dir": "right", "target": 2, "nums": ["angle"]}]}
+{"t": "左45那個少一點", "h": "turn R 90 @60; turn L 45 @180", "c": [{"kind": "fix", "fix": "looser", "dir": "left", "nums": ["angle"]}]}
+{"t": "第一個彎再急一點", "h": "turn L ? @70; turn R ? @160", "c": [{"kind": "fix", "fix": "tighter", "target": 2}]}
+{"t": "第一個彎再緩一點", "h": "turn L ? @70; turn R ? @160", "c": [{"kind": "fix", "fix": "looser", "target": 2}]}
+{"t": "第二個彎急一點", "h": "turn R ? @50; turn L ? @140", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "第二個彎緩一點", "h": "turn R ? @50; turn L ? @140", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "那個髮夾不用那麼多", "h": "lane L 3 @0; turn R 180 @120", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "那個彎要更多", "h": "lane R 4.5 @0; turn L ? @100", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "那個彎要更少", "h": "lane R 4.5 @0; turn L ? @100", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "嗯……多一點吧我覺得", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "嗯……少一點吧我覺得", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "不夠不夠", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "太過了太過了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "還差一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "再大力一點轉", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "轉小力一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "這彎轉得不夠", "h": "turn R 45 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "這彎轉得太多", "h": "turn R 45 @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "多轉一點點就好", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "少轉一點點就好", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "再多一點！", "h": "turn R 30 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "再少一點！", "h": "turn R 30 @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "多一點多一點，還要", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "超級多", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big"}]}
+{"t": "再多很多啦", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big"}]}
+{"t": "再少很多啦", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser", "fix_size": "big"}]}
+{"t": "轉太多太多了", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser", "fix_size": "big"}]}
+{"t": "轉太少太少了", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big"}]}
+{"t": "彎大很多", "h": "turn L ? @90", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big"}]}
+{"t": "彎小很多", "h": "turn L ? @90", "c": [{"kind": "fix", "fix": "looser", "fix_size": "big"}]}
+{"t": "早一點好了", "h": "turn L ? @80", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "晚一點好了", "h": "turn L ? @80", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "再早一點", "h": "turn R 90 @100", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "再晚一點點", "h": "turn R 90 @100", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "近一點的地方轉", "h": "turn L ? @120", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "遠一點的地方轉", "h": "turn L ? @120", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "提早一點轉", "h": "turn R ? @60", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "延後一點轉", "h": "turn R ? @60", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "提前轉", "h": "turn L 45 @90", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "晚點轉", "h": "turn L 45 @90", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "早點轉啦", "h": "turn R ? @70", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "延後再轉", "h": "turn R ? @70", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "要更早入彎", "h": "turn L ? @50", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "要更晚入彎", "h": "turn L ? @50", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "入彎時間早一點", "h": "turn R 60 @110", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "入彎時間晚一點", "h": "turn R 60 @110", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "你入彎太晚了", "h": "turn L ? @30", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "你入彎太早了", "h": "turn L ? @30", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "剛剛太早入彎了", "h": "turn R ? @40", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "剛剛太晚入彎了", "h": "turn R ? @40", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "轉得太早了", "h": "turn L ? @20", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "轉得太晚了", "h": "turn L ? @20", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "你這樣轉太早了", "h": "turn R 90 @0", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "你這樣轉太晚了", "h": "turn R 90 @0", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "稍微早點", "h": "turn L ? @100", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "稍微晚點", "h": "turn L ? @100", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "還要再早", "h": "turn R ? @80", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "還要再晚", "h": "turn R ? @80", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "要早一點轉喔", "h": "turn L 30 @60", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "要晚一點轉喔", "h": "turn L 30 @60", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "更早", "h": "turn R ? @90", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "更晚", "h": "turn R ? @90", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "提早一點入彎", "h": "turn L ? @70", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "延後一點入彎", "h": "turn L ? @70", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "那個彎近一點", "h": "lane R 3 @0; turn L ? @130", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "那個彎遠一點", "h": "lane R 3 @0; turn L ? @130", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "找一點轉", "h": "turn R ? @60", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "碗一點轉", "h": "turn R ? @60", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "提前一點點", "h": "turn L ? @40", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "往後延一點點", "h": "turn L ? @40", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "早一點早一點", "h": "turn R ? @50", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "晚一點晚一點", "h": "turn R ? @50", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "欸太晚了啦，早點", "h": "turn L ? @20", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "欸太早了啦，晚點", "h": "turn L ? @20", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "不要等那麼久，早點轉", "h": "turn R ? @150", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "不要那麼急著轉，晚點", "h": "turn R ? @150", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "左轉早一點", "h": "turn L ? @80", "c": [{"kind": "fix", "fix": "earlier", "dir": "left"}]}
+{"t": "左轉晚一點", "h": "turn L ? @80", "c": [{"kind": "fix", "fix": "later", "dir": "left"}]}
+{"t": "往右那個提早", "h": "turn R ? @90", "c": [{"kind": "fix", "fix": "earlier", "dir": "right"}]}
+{"t": "往右那個延後", "h": "turn R ? @90", "c": [{"kind": "fix", "fix": "later", "dir": "right"}]}
+{"t": "右轉再近一點", "h": "turn R 45 @100", "c": [{"kind": "fix", "fix": "earlier", "dir": "right"}]}
+{"t": "右轉再遠一點", "h": "turn R 45 @100", "c": [{"kind": "fix", "fix": "later", "dir": "right"}]}
+{"t": "入灣早一點", "h": "turn L ? @60", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "入灣晚一點", "h": "turn L ? @60", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "可以提早一些轉", "h": "turn R ? @120", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "可以晚一些轉", "h": "turn R ? @120", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "右90那個晚一點轉", "h": "turn L 45 @50; turn R 90 @140", "c": [{"kind": "fix", "fix": "later", "dir": "right", "nums": ["angle"]}]}
+{"t": "右九十那個早一點", "h": "turn L 45 @50; turn R 90 @140", "c": [{"kind": "fix", "fix": "earlier", "dir": "right", "nums": ["angle"]}]}
+{"t": "左45那個再晚一點", "h": "turn L 45 @50; turn R 90 @140", "c": [{"kind": "fix", "fix": "later", "dir": "left", "target": 2, "nums": ["angle"]}]}
+{"t": "左四十五的早一點", "h": "turn L 45 @50; turn R 90 @140", "c": [{"kind": "fix", "fix": "earlier", "dir": "left", "target": 2, "nums": ["angle"]}]}
+{"t": "剛剛那個靠左的晚一點", "h": "lane L 3 @60; turn R ? @150", "c": [{"kind": "fix", "fix": "later", "dir": "left", "target": 2}]}
+{"t": "剛剛那個靠左的早一點", "h": "lane L 3 @60; turn R ? @150", "c": [{"kind": "fix", "fix": "earlier", "dir": "left", "target": 2}]}
+{"t": "靠右那個提早", "h": "turn L ? @80; lane R 4.5 @200", "c": [{"kind": "fix", "fix": "earlier", "dir": "right"}]}
+{"t": "靠右那個延後", "h": "turn L ? @80; lane R 4.5 @200", "c": [{"kind": "fix", "fix": "later", "dir": "right"}]}
+{"t": "第二個彎早一點", "h": "turn R ? @60; turn L ? @170", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "第二個彎晚一點", "h": "turn R ? @60; turn L ? @170", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "第一個彎早一點", "h": "turn R ? @60; turn L ? @170", "c": [{"kind": "fix", "fix": "earlier", "target": 2}]}
+{"t": "第一個彎晚一點", "h": "turn R ? @60; turn L ? @170", "c": [{"kind": "fix", "fix": "later", "target": 2}]}
+{"t": "第一個晚點轉", "h": "turn L ? @40; turn R 45 @110; turn L 90 @220", "c": [{"kind": "fix", "fix": "later", "target": 3}]}
+{"t": "第一個提早轉", "h": "turn L ? @40; turn R 45 @110; turn L 90 @220", "c": [{"kind": "fix", "fix": "earlier", "target": 3}]}
+{"t": "中間那個彎早一點", "h": "turn L ? @40; turn R 45 @110; turn L 90 @220", "c": [{"kind": "fix", "fix": "earlier", "target": 2}]}
+{"t": "中間那個彎晚一點", "h": "turn L ? @40; turn R 45 @110; turn L 90 @220", "c": [{"kind": "fix", "fix": "later", "target": 2}]}
+{"t": "最後一個彎延後", "h": "turn L ? @40; turn R 45 @110; turn L 90 @220", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "最後一個彎提前", "h": "turn L ? @40; turn R 45 @110; turn L 90 @220", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "第三個早點", "h": "turn R ? @30; turn R ? @90; turn L ? @180", "c": [{"kind": "fix", "fix": "earlier", "nums": ["other"]}]}
+{"t": "第二個晚點", "h": "turn R ? @30; turn R ? @90; turn L ? @180", "c": [{"kind": "fix", "fix": "later", "target": 2}]}
+{"t": "左轉那個晚一點", "h": "turn R ? @30; turn R ? @90; turn L ? @180", "c": [{"kind": "fix", "fix": "later", "dir": "left"}]}
+{"t": "左邊那個彎近一點", "h": "turn L ? @70; turn R ? @160", "c": [{"kind": "fix", "fix": "earlier", "dir": "left", "target": 2}]}
+{"t": "右邊那個彎遠一點", "h": "turn L ? @70; turn R ? @160", "c": [{"kind": "fix", "fix": "later", "dir": "right"}]}
+{"t": "超車那個晚一點再超", "h": "pass L @80; turn R ? @200", "c": [{"kind": "fix", "fix": "later", "target": 2}]}
+{"t": "超車那個早一點", "h": "pass L @80; turn R ? @200", "c": [{"kind": "fix", "fix": "earlier", "target": 2}]}
+{"t": "那個髮夾早一點", "h": "turn L 45 @60; turn R 180 @170", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "那個髮夾晚一點", "h": "turn L 45 @60; turn R 180 @170", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "前面那個早點", "h": "turn L ? @50; turn L ? @150", "c": [{"kind": "fix", "fix": "earlier", "target": 2}]}
+{"t": "後面那個晚點", "h": "turn L ? @50; turn L ? @150", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "後面那個早點", "h": "turn L ? @50; turn L ? @150", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "前面那個晚點", "h": "turn L ? @50; turn L ? @150", "c": [{"kind": "fix", "fix": "later", "target": 2}]}
+{"t": "剛才講的左轉，早一點", "h": "turn L ? @90; lane R 3 @200", "c": [{"kind": "fix", "fix": "earlier", "dir": "left", "target": 2}]}
+{"t": "剛才講的左轉，晚一點", "h": "turn L ? @90; lane R 3 @200", "c": [{"kind": "fix", "fix": "later", "dir": "left", "target": 2}]}
+{"t": "右邊那個灣碗一點", "h": "turn L ? @70; turn R ? @160", "c": [{"kind": "fix", "fix": "later", "dir": "right"}]}
+{"t": "第二個彎再急一點", "h": "turn L ? @60; turn R ? @150", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "第二個彎再緩一些", "h": "turn L ? @60; turn R ? @150", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "左邊那個轉多一點", "h": "turn L ? @60; turn R ? @150", "c": [{"kind": "fix", "fix": "tighter", "dir": "left", "target": 2}]}
+{"t": "左邊那個轉少一點", "h": "turn L ? @60; turn R ? @150", "c": [{"kind": "fix", "fix": "looser", "dir": "left", "target": 2}]}
+{"t": "右邊的多轉一些", "h": "turn L ? @60; turn R ? @150", "c": [{"kind": "fix", "fix": "tighter", "dir": "right"}]}
+{"t": "右邊的少轉一些", "h": "turn L ? @60; turn R ? @150", "c": [{"kind": "fix", "fix": "looser", "dir": "right"}]}
+{"t": "第一個彎轉多一點", "h": "turn R ? @30; turn L ? @90; turn R 60 @200", "c": [{"kind": "fix", "fix": "tighter", "target": 3}]}
+{"t": "第一個彎轉少一點", "h": "turn R ? @30; turn L ? @90; turn R 60 @200", "c": [{"kind": "fix", "fix": "looser", "target": 3}]}
+{"t": "右60那個角度大一點", "h": "turn R ? @30; turn L ? @90; turn R 60 @200", "c": [{"kind": "fix", "fix": "tighter", "dir": "right", "nums": ["angle"]}]}
+{"t": "右六十那個角度小一點", "h": "turn R ? @30; turn L ? @90; turn R 60 @200", "c": [{"kind": "fix", "fix": "looser", "dir": "right", "nums": ["angle"]}]}
+{"t": "左轉那個彎加大", "h": "turn R ? @30; turn L ? @90; turn R 60 @200", "c": [{"kind": "fix", "fix": "tighter", "dir": "left", "target": 2}]}
+{"t": "左轉那個彎縮小一點", "h": "turn R ? @30; turn L ? @90; turn R 60 @200", "c": [{"kind": "fix", "fix": "looser", "dir": "left", "target": 2}]}
+{"t": "那個髮夾再大一點", "h": "turn L 30 @50; turn L 180 @140", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "那個小彎再小一點", "h": "turn L 30 @50; turn L 180 @140", "c": [{"kind": "fix", "fix": "looser", "target": 2}]}
+{"t": "現在這個再多一點｜，後面那個不用", "h": "turn R ? @0; turn L ? @150", "c": [{"kind": "fix", "fix": "tighter", "target": 2}, {"kind": "fix", "fix": "cancel"}]}
+{"t": "等一下那個轉多一點", "h": "turn R ? @0; turn L ? @150", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "反掉了啦", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "反了反了", "h": "turn R ? @60", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "是另一邊", "h": "turn L 90 @80", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "另外一邊啦", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "左右相反了", "h": "turn L ? @40", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "方向顛倒了", "h": "turn R 45 @0", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "搞反了啦", "h": "lane L 3 @0", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "欸你弄反了", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "飯了啦", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "不是這邊，另一邊", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "相反相反", "h": "lane R 4.5 @0", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "我講反了", "h": "turn R 90 @100", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "抱歉我說反了，是另一個方向", "h": "turn L ? @70", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "方向錯了啦反過來", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "反方向", "h": "turn L 60 @50", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "第一個彎反了", "h": "turn L ? @60; turn R ? @150", "c": [{"kind": "fix", "fix": "flip", "target": 2}]}
+{"t": "第二個彎方向反了", "h": "turn L ? @60; turn R ? @150", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "左轉那個講反了", "h": "turn L ? @60; lane R 3 @150", "c": [{"kind": "fix", "fix": "flip", "dir": "left", "target": 2}]}
+{"t": "靠右那個是另一邊", "h": "turn L ? @60; lane R 3 @150", "c": [{"kind": "fix", "fix": "flip", "dir": "right"}]}
+{"t": "超車那個反了，另一邊超", "h": "pass R @50; turn L ? @180", "c": [{"kind": "fix", "fix": "flip", "target": 2}]}
+{"t": "那個髮夾方向反了", "h": "turn R 30 @40; turn L 180 @160", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "現在這個反了", "h": "turn R ? @0; turn L ? @120", "c": [{"kind": "fix", "fix": "flip", "target": 2}]}
+{"t": "反過來啦另一邊", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "完了完了反了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "打直打直", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "回正吧方向盤", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "別再轉了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "嗯好", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "這樣夠了", "h": "turn L 90 @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "可以了耶", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "OK了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好好好", "h": "turn R 45 @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好了好了好了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "夠了夠了夠了", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "ok ok", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "可以可以", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好，打直", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "方向盤回正", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "車頭擺正", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "不要再轉了啦", "h": "turn R 90 @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "大直", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "會正", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "這樣就好了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "差不多了，回正", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好啦可以了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "停止轉彎", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "OK夠了", "h": "turn L 135 @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "可以了打直打直", "h": "turn R ? @0; turn L ? @120", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "夠了夠了啦", "h": "turn L ? @0; lane R 3 @100", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好就這樣", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "把方向盤打正", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "轉到這裡就好", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好了停", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "OK OK OK", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "行了行了，夠囉", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好的", "h": "turn L ? @120", "c": [{"kind": "chat"}]}
+{"t": "OK收到", "h": "lane R 3 @0", "c": [{"kind": "chat"}]}
+{"t": "嗯可以", "h": "turn R 90 @80", "c": [{"kind": "chat"}]}
+{"t": "好哇我懂了", "c": [{"kind": "chat"}]}
+{"t": "都不要了", "h": "turn L ? @80", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "改直走", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "直走就好", "h": "turn L 45 @60; turn R ? @150", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "全部取消掉吧", "h": "lane L 3 @50; turn R ? @140", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "通通不要了啦", "h": "turn R ? @0; turn L ? @100", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "什麼都不要，直直開", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "剛剛講的都不算", "h": "turn L ? @40; lane R 4.5 @120; turn R 90 @220", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "全部作廢", "h": "turn R 60 @90", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "不要轉了，直走", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "統統取消掉", "h": "pass L @30; turn R ? @150", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "就直直開就好了", "h": "turn R ? @70", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "我講的全部都不要", "h": "turn L ? @60; turn L ? @130", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "全部清掉", "h": "lane R 3 @0; turn L ? @90", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "都取消，直接直走", "h": "turn R 45 @40; turn L 45 @100", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "之走就好", "h": "turn L ? @50", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "都不要樂", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "算了全部都不要轉", "h": "turn L ? @30; turn R ? @110", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "通通取消改直走", "h": "turn R 90 @0", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "前面那些都不用了", "h": "turn L ? @60; pass R @140", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "沒有彎，直走", "h": "turn L ? @100", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "整個取消啦", "h": "turn R ? @0; lane L 3 @90", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "全都不要，直的", "h": "turn L 30 @20", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "回來囉", "h": "lane L 3 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "回原車道", "h": "lane R 4.5 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "回中間去", "h": "lane L 4.5 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "現在可以回來了", "h": "lane R 3 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "回到原本的車道", "h": "lane L 6 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "開回去中間", "h": "lane R 4.5 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "回原本的位置", "h": "lane L 3 @0; turn R ? @150", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "車子移回來", "h": "lane R 3 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "回到中線", "h": "lane L 4.5 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "灰來灰來", "h": "lane R 4.5 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "回圓車道", "h": "lane L 3 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "超完了，回來", "h": "pass L @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "好了可以回來", "h": "lane R 6 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "回來回來回來", "h": "lane L 4.5 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "閃過了，回中間", "h": "lane R 3 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "移回去原來那條", "h": "lane L 3 @0; turn L ? @200", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "回到路中間", "h": "lane R 4.5 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "車身擺回來", "h": "lane L 4.5 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "沒事了回來吧", "h": "lane R 3 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "回去回去", "h": "lane L 6 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "開回原車道喔", "h": "pass R @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "已經閃過去了，開回來", "h": "lane L 3 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "回來中間一點", "h": "lane R 4.5 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "再稍微多一點", "h": "turn L 45 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "再稍微少一點", "h": "turn L 45 @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "還可以更多", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "還可以更少", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "要再大一點的彎", "h": "turn L ? @70", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "要再小一點的彎", "h": "turn L ? @70", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "更急一點", "h": "turn R 45 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "更緩一點", "h": "turn R 45 @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "方向盤打多一些", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "方向盤打少一些", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "那個彎角度要多一點", "h": "turn R ? @100", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "那個彎角度要少一點", "h": "turn R ? @100", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "轉多一點｜，然後早一點", "h": "turn L ? @60", "c": [{"kind": "fix", "fix": "tighter"}, {"kind": "fix", "fix": "earlier"}]}
+{"t": "轉少一點｜，然後晚一點", "h": "turn R ? @60", "c": [{"kind": "fix", "fix": "looser"}, {"kind": "fix", "fix": "later"}]}
+{"t": "早一點轉｜，再多轉一點", "h": "turn R 45 @80", "c": [{"kind": "fix", "fix": "earlier"}, {"kind": "fix", "fix": "tighter"}]}
+{"t": "晚一點轉｜，再少轉一點", "h": "turn R 45 @80", "c": [{"kind": "fix", "fix": "later"}, {"kind": "fix", "fix": "looser"}]}
+{"t": "反了｜，而且要早一點", "h": "turn L ? @90", "c": [{"kind": "fix", "fix": "flip"}, {"kind": "fix", "fix": "earlier"}]}
+{"t": "好打直｜，然後回中間", "h": "turn L ? @0; lane L 3 @0", "c": [{"kind": "fix", "fix": "straighten"}, {"kind": "fix", "fix": "back"}]}
+{"t": "往左轉很多", "h": "turn R ? @0", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "往右轉很多啊", "h": "turn L ? @0", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "右轉很多欸", "h": "turn R 45 @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big", "dir": "right"}]}
+{"t": "左邊再轉很多", "h": "turn L ? @0; turn R ? @150", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big", "dir": "left", "target": 2}]}
+{"t": "網右轉很多", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big", "dir": "right"}]}
+{"t": "我說多一點啦你怎麼沒動", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "我說少一點啦你怎麼還在轉", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "這個彎比我想的還要急，多轉一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "這個彎比我想的還要緩，少轉一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "快撞了多一點多一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "要衝出去了少一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "嗯再多個一點", "h": "turn R 30 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "嗯再少個一點", "h": "turn R 30 @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "那個彎晚一點，大概晚一點點就好", "h": "turn L ? @110", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "那個彎早一點，大概早一點點就好", "h": "turn L ? @110", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "還太早，等一下再轉", "h": "turn R ? @10", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "已經太晚了快轉", "h": "turn R ? @10", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "要提早一點點入彎喔", "h": "turn L 90 @70", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "要延後一點點入彎喔", "h": "turn L 90 @70", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "再近一些", "h": "turn R ? @130", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "再遠一些", "h": "turn R ? @130", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "更早一點喔", "h": "turn L ? @50", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "更晚一點喔", "h": "turn L ? @50", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "稍微提前轉", "h": "turn R 60 @90", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "稍微延後轉", "h": "turn R 60 @90", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "左轉很多", "h": "turn L 45 @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big", "dir": "left"}]}
+{"t": "向右轉很多", "h": "turn R ? @0; turn L 90 @65", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big", "dir": "right", "target": 2}]}
+{"t": "方向盤往右打很多", "h": "turn R 20 @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big", "dir": "right"}]}
+{"t": "向左很多", "h": "turn L ? @0; lane R 3 @40; pass L @80", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big", "dir": "left", "target": 3}]}
+{"t": "往左打很多很多", "h": "lane L 6 @0", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "往左打很多很多", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter", "dir": "left", "fix_size": "big"}]}
+{"t": "右邊要轉很多", "h": "turn R ? @85", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "右邊要轉很多", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big", "dir": "right"}]}
+{"t": "左邊那個入彎點再往前挪一點", "h": "turn L 90 @55; turn R 90 @120", "c": [{"kind": "fix", "dir": "left", "fix": "earlier", "target": 2}]}
+{"t": "入彎的時間往後延一些", "h": "turn R 90 @60", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "不要這麼早就打方向盤", "h": "turn R ? @25", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "別等那麼晚才開始轉啊", "h": "turn R ? @80", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "還沒到啦，晚點再切過去", "h": "lane L 3 @45", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "來不及了，提前靠右", "h": "lane R 4.5 @55", "c": [{"kind": "fix", "fix": "earlier", "dir": "right"}]}
+{"t": "這樣轉得不夠多", "h": "turn L 45 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "太多了，再收一點方向盤", "h": "turn R 90 @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "你這彎角度還差一點", "h": "turn R 60 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "角度不用那麼大啦", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "再往右多帶一點點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter", "dir": "right"}]}
+{"t": "左彎的幅度再縮一點", "h": "turn L 90 @60; lane R 4.5 @115", "c": [{"kind": "fix", "fix": "looser", "dir": "left", "target": 2}]}
+{"t": "好，可以拉直了", "h": "turn L ? @0; turn R 45 @100", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好，我是說整串取消", "h": "turn L ? @0; turn R 45 @100", "c": [{"kind": "fix", "fix": "clear"}]}
