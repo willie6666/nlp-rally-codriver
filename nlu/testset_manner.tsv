@@ -1,0 +1,28 @@
+# 「怎麼轉」保留評測句（慢慢／輕輕 = gentle 弧線放大；快速／用力／重 = sharp 弧線縮小；稍微 = 小角度或小平移）。
+# 在寫產生器的這部分之前寫的，之後不照錯誤改資料。
+慢慢向左轉	turn L ? @- gentle
+輕輕右轉	turn R ? @- gentle
+溫柔地右轉	turn R ? @- gentle
+快速右轉	turn R ? @- sharp
+用力向左打	turn L ? @- sharp
+迅速左轉	turn L ? @- sharp
+重右	turn R ? @- sharp
+二十米後用力左甩	turn L ? @20 sharp
+一百後慢慢右轉九十	turn R 90 @100 gentle
+前面快速左轉	turn L ? @50 sharp
+等一下重重地往右	turn R ? @100 sharp
+右90 輕一點	turn R 90 @- gentle
+左轉四十五 慢慢的	turn L 45 @- gentle
+稍微向左	turn L 30 @-
+稍微右轉	turn R 30 @-
+稍微靠右	lane R 1.5 @0
+稍微往左移	lane L 1.5 @0
+慢慢靠左	lane L 3 @0 gentle
+輕輕往左偏	lane L 3 @0 gentle
+快速換到右邊	lane R 3 @0 sharp
+快速向右靠一點	lane R 1.5 @0 sharp
+急轉向右	turn R 90 @-
+稍微急一點	fix tighter
+慢慢開	cmd slow
+重踩煞車	cmd brake_hard
+快速通過	cmd go
