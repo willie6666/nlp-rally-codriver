@@ -5,7 +5,8 @@
 接下來要做什麼見 [PLAN.md](PLAN.md)。
 
 模型：[Laya](https://huggingface.co/convaiinnovations/laya) 的 `multilingual` 版（mmBERT-base 編碼器，322M，Apache-2.0），
-在本機 RTX 4070 上用合成資料微調。不產生文字，只對每一題的選項給機率。
+在本機 RTX 4070 上微調。v8.1 以前使用合成資料，v9 從原始模型用[逐句撰寫的資料](hand/README.md)重新微調。
+模型只對每一題的選項給機率。
 
 ![遊戲裡用 Laya 解析（右上角顯示延遲）](../data/laya_ingame.png)
 
@@ -37,8 +38,8 @@
 
 數字由 pre.py 讀（抄寫：Laya 沒有自由輸出數字的題型），模型只決定「這個數字是距離還是角度」，所以數字本身不會讀錯。
 其他全部由模型判斷：**在哪裡切成子句**（v8 起；之前是規則：標點、連接詞、兩個方向字）、取代、打直、微調、時機、
-是不是在回答車手。產生器知道每句話是由哪幾段組成的，所以每個切點的答案也是產生器給的；
-語音辨識常在一句話中間亂加逗號（「等一下，左轉」），產生器也會在 10% 的子句裡亂插逗號，教模型逗號不一定是分界。
+是不是在回答車手。v9 的切句標註直接寫在原句裡，例如「煞車｜後往左轉」。
+「｜」只用來建立標準答案，推論時由 Laya 決定切句位置。
 
 ## 結果
 
@@ -183,7 +184,17 @@ v8.1 在真人句多對的：「再轉少一點」「轉小一點」「向左更
 講了數字的照數字。遊戲的「更多／少一點」±15 → ±20 度。評測句裡沒講數字的 108 句標準答案跟著改（設計改變），
 上表的分數照新標準答案重算也一樣（模型選的選項沒變）。
 
-同時用更多資料（1.6 萬句）在雲端 GPU 訓練 2 輪／3 輪的版本（`aws/train_aws.sh`、`colab/train_colab.sh`）比較。
+**v9 逐句撰寫資料的實驗**
+
+評測目標是比較兩種訓練流程在真人語句（`testset_real.tsv`）和日常調整
+（`testset_adj.tsv`，包含「彎加大」、「更早入彎」、連續動作與「轉很多」）的整句正確率。
+原有的評測檔和標準答案維持原樣。v8.1 累積了多版合成資料的訓練，v9 從原始 Laya multilingual 開始，
+兩者的資料量和起點都不同，分數差異無法單獨歸因於句子的撰寫方式。
+
+六份 JSONL 共 1,900 筆，排除正規化後和評測集相同的整句，同一句的不同情境放在同一側。
+訓練 1,748 筆（3,900 列，22,420 題，Laya 另抽 400 題做校準），開發 152 筆。
+訓練集包含 699 筆有歷史指令、105 筆有車手回問、361 筆有多段的語句，三類可能重疊。
+評測以 `schema.canon` 比較實際組出的整句動作，獨立於 Laya 訓練報告中的單題校準分數。
 
 **語音辨識評測**（`asr_eval.py`，使用者照 `asr_script.txt` 唸 30 句，`game/voice_record.gd` 錄）：
 
@@ -225,13 +236,13 @@ v8 多對的是「等一下，左轉」（語音辨識加的逗號）；剩下�
 | `pre.py` | 全形轉半形、讀數字、切點候選（切不切由 Laya 決定） |
 | `schema.py` | 題目與選項、組回 actions、比較用的 `canon()` |
 | `dsl.py` | 短指令文字（`turn L 90 @100; turn R 45 +0`）↔ actions，寫標準答案用 |
-| `gen.py` | 合成訓練資料：先決定答案再寫成各種說法；切句對不上的丟掉（比例會印出來） |
+| [`hand/`](hand/README.md)、`hand.py` | v9 原句、標註規格、驗證、分組與轉換 |
+| `gen.py`、`mine.py` | 舊實驗的合成與難題篩選工具，v9 不使用 |
 | `nlu.py` | `LayaNLU.parse(text, asked=None, history=None)`；預設 `ckpt_v81`；回傳 actions、子句、切點 |
 | `server.py` | 本機 HTTP 服務，遊戲呼叫它（`POST /parse {"text": ..., "asked": null／"dir"／"dist", "history": [...]}`） |
 | `asr.py` | 語音辨識：Qwen3-ASR-0.6B（transformers 內建的 `-hf` 版）＋ OpenCC 簡轉台灣繁體；server 的 `POST /asr {"wav_b64": ...}` 用它（`--no-asr` 不載入）。單獨跑：`python nlu/asr.py a.wav` |
-| `mine.py` | 挑難題：產生一大批句子，只留目前模型答錯或沒把握的，加一些隨機舊題 |
 | `train_fast.py` | 微調（每段只訓練有關的題目、可以只跑 1 輪）；`laya-train` 也可以用 |
-| `eval.py` | Laya 的整句正確率（`--vs` 和另一個版本比） |
+| `eval.py` | Laya 的整句正確率（`--all` 全部 TSV，`--vs` 和另一個版本比） |
 | `testset*.tsv` | 人寫的評測句（不拿來訓練）；第三欄 = 車手剛問了什麼，第四欄 = 之前的指令（DSL） |
 | `aws/train_aws.sh` | 開一台 AWS GPU VM（g6e.xlarge → g5 → g6）訓練，做完刪掉；4 小時後自己關機刪除當保險 |
 | `colab/train_colab.sh` | 在 Colab A100 上訓練；拿到的 runtime 失敗時保留、重跑會接著用；檔案切 40MB 傳 |
@@ -243,27 +254,44 @@ v8 多對的是「等一下，左轉」（語音辨識加的逗號）；剩下�
 nix-shell                       # 第一次會建 .venv
 uv pip install "laya[serve]==0.6.0" soundfile soxr opencc   # 後三個是語音辨識用
 
-# 產生資料、微調（4070 筆電 8 GB 約 60 分鐘）；v5 從 v3 繼續訓練
-python nlu/gen.py --n 11000 --seed 41 --out data/nlu/train_v5.jsonl --utterances data/nlu/train_v5_utt.jsonl
-python nlu/gen.py --n 500 --seed 42 --out data/nlu/dev_v5.jsonl --utterances data/nlu/dev_v5_utt.jsonl
-python nlu/train_fast.py --data data/nlu/train_v5.jsonl --base nlu/ckpt_v3 --out nlu/ckpt_v5 --epochs 1 --checkpointing
-# v6：從 v5 挑難題再訓練（挑題約 21 分鐘、訓練約 30 分鐘）；v7 一樣，換成 --ckpt nlu/ckpt_v6 --pool 14000 --seed 61
-python nlu/mine.py --ckpt nlu/ckpt_v5 --pool 20000 --seed 51 --replay 2000 --out data/nlu/train_v6.jsonl --hard-out data/nlu/hard_v6.jsonl
-python nlu/train_fast.py --data data/nlu/train_v6.jsonl --base nlu/ckpt_v5 --out nlu/ckpt_v6 --epochs 2 --checkpointing
-# 從頭訓練：--base $(ls -d ~/.cache/huggingface/hub/models--convaiinnovations--laya/snapshots/*/multilingual)
+# v9 在本機從原始模型訓練
+python -m unittest discover -s nlu
+python nlu/hand.py --out data/nlu/train_hand.jsonl --dev data/nlu/dev_hand.jsonl
+python nlu/train_fast.py --data data/nlu/train_hand.jsonl --base multilingual --out nlu/ckpt_v9 --epochs 3 --checkpointing
 
 # 評測
-python nlu/eval.py                                    # testset.tsv
-python nlu/eval.py --tsv nlu/testset_nudge.tsv --vs nlu/ckpt_v6 --show   # 和 v6 比
-python nlu/eval.py --tsv nlu/testset_hist.tsv --show
-python nlu/eval.py --synthetic data/nlu/dev_v5_utt.jsonl --show
+python nlu/eval.py --ckpt nlu/ckpt_v9 --jsonl data/nlu/dev_hand.jsonl
+python nlu/eval.py --ckpt nlu/ckpt_v9 --all
+# 已有 v8.1 時可比較兩版
+python nlu/eval.py --ckpt nlu/ckpt_v9 --vs nlu/ckpt_v81 --all
+python nlu/eval.py --ckpt nlu/ckpt_v9 --vs nlu/ckpt_v81 --tsv nlu/testset_adj.tsv --show
 
-# 遊戲會自己啟動服務（帶 --parent-pid，遊戲結束就結束）；想讓它一直開著就手動開：
-python nlu/server.py
+# 要指定遊戲使用 v9，先啟動這個服務，再開 Godot
+python nlu/server.py --ckpt nlu/ckpt_v9
 ```
 
 基底模型第一次用時會從 Hugging Face 下載到 `~/.cache/huggingface`（`laya.load` 時也會）。
 `nlu/ckpt_*/`（每個約 1.3 GB）和 `data/nlu/` 不進 git，照上面的指令可以重新產生。
+
+### 選用雲端 GPU
+
+兩個腳本都支援 `multilingual`（由遠端下載原始模型）和本機模型目錄（上傳後繼續訓練）。
+只需選一個環境。以下訓練會使用雲端額度、上傳訓練資料和 `train_fast.py`，輸出目錄須為新路徑。
+
+```bash
+# AWS 需要目前區域至少 4 個可用的 On-Demand G/VT vCPU
+aws service-quotas get-service-quota --service-code ec2 --quota-code L-DB2E81BA --query Quota.Value
+nlu/aws/train_aws.sh multilingual data/nlu/train_hand.jsonl nlu/ckpt_v9_aws 3 64
+
+# Colab 需要可分配的 A100
+colab usage
+colab sessions
+nlu/colab/train_colab.sh multilingual data/nlu/train_hand.jsonl nlu/ckpt_v9_colab 3 64
+```
+
+AWS 腳本在結束時要求終止執行個體。Colab 下載成功才釋放，中途失敗時會保留已取得的機器供重跑，
+**閒置仍可能計費**。不重跑時用 `colab stop -s nlu-ckpt-v9-colab`，再以 `colab sessions` 確認。
+若分配逾時，先用 `colab sessions` 查詢伺服器狀態。
 
 遊戲裡送出後子彈時間會維持到模型回覆（最多 1.5 秒），服務沒開或逾時這句就不算，右上角會顯示原因。
 遊玩紀錄（`data/rally_*.jsonl`）每句存模型的結果、各題答案與信心、延遲（語音另外存辨識結果和 `data/voice/` 的錄音），之後拿來補訓練資料。
