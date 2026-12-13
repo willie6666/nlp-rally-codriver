@@ -1,0 +1,389 @@
+{"t": "這個彎真的好恐怖喔", "c": [{"kind": "chat"}]}
+{"t": "前面彎小心", "c": [{"kind": "corner", "when": "ahead", "mod": "caution"}]}
+{"t": "剛剛那個彎超可怕的欸", "c": [{"kind": "chat"}]}
+{"t": "前面有彎，注意一點", "c": [{"kind": "corner", "when": "ahead", "mod": "caution"}]}
+{"t": "這條路彎好多喔", "c": [{"kind": "chat"}]}
+{"t": "等一下有個彎要轉", "c": [{"kind": "corner", "when": "soon"}]}
+{"t": "右邊有人在看", "c": [{"kind": "chat"}]}
+{"t": "右邊快，右邊", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "左邊那棵樹好漂亮", "c": [{"kind": "chat"}]}
+{"t": "左邊左邊", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "右邊風景不錯欸", "c": [{"kind": "chat"}]}
+{"t": "往右邊去", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "左邊觀眾好多喔", "c": [{"kind": "chat"}]}
+{"t": "我轉不過來了啦", "c": [{"kind": "chat"}]}
+{"t": "你怎麼都轉那麼慢", "c": [{"kind": "chat"}]}
+{"t": "轉彎轉得好爛喔我", "c": [{"kind": "chat"}]}
+{"t": "這遊戲轉彎好難", "c": [{"kind": "chat"}]}
+{"t": "轉彎啦", "c": [{"kind": "corner"}]}
+{"t": "要轉囉，轉彎了", "c": [{"kind": "corner"}]}
+{"t": "我頭好暈，一直轉", "c": [{"kind": "chat"}]}
+{"t": "車子好慢喔", "c": [{"kind": "chat"}]}
+{"t": "慢一點啦你", "c": [{"kind": "slow"}]}
+{"t": "你開好慢", "c": [{"kind": "chat"}]}
+{"t": "開慢點", "c": [{"kind": "slow"}]}
+{"t": "這台車反應很慢欸", "c": [{"kind": "chat"}]}
+{"t": "網路好慢喔", "c": [{"kind": "chat"}]}
+{"t": "放慢", "c": [{"kind": "slow"}]}
+{"t": "我剛剛講太慢了", "c": [{"kind": "chat"}]}
+{"t": "我左右分不清楚啦", "c": [{"kind": "chat"}]}
+{"t": "左右左右，好亂喔", "c": [{"kind": "chat"}]}
+{"t": "哇這個右彎好帥", "c": [{"kind": "chat"}]}
+{"t": "右彎喔這個", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "上一個左彎我差點衝出去", "c": [{"kind": "chat"}]}
+{"t": "前面左彎", "c": [{"kind": "corner", "dir": "left", "when": "ahead"}]}
+{"t": "又是髮夾彎喔，好煩", "c": [{"kind": "chat"}]}
+{"t": "前方髮夾，小心", "c": [{"kind": "corner", "angle_word": "180", "when": "ahead", "mod": "caution"}]}
+{"t": "那個直角彎好難過", "c": [{"kind": "chat"}]}
+{"t": "直角彎來了", "c": [{"kind": "corner", "angle_word": "90"}]}
+{"t": "我覺得這邊應該要右轉才對吧，算了", "c": [{"kind": "chat"}]}
+{"t": "剛才應該左轉的", "c": [{"kind": "chat"}]}
+{"t": "剛才那邊右轉就好了啊", "c": [{"kind": "chat"}]}
+{"t": "左轉，現在", "c": [{"kind": "corner", "dir": "left", "when": "now"}]}
+{"t": "為什麼要右轉", "c": [{"kind": "chat"}]}
+{"t": "右轉嗎？我也不確定", "c": [{"kind": "chat"}]}
+{"t": "那就右轉吧", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "我右手好痠", "c": [{"kind": "chat"}]}
+{"t": "左手拿飲料不方便", "c": [{"kind": "chat"}]}
+{"t": "那個轉角有台車停著欸", "c": [{"kind": "chat"}]}
+{"t": "這邊彎道好窄", "c": [{"kind": "chat"}]}
+{"t": "小心這個彎很窄", "c": [{"kind": "corner", "mod": "caution"}]}
+{"t": "彎道好滑喔剛剛", "c": [{"kind": "chat"}]}
+{"t": "前面彎道會滑，小心", "c": [{"kind": "corner", "when": "ahead", "mod": "caution"}]}
+{"t": "左邊的懸崖好高", "c": [{"kind": "chat"}]}
+{"t": "左邊是懸崖｜，靠右", "c": [{"kind": "chat"}, {"kind": "lane", "dir": "right"}]}
+{"t": "這次轉得不錯喔", "c": [{"kind": "chat"}]}
+{"t": "轉得好！", "c": [{"kind": "chat"}]}
+{"t": "轉轉轉！", "c": [{"kind": "corner"}]}
+{"t": "這個彎我閉著眼都會過", "c": [{"kind": "chat"}]}
+{"t": "你看右邊那隻狗", "c": [{"kind": "chat"}]}
+{"t": "看右邊，往右轉", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "最右邊那台是誰的車", "c": [{"kind": "chat"}]}
+{"t": "等一下會很多彎喔", "c": [{"kind": "chat"}]}
+{"t": "等一下慢慢彎過去", "c": [{"kind": "corner", "when": "soon", "manner": "gentle"}]}
+{"t": "彎好急喔嚇死我", "c": [{"kind": "chat"}]}
+{"t": "往左啊往左", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "往左靠", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "向左一點就好", "c": [{"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "車子左邊一點", "c": [{"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "車身往左", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "車頭往左", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "左邊有坑，閃一下", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "右邊一點點，方向盤", "c": [{"kind": "corner", "dir": "right", "angle_word": "10"}]}
+{"t": "往右邊靠一點點", "c": [{"kind": "lane", "dir": "right", "lane_size": "small"}]}
+{"t": "向右打一點", "c": [{"kind": "corner", "dir": "right", "angle_word": "10"}]}
+{"t": "向右移一點", "c": [{"kind": "lane", "dir": "right", "lane_size": "small"}]}
+{"t": "方向盤往左一點", "c": [{"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "整台車往左挪一點", "c": [{"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "右邊有石頭，閃左邊", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "右邊有石頭｜，往左轉", "c": [{"kind": "chat"}, {"kind": "corner", "dir": "left"}]}
+{"t": "路中間有坑洞喔，往右閃", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "前面有洞欸", "c": [{"kind": "chat"}]}
+{"t": "左邊有車，偏右一點", "c": [{"kind": "lane", "dir": "right", "lane_size": "small"}]}
+{"t": "左邊有車欸", "c": [{"kind": "chat"}]}
+{"t": "往左偏", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "往左拐", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "貼著右邊開喔", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "朝右走", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "靠右邊開", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "向左邊", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "移到左邊", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "左邊車道", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "換到右邊車道", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "右轉到那條路", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "車子往右邊偏一點點就好", "c": [{"kind": "lane", "dir": "right", "lane_size": "small"}]}
+{"t": "左邊閃很多", "c": [{"kind": "lane", "dir": "left", "lane_size": "big"}]}
+{"t": "左邊轉很多", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "往右靠多一點", "c": [{"kind": "lane", "dir": "right", "lane_size": "big"}]}
+{"t": "往右轉多一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter", "dir": "right"}]}
+{"t": "往右靠多一點", "h": "lane R 3 @0", "c": [{"kind": "lane", "dir": "right", "lane_size": "big"}]}
+{"t": "往左移三公尺", "c": [{"kind": "lane", "dir": "left", "lane_size": "number", "nums": ["meters"]}]}
+{"t": "往左轉三十度", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "閃右，左邊有落石", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "左邊落石好大顆", "c": [{"kind": "chat"}]}
+{"t": "右邊有水坑，往左邊躲一下", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "躲右邊", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "拐右邊", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "車子靠左側一點", "c": [{"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "左側轉進去", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "閃左一下下再回來", "c": [{"kind": "lane", "dir": "left", "lane_hold": "temp"}]}
+{"t": "左轉一下", "c": [{"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "往左閃一下", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "向左擺一點", "c": [{"kind": "corner", "dir": "left", "angle_word": "10"}]}
+{"t": "車往右邊移過去", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "車往右邊轉過去", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "網左靠", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "網右一點", "c": [{"kind": "corner", "dir": "right", "angle_word": "10"}]}
+{"t": "右邊有人｜，靠左一點", "c": [{"kind": "chat"}, {"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "右邊有人超過來了", "c": [{"kind": "chat"}]}
+{"t": "從右邊超他", "c": [{"kind": "pass", "dir": "right"}]}
+{"t": "右邊那台好快", "c": [{"kind": "chat"}]}
+{"t": "慢慢右轉", "c": [{"kind": "corner", "dir": "right", "manner": "gentle"}]}
+{"t": "慢一點｜，右轉", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right"}]}
+{"t": "慢慢的往左打", "c": [{"kind": "corner", "dir": "left", "manner": "gentle"}]}
+{"t": "慢點｜往左打", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "left"}]}
+{"t": "左轉慢慢轉喔", "c": [{"kind": "corner", "dir": "left", "manner": "gentle"}]}
+{"t": "慢慢地彎過去", "c": [{"kind": "corner", "manner": "gentle"}]}
+{"t": "放慢速度｜再彎過去", "c": [{"kind": "slow"}, {"kind": "corner"}]}
+{"t": "右轉九十，慢慢來", "c": [{"kind": "corner", "dir": "right", "manner": "gentle", "nums": ["angle"]}]}
+{"t": "先減速｜，然後右轉九十", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "慢慢往右靠", "c": [{"kind": "lane", "dir": "right", "manner": "gentle"}]}
+{"t": "慢一點｜然後往右靠", "c": [{"kind": "slow"}, {"kind": "lane", "dir": "right"}]}
+{"t": "輕輕往左轉一點", "c": [{"kind": "corner", "dir": "left", "angle_word": "10", "manner": "gentle"}]}
+{"t": "慢慢轉｜，不要急", "c": [{"kind": "corner", "manner": "gentle"}, {"kind": "chat"}]}
+{"t": "慢下來｜，要轉了", "c": [{"kind": "slow"}, {"kind": "corner"}]}
+{"t": "左邊慢慢的轉進去", "c": [{"kind": "corner", "dir": "left", "manner": "gentle"}]}
+{"t": "速度慢一點｜，左邊轉進去", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "left"}]}
+{"t": "慢慢地右四十五", "c": [{"kind": "corner", "dir": "right", "manner": "gentle", "nums": ["angle"]}]}
+{"t": "慢一點喔｜，接著右四十五", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "漫漫右轉", "c": [{"kind": "corner", "dir": "right", "manner": "gentle"}]}
+{"t": "滿一點｜，左轉", "c": [{"kind": "slow"}, {"kind": "corner", "dir": "left"}]}
+{"t": "溫柔一點往右轉", "c": [{"kind": "corner", "dir": "right", "manner": "gentle"}]}
+{"t": "用力往右轉", "c": [{"kind": "corner", "dir": "right", "manner": "sharp"}]}
+{"t": "快一點｜，右轉", "c": [{"kind": "go"}, {"kind": "corner", "dir": "right"}]}
+{"t": "轉太少了啦，不夠", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "欸你轉太多", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "你太早轉了", "h": "turn R ? @40", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "已經太晚了啦", "h": "turn L ? @20", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "再晚就撞了", "h": "turn R 90 @30", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "再晚就撞牆了啦", "h": "turn L ? @25", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "再早一點就會撞到", "h": "turn R ? @60", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "轉這麼少怎麼過得去", "h": "turn R 30 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "轉那麼多要去哪", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "根本轉不夠啊", "h": "turn L 45 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "你轉太大力了", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "太早了太早了", "h": "turn L 90 @50", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "現在轉太早喔", "h": "turn R ? @70", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "這樣會太晚轉", "h": "turn L ? @40", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "等到那邊才轉就來不及了", "h": "turn R 60 @80", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "太早轉會切到草地", "h": "turn L ? @50", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "轉太少，會衝出去", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "轉太多會撞內側", "h": "turn L 60 @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "超級不夠的啦，轉超多", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big"}]}
+{"t": "轉超級多了", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser", "fix_size": "big"}]}
+{"t": "早太多了吧", "h": "turn R ? @90", "c": [{"kind": "fix", "fix": "later", "fix_size": "big"}]}
+{"t": "晚超多的", "h": "turn L ? @30", "c": [{"kind": "fix", "fix": "earlier", "fix_size": "big"}]}
+{"t": "怎麼那麼晚才講", "c": [{"kind": "chat"}]}
+{"t": "我講太晚了對不起", "c": [{"kind": "chat"}]}
+{"t": "唉太晚了，沒救了", "c": [{"kind": "chat"}]}
+{"t": "今天太晚了，玩完這局就睡", "c": [{"kind": "chat"}]}
+{"t": "我太早講了啦", "c": [{"kind": "chat"}]}
+{"t": "唉，上一個轉太少了", "c": [{"kind": "chat"}]}
+{"t": "剛剛那個彎轉太多了", "c": [{"kind": "chat"}]}
+{"t": "左轉太少了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter", "dir": "left"}]}
+{"t": "右邊轉太多", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "looser", "dir": "right"}]}
+{"t": "右轉太早啦", "h": "turn R 45 @60", "c": [{"kind": "fix", "fix": "later", "dir": "right"}]}
+{"t": "左轉太晚了", "h": "turn L 90 @30", "c": [{"kind": "fix", "fix": "earlier", "dir": "left"}]}
+{"t": "左轉太晚了", "h": "turn R 30 @40; turn L 90 @120", "c": [{"kind": "fix", "fix": "earlier", "dir": "left"}]}
+{"t": "右轉太早啦", "h": "turn R 45 @60; turn L 30 @140", "c": [{"kind": "fix", "fix": "later", "dir": "right", "target": 2}]}
+{"t": "轉得太少了吧", "h": "turn L 30 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "專太多了", "h": "turn L 30 @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "太宅轉了", "h": "turn R ? @50", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "是要晚一點啦", "h": "turn R ? @50", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "提早一點", "h": "turn L ? @80", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "不要轉右了啦，算了", "h": "turn R 60 @90", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "不要轉了啦，算了", "h": "turn R 60 @90", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "不要切", "h": "turn R 60 @90", "c": [{"kind": "mod", "mod": "dont_cut"}]}
+{"t": "右邊不用轉了", "h": "turn L 45 @60; turn R 90 @140", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "左邊不用轉了", "h": "turn L 45 @60; turn R 90 @140", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 2}]}
+{"t": "通通都不用轉了", "h": "turn L 45 @60; turn R 90 @140", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "別轉了，直直開", "h": "turn L ? @70", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "別切內線喔", "h": "turn L ? @70", "c": [{"kind": "mod", "mod": "dont_cut"}]}
+{"t": "左轉不要了", "h": "turn L ? @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 1}]}
+{"t": "左轉不要了", "h": "turn R 90 @80", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 0}]}
+{"t": "那個右轉不要", "h": "turn R ? @50; lane L 3 @0", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 2}]}
+{"t": "右轉的話不要切進去", "c": [{"kind": "corner", "dir": "right", "mod": "dont_cut"}]}
+{"t": "右邊彎別切太多", "c": [{"kind": "corner", "dir": "right", "mod": "dont_cut"}]}
+{"t": "不要切彎，聽到沒", "c": [{"kind": "mod", "mod": "dont_cut"}]}
+{"t": "不要轉啦，直走就好", "h": "turn R 30 @100", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "不用轉，一直直走", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "不要轉左邊", "h": "turn L 90 @120; turn R 45 @200", "c": [{"kind": "fix", "fix": "cancel", "dir": "left", "target": 2}]}
+{"t": "不要往右靠了", "h": "lane R 3 @60", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 1}]}
+{"t": "不要靠了", "h": "lane R 3 @60", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "不要超了", "h": "pass L @80", "c": [{"kind": "fix", "fix": "cancel"}]}
+{"t": "不要轉右邊了啦", "h": "turn L 30 @50", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 0}]}
+{"t": "布要轉了", "h": "turn R ? @60", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "不要切喔", "h": "turn L 135 @60", "c": [{"kind": "mod", "mod": "dont_cut"}]}
+{"t": "左邊不要切", "h": "turn L 135 @60", "c": [{"kind": "mod", "mod": "dont_cut"}]}
+{"t": "髮夾那個早一點", "h": "turn L 180 @150; turn R 45 @220", "c": [{"kind": "fix", "fix": "earlier", "target": 2}]}
+{"t": "九十那個取消", "h": "turn R 30 @60; turn L 90 @130", "c": [{"kind": "fix", "fix": "cancel", "target": 1, "nums": ["angle"]}]}
+{"t": "九十那個取消", "h": "turn L 90 @60; turn R 30 @130", "c": [{"kind": "fix", "fix": "cancel", "target": 2, "nums": ["angle"]}]}
+{"t": "迴轉那個晚一點", "h": "turn R 180 @100; lane L 3 @0", "c": [{"kind": "fix", "fix": "later", "target": 2}]}
+{"t": "四十五度那個多轉一點", "h": "turn L 45 @50; turn R 90 @120", "c": [{"kind": "fix", "fix": "tighter", "target": 2, "nums": ["angle"]}]}
+{"t": "九十的那個少轉一點", "h": "turn L 45 @50; turn R 90 @120", "c": [{"kind": "fix", "fix": "looser", "target": 1, "nums": ["angle"]}]}
+{"t": "小彎那個不要了", "h": "turn R 30 @40; turn L 135 @110", "c": [{"kind": "fix", "fix": "cancel", "target": 2}]}
+{"t": "那個急的提早一點", "h": "turn R 30 @40; turn L 135 @110", "c": [{"kind": "fix", "fix": "earlier", "target": 1}]}
+{"t": "一百三十五那個晚點轉", "h": "turn L 135 @90; turn R 60 @170; lane R 3 @0", "c": [{"kind": "fix", "fix": "later", "target": 3, "nums": ["angle"]}]}
+{"t": "六十度的不要", "h": "turn L 135 @90; turn R 60 @170", "c": [{"kind": "fix", "fix": "cancel", "target": 1, "nums": ["angle"]}]}
+{"t": "U彎那個不用了", "h": "turn L 180 @80; turn R 90 @200", "c": [{"kind": "fix", "fix": "cancel", "target": 2}]}
+{"t": "直角那個轉大一點", "h": "turn R 90 @70; turn L 30 @150", "c": [{"kind": "fix", "fix": "tighter", "target": 2}]}
+{"t": "三十的那個早點", "h": "turn R 90 @70; turn L 30 @150", "c": [{"kind": "fix", "fix": "earlier", "target": 1, "nums": ["angle"]}]}
+{"t": "二十度那個收回", "h": "turn R 20 @40; turn L 90 @90", "c": [{"kind": "fix", "fix": "cancel", "target": 2, "nums": ["angle"]}]}
+{"t": "髮夾彎好難，那個早一點", "h": "turn R 180 @130; turn L 30 @60", "c": [{"kind": "fix", "fix": "earlier", "target": 2}]}
+{"t": "九十那個彎好可怕", "h": "turn R 30 @60; turn L 90 @130", "c": [{"kind": "chat", "nums": ["other"]}]}
+{"t": "那個髮夾我剛剛差點翻車", "c": [{"kind": "chat"}]}
+{"t": "要轉彎了喔", "c": [{"kind": "corner"}]}
+{"t": "前面要轉", "c": [{"kind": "corner", "when": "ahead"}]}
+{"t": "前面要轉右", "c": [{"kind": "corner", "dir": "right", "when": "ahead"}]}
+{"t": "等等轉一個大彎", "c": [{"kind": "corner", "when": "soon"}]}
+{"t": "等等往左一個大彎", "c": [{"kind": "corner", "dir": "left", "when": "soon"}]}
+{"t": "轉一百三十五", "c": [{"kind": "corner", "nums": ["angle"]}]}
+{"t": "左一百三十五", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "五十後轉", "c": [{"kind": "corner", "nums": ["dist"]}]}
+{"t": "五十後轉右", "c": [{"kind": "corner", "dir": "right", "nums": ["dist"]}]}
+{"t": "前面一個急彎", "c": [{"kind": "corner", "when": "ahead", "angle_word": "90"}]}
+{"t": "前面一個右急彎", "c": [{"kind": "corner", "dir": "right", "when": "ahead", "angle_word": "90"}]}
+{"t": "要掉頭了", "c": [{"kind": "corner", "angle_word": "180"}]}
+{"t": "往右掉頭", "c": [{"kind": "corner", "dir": "right", "angle_word": "180"}]}
+{"t": "要彎了要彎了", "c": [{"kind": "corner"}]}
+{"t": "右邊右邊要彎了", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "要轉個小彎喔", "c": [{"kind": "corner", "angle_word": "30"}]}
+{"t": "往左轉個小彎", "c": [{"kind": "corner", "dir": "left", "angle_word": "30"}]}
+{"t": "打方向盤", "c": [{"kind": "corner"}]}
+{"t": "方向盤打右", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "專彎了", "c": [{"kind": "corner"}]}
+{"t": "賺左邊", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "是右，右", "q": "dir", "h": "turn ? 45 @90", "c": [{"kind": "answer", "dir": "right"}]}
+{"t": "右轉四十五", "q": "dir", "h": "turn ? ? @90", "c": [{"kind": "corner", "dir": "right", "nums": ["angle"]}]}
+{"t": "左邊啊", "q": "dir", "h": "turn ? 90 @60", "c": [{"kind": "answer", "dir": "left"}]}
+{"t": "左轉九十度", "q": "dir", "h": "turn ? ? @60", "c": [{"kind": "corner", "dir": "left", "nums": ["angle"]}]}
+{"t": "往右往右啦", "q": "dir", "h": "turn ? ? @100", "c": [{"kind": "answer", "dir": "right"}]}
+{"t": "往右靠啦", "q": "dir", "h": "turn ? ? @100", "c": [{"kind": "lane", "dir": "right"}]}
+{"t": "右邊｜，然後接左轉", "q": "dir", "h": "turn ? 60 @80", "c": [{"kind": "answer", "dir": "right"}, {"kind": "corner", "dir": "left"}]}
+{"t": "左邊喔，五十後", "q": "dir", "h": "turn ? ? @120", "c": [{"kind": "answer", "dir": "left", "nums": ["dist"]}]}
+{"t": "五十後左轉三十", "q": "dir", "h": "turn ? ? @120", "c": [{"kind": "corner", "dir": "left", "nums": ["dist", "angle"]}]}
+{"t": "不知道欸", "q": "dir", "h": "turn ? ? @70", "c": [{"kind": "chat"}]}
+{"t": "我也不知道左還右", "q": "dir", "h": "turn ? 90 @70", "c": [{"kind": "chat"}]}
+{"t": "你問我我問誰", "q": "dir", "c": [{"kind": "chat"}]}
+{"t": "左邊吧應該", "q": "dir", "h": "turn ? ? @70", "c": [{"kind": "answer", "dir": "left"}]}
+{"t": "先不要轉", "q": "dir", "h": "turn ? ? @70", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "算了不轉了", "q": "dir", "h": "turn ? 45 @50", "c": [{"kind": "fix", "fix": "clear"}]}
+{"t": "現在啊現在", "q": "dist", "h": "turn R 90 @150", "c": [{"kind": "answer", "when": "now"}]}
+{"t": "右轉，就現在", "q": "dist", "h": "turn R 90 @150", "c": [{"kind": "corner", "dir": "right", "when": "now"}]}
+{"t": "八十公尺後", "q": "dist", "h": "turn L ? @150", "c": [{"kind": "answer", "nums": ["dist"]}]}
+{"t": "八十度", "q": "dist", "h": "turn L ? @150", "c": [{"kind": "chat", "nums": ["angle"]}]}
+{"t": "等一下，等一下", "q": "dist", "h": "turn R ? @150", "c": [{"kind": "answer", "when": "soon"}]}
+{"t": "等一下再靠右", "q": "dist", "h": "turn R ? @150", "c": [{"kind": "lane", "dir": "right", "when": "soon"}]}
+{"t": "前面那邊啊", "q": "dist", "h": "turn L 45 @200", "c": [{"kind": "answer", "when": "ahead"}]}
+{"t": "右邊啊右邊", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "左邊啊", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "好嘞", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好嘞", "h": "turn R ? @90", "c": [{"kind": "chat"}]}
+{"t": "OK OK OK", "h": "turn L 90 @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "OK OK OK", "c": [{"kind": "chat"}]}
+{"t": "這樣好了", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "這樣好了", "h": "lane L 3 @0", "c": [{"kind": "chat"}]}
+{"t": "OK OK", "h": "turn R 45 @0; turn L 90 @120", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "OK OK", "h": "turn R 45 @60; turn L 90 @120", "c": [{"kind": "chat"}]}
+{"t": "好喔，可以了", "h": "turn L 60 @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好喔，可以了", "c": [{"kind": "chat"}]}
+{"t": "好，這樣就行", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好，這樣就行", "h": "turn R 30 @100", "c": [{"kind": "chat"}]}
+{"t": "歐K", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "歐K", "c": [{"kind": "chat"}]}
+{"t": "嗯嗯好", "h": "turn R 90 @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "嗯嗯好", "h": "pass R @0", "c": [{"kind": "chat"}]}
+{"t": "好好，停", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好好好你很棒", "c": [{"kind": "chat"}]}
+{"t": "對啊", "h": "turn R ? @0", "c": [{"kind": "chat"}]}
+{"t": "對對對就是這樣", "h": "turn L 45 @0", "c": [{"kind": "chat"}]}
+{"t": "沒錯繼續轉", "h": "turn L ? @0", "c": [{"kind": "chat"}]}
+{"t": "還沒還沒，繼續", "h": "turn R ? @0", "c": [{"kind": "chat"}]}
+{"t": "夠了，回正", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好，現在右轉", "h": "turn L ? @0", "c": [{"kind": "corner", "dir": "right", "when": "now"}]}
+{"t": "好｜，右轉", "c": [{"kind": "chat"}, {"kind": "corner", "dir": "right"}]}
+{"t": "OK那就靠左", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "OK了吧這樣", "h": "turn L 30 @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "OK了吧這樣", "h": "turn L 30 @50", "c": [{"kind": "chat"}]}
+{"t": "可以了，這樣就可以", "h": "lane R 3 @40; turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "號", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好了好了好了", "h": "turn R 135 @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "好了好了好了", "c": [{"kind": "chat"}]}
+{"t": "這樣好嗎", "h": "turn R ? @0", "c": [{"kind": "chat"}]}
+{"t": "好險", "h": "turn L ? @0", "c": [{"kind": "chat"}]}
+{"t": "好險差點撞到", "c": [{"kind": "chat"}]}
+{"t": "好難喔", "h": "turn R ? @0", "c": [{"kind": "chat"}]}
+{"t": "右轉的時候我手會抖", "c": [{"kind": "chat"}]}
+{"t": "右轉的時候慢慢轉", "c": [{"kind": "corner", "dir": "right", "manner": "gentle"}]}
+{"t": "這個左彎會越來越急", "c": [{"kind": "corner", "dir": "left", "mod": "tightens"}]}
+{"t": "上次這個左彎越轉越急，我就衝出去了", "c": [{"kind": "chat"}]}
+{"t": "前面右彎會打開", "c": [{"kind": "corner", "dir": "right", "when": "ahead", "mod": "opens"}]}
+{"t": "那個彎出口很寬啦，不用怕", "c": [{"kind": "chat"}]}
+{"t": "這彎不用減速吧", "c": [{"kind": "chat"}]}
+{"t": "這彎要減速", "c": [{"kind": "slow"}]}
+{"t": "彎前煞車｜然後左轉", "c": [{"kind": "brake"}, {"kind": "corner", "dir": "left"}]}
+{"t": "煞車煞太晚了啦", "c": [{"kind": "chat"}]}
+{"t": "踩煞車啊", "h": "turn L ? @30", "c": [{"kind": "brake"}]}
+{"t": "左轉轉到一半要回正喔", "c": [{"kind": "chat"}]}
+{"t": "方向回正囉", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "可以回來原本那邊了", "h": "lane L 3 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "回到中間", "h": "lane R 4.5 @0", "c": [{"kind": "fix", "fix": "back"}]}
+{"t": "方向盤回來", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "straighten"}]}
+{"t": "反了啦是右", "h": "turn L ? @60", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "左右講反了，對不起喔", "c": [{"kind": "chat"}]}
+{"t": "另一邊", "h": "lane L 3 @0", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "另一邊的觀眾在揮手", "c": [{"kind": "chat"}]}
+{"t": "再右一點", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter", "dir": "right"}]}
+{"t": "再右一點", "c": [{"kind": "corner", "dir": "right", "angle_word": "10"}]}
+{"t": "多轉一點左邊", "h": "turn L 45 @0", "c": [{"kind": "fix", "fix": "tighter", "dir": "left"}]}
+{"t": "往左轉很多很多", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter", "fix_size": "big", "dir": "left"}]}
+{"t": "往左轉很多很多", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "早點右轉", "h": "turn R 60 @100", "c": [{"kind": "fix", "fix": "earlier", "dir": "right"}]}
+{"t": "早點右轉", "c": [{"kind": "corner", "dir": "right", "when": "now"}]}
+{"t": "你左轉太早了啦", "h": "turn L 45 @70", "c": [{"kind": "fix", "fix": "later", "dir": "left"}]}
+{"t": "你上一個左轉太早了啦", "c": [{"kind": "chat"}]}
+{"t": "差點就飛出去了，太晚轉了", "h": "turn R 90 @20", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "剛剛差點飛出去，太晚轉了啦", "c": [{"kind": "chat"}]}
+{"t": "要撞了要撞了快轉", "h": "turn L ? @10", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "轉那麼早幹嘛", "h": "turn R ? @80", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "這麼晚才轉喔", "h": "turn L 90 @30", "c": [{"kind": "fix", "fix": "earlier"}]}
+{"t": "怎麼那麼早就彎了", "h": "turn R 45 @90", "c": [{"kind": "fix", "fix": "later"}]}
+{"t": "不夠急啦", "h": "turn L 60 @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "太急了太急了", "h": "turn R 90 @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "這彎太急了吧", "c": [{"kind": "chat"}]}
+{"t": "轉過頭啦笨蛋", "h": "turn L 135 @0", "c": [{"kind": "fix", "fix": "looser"}]}
+{"t": "還差一些", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "還差一點就贏了", "c": [{"kind": "chat"}]}
+{"t": "慢慢轉多一點", "h": "turn L ? @0", "c": [{"kind": "fix", "fix": "tighter"}]}
+{"t": "慢一點｜，左轉多一點", "h": "turn L ? @0", "c": [{"kind": "slow"}, {"kind": "fix", "fix": "tighter", "dir": "left"}]}
+{"t": "慢慢靠左｜，然後左轉", "c": [{"kind": "lane", "dir": "left", "manner": "gentle"}, {"kind": "corner", "dir": "left"}]}
+{"t": "左邊有坑｜，左轉的時候小心", "c": [{"kind": "chat"}, {"kind": "corner", "dir": "left", "mod": "caution"}]}
+{"t": "右邊有坑｜，右轉不要切", "c": [{"kind": "chat"}, {"kind": "corner", "dir": "right", "mod": "dont_cut"}]}
+{"t": "靠左｜然後右轉", "c": [{"kind": "lane", "dir": "left"}, {"kind": "corner", "dir": "right"}]}
+{"t": "左轉｜然後靠右", "c": [{"kind": "corner", "dir": "left"}, {"kind": "lane", "dir": "right"}]}
+{"t": "往左一點｜然後往右靠一點", "c": [{"kind": "corner", "dir": "left", "angle_word": "10"}, {"kind": "lane", "dir": "right", "lane_size": "small"}]}
+{"t": "左邊閃一下｜再右轉", "c": [{"kind": "lane", "dir": "left"}, {"kind": "corner", "dir": "right"}]}
+{"t": "右轉的那個，不要了", "h": "turn R 45 @80; turn L 90 @160", "c": [{"kind": "fix", "fix": "cancel", "dir": "right", "target": 2}]}
+{"t": "左邊有車要超我們", "c": [{"kind": "chat"}]}
+{"t": "左邊超過去", "c": [{"kind": "pass", "dir": "left"}]}
+{"t": "右後方有車追上來了", "c": [{"kind": "chat"}]}
+{"t": "左後方空的，靠左", "c": [{"kind": "lane", "dir": "left"}]}
+{"t": "右邊路比較好開", "c": [{"kind": "chat"}]}
+{"t": "左邊路面比較平，往左靠一點", "c": [{"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "這條路一直往右彎欸", "c": [{"kind": "chat"}]}
+{"t": "一直往右彎", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "左轉燈沒打啦哈哈", "c": [{"kind": "chat"}]}
+{"t": "你方向盤拿反了嗎", "c": [{"kind": "chat"}]}
+{"t": "我剛說的是右啦不是左", "h": "turn L ? @80", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "又轉錯邊了", "h": "turn R ? @0", "c": [{"kind": "fix", "fix": "flip"}]}
+{"t": "上次也轉錯邊", "c": [{"kind": "chat"}]}
+{"t": "友邊有警察欸", "c": [{"kind": "chat"}]}
+{"t": "友邊轉", "c": [{"kind": "corner", "dir": "right"}]}
+{"t": "做邊有一台車翻了", "c": [{"kind": "chat"}]}
+{"t": "做邊靠一點", "c": [{"kind": "lane", "dir": "left", "lane_size": "small"}]}
+{"t": "慢慢的就好，不要緊張", "c": [{"kind": "chat"}]}
+{"t": "慢慢的往右靠過去", "c": [{"kind": "lane", "dir": "right", "manner": "gentle"}]}
+{"t": "這邊彎彎曲曲的", "c": [{"kind": "chat"}]}
+{"t": "連續彎，小心開", "c": [{"kind": "mod", "mod": "caution"}]}
+{"t": "左邊那個彎道上面有雪", "c": [{"kind": "chat"}]}
+{"t": "左彎有雪，小心", "c": [{"kind": "corner", "dir": "left", "mod": "caution"}]}
+{"t": "要右轉還是左轉啊我忘了", "c": [{"kind": "chat"}]}
+{"t": "等一下我想想是左還是右", "c": [{"kind": "chat"}]}
+{"t": "想好了，左轉", "c": [{"kind": "corner", "dir": "left"}]}
+{"t": "超車好爽", "c": [{"kind": "chat"}]}
+{"t": "超他超他", "c": [{"kind": "pass"}]}
+{"t": "直線好無聊", "c": [{"kind": "chat"}]}
+{"t": "直線，踩下去", "c": [{"kind": "straight"}]}
+{"t": "轉多轉少都可以啦", "h": "turn R ? @0", "c": [{"kind": "chat"}]}
+{"t": "早一點晚一點沒差", "h": "turn L 45 @80", "c": [{"kind": "chat"}]}
+{"t": "晚點再說", "h": "turn L 45 @80", "c": [{"kind": "chat"}]}
