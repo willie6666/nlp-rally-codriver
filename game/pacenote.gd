@@ -30,7 +30,8 @@ var replace := false  ## 「改成右40」：取代上一條（沒講距離就�
 var target := 1  ## replace 時取代哪一條：車手清單裡第幾近講的（1 = 最近）
 var dir := 0
 var angle := 90  ## 報的角度（度）
-var angle_given := true  ## 玩家有沒有講角度（沒講：車手先轉 Driver.STEER_ANGLE 度）
+var exact := false  ## 自動領航員看賽道算好的路書：車子照算好的線精確追（玩家的「現在…」是打方向盤，只管車頭方向）
+var angle_given := true  ## 玩家有沒有講角度（沒講：車手一直轉到說「好」，最多 Driver.OPEN_MAX 度）
 var mods: Array[String] = []
 var dist := -1.0  ## 說「一百後」時的距離；-1 表示沒講
 var odo_at_call := 0.0  ## 下這條路書時車子的里程
@@ -131,7 +132,7 @@ func describe(with_dist := true) -> String:
 		if angle_given:
 			s = ("左" if dir > 0 else ("右" if dir < 0 else "轉")) + angle_text(angle)
 		else:
-			s = ("左" if dir > 0 else ("右" if dir < 0 else "轉")) + "（先 %d 度）" % Driver.STEER_ANGLE  # 沒講多急：像打方向盤，先轉一點
+			s = ("左" if dir > 0 else ("右" if dir < 0 else "轉")) + "（一直轉，說「好」停）"  # 沒講多急：像打方向盤，先轉一點
 	for m in mods:
 		s += " " + MODS[m]
 	if dist > 0.0 and with_dist:

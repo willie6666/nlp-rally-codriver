@@ -92,6 +92,7 @@ func tick() -> Dictionary:
 
 func _note(kind: String, dir: int, dist: float) -> PaceNote:
 	var n := PaceNote.new()
+	n.exact = true
 	n.kind = kind
 	n.dir = dir
 	n.dist = dist

@@ -3,9 +3,12 @@ extends RefCounted
 ## 車手 = 照領航員的指令開車的手。車手不看路、也不會自己回到路中間：
 ##   沒有指令 → 照目前車頭方向一直直開（全速），路彎了就衝出去
 ##   「100後右90」→ 再開 100 m，開始往右轉 90 度（半徑依角度，見 PaceNote.radius()），轉完再直開
-##   「向左」（沒講角度）→ 像打方向盤：馬上往左轉，轉 STEER_ANGLE 度就停；中途說「好／回正」就停在那裡，
-##     「再多一點」再加；「100後向左」一樣，只是 100 m 後才打
-##   「向左一點點」→ 車頭往左擺一點（10 度）就停，照新方向直開，不會擺回來
+##   「向左」（沒講角度）→ 像打方向盤：馬上往左打、一直轉（半徑 OPEN_RADIUS），說「好／回正／直走」才停，
+##     最多轉 OPEN_MAX 度；「多一點／少一點」= 打多／打少；「100後向左」一樣，只是 100 m 後才打
+##   「向左一點點」→ 車頭往左擺一點（10 度）就停，照新方向直開
+##   「現在…」的轉彎（和沒講角度、開始轉了的）= 打方向盤：只管車頭方向，不追算好的線——
+##     每一幀從車子現在的位置重算，轉到車頭到目標方向為止；所以不會為了回到線上又往反方向打
+##   轉完（或說「好」）車子還在轉的慣性：先把轉動停下來，車頭停在哪就往哪直開
 ##   「靠左」「50後靠右2公尺」→ 平移車線
 ##   「從左超車」→ 往左平移 4 m，超過前車後再平移回來
 ## 車手唯一自己會做的事：前面有車擋在路線上就跟在後面（不會自己追撞）。
@@ -25,7 +28,9 @@ const FIX_ANGLE := 15  ## 「多一點／少一點」一次加減幾度
 
 # ---- 可調參數 ----
 const NOW_DIST := 5.0  ## 距離這麼近（「現在」「1」）就算立刻
-const STEER_ANGLE := 20  ## 轉彎沒講角度：先轉這麼多（說「好／回正」提早停、「多一點」再加）
+const OPEN_MAX := 90  ## 轉彎沒講角度：一直轉，最多轉這麼多（說「好／回正」停）
+const OPEN_RADIUS := 30.0  ## 沒講角度時打方向盤的半徑（公尺）：夠慢，來得及說「好」
+const SETTLE_RATE := 0.06  ## 收方向盤：車子轉動（rad/s）小於這個才算穩，之後照車頭方向直開
 var a_lat_plan := 13.5  ## 轉彎速度 = sqrt(a_lat × 半徑)（前輪抓地約 16.8）
 var a_brake_plan := 11.0
 var v_top := 80.0
@@ -56,6 +61,7 @@ var _override_until := -INF
 var _stopped := false
 var _crash_until := -INF
 var _bumps_seen := 0
+var _settle := false  ## 收方向盤中（見 _settle_step）
 
 var speech := ""
 var speech_time := -INF
@@ -78,6 +84,7 @@ func reset() -> void:
 	_crash_until = -INF
 	_bumps_seen = car.bumps
 	_seq = 0
+	_settle = false
 	question = {}
 	_rebase_at_car()
 
@@ -106,7 +113,7 @@ func _run(actions: Array, prev_end: float) -> void:
 				if note.replace:
 					_take_over(note)
 				if note.kind == "corner" and not note.angle_given:
-					note.angle = STEER_ANGLE  # 像打方向盤：先轉一點，不是直接 90 度
+					note.angle = OPEN_MAX  # 像打方向盤：一直轉到說「好」
 					if note.dist < 0.0 and not note.after_prev:
 						note.dist = 0.0  # 「向左」沒講什麼時候 = 現在
 				var slot := missing(note)
@@ -204,7 +211,8 @@ func _add_note(note: PaceNote, prev_end: float) -> float:
 	_stopped = false
 	var base := s_car if (not note.after_prev or prev_end < 0.0) else prev_end
 	var m := {"note": note, "kind": note.kind, "dir": note.dir, "s0": base + note.dist,
-		"returned": false, "pass_car": -1}
+		"returned": false, "pass_car": -1, "open": note.kind == "corner" and not note.angle_given,
+		"steer": note.kind == "corner" and not note.exact and (now or not note.angle_given)}
 	_shape(m)
 	_seq += 1
 	m["seq"] = _seq
@@ -276,13 +284,39 @@ func _turning() -> bool:
 	return false
 
 
-## 「打直」：正在轉的彎停掉，照車子現在的方向直直開；還沒開始的指令留著。
+## 「打直」「好」：正在轉的彎停掉，先收方向盤，車頭停在哪就往哪直開；還沒開始的指令留著。
 func _straighten() -> void:
 	if not _turning():
 		_say("現在沒在轉啊")
 		return
 	_stop_current()
+	_settle = true
 	_say("好，打直")
+
+
+## 打方向盤式的轉彎（m.steer）開始後：每一幀錨點放回車子上，只轉剩下的角度（目標 = 開始時的車頭 ± 角度）。
+## 不追之前算好的線，所以車子落後了也不會為了追線多轉、再往反方向拉回來。
+## 剩下的角度小到車子靠慣性就會轉完 → 結束，收方向盤（_settle）。
+func _steer_step() -> void:
+	for m in maneuvers:
+		if not m.get("steer", false) or m["s0"] > s_car:
+			continue
+		var note: PaceNote = m["note"]
+		if not m.has("yaw_goal"):
+			m["yaw_goal"] = car.yaw + m["dir"] * deg_to_rad(note.angle)
+		var left: float = wrapf(float(m["yaw_goal"]) - car.yaw, -PI, PI) * m["dir"]  # 還要轉多少（rad）
+		var coast: float = absf(car.yaw_rate) * 0.25  # 收方向盤時靠慣性還會再轉的量
+		if left <= coast:
+			maneuvers.erase(m)
+			_rebase_at_car()
+			_settle = true
+			_dirty = true
+			return
+		_rebase_at_car()
+		m["s0"] = s_car
+		_shape(m)
+		m["len"] = (left - coast) * m["radius"]
+		return
 
 
 func _stop_current() -> void:
@@ -301,7 +335,13 @@ func _shape(m: Dictionary) -> void:
 	var note: PaceNote = m["note"]
 	match m["kind"]:
 		"corner":
-			m["radius"] = note.radius()
+			if m.get("open", false):
+				m["radius"] = OPEN_RADIUS * note.manner_scale() * float(m.get("rscale", 1.0))
+			else:
+				m["radius"] = note.radius()
+			if m.get("steer", false) and m["s0"] <= s_car + NOW_DIST:
+				# 打方向盤、現在就打：車速快時轉不了那麼急，半徑至少要車子這個速度抓得住的
+				m["radius"] = maxf(m["radius"], car.speed * car.speed / a_lat_plan)
 			m["len"] = deg_to_rad(note.angle) * m["radius"]
 		"lane", "pass":
 			var amt := note.amount if m["kind"] == "lane" and not m.get("returning", false) else PaceNote.PASS_SHIFT
@@ -382,6 +422,14 @@ func _fix(fix: String, target := 1) -> void:
 			_say(which + "喔，是" + ("左" if note.dir > 0 else "右") + "邊")
 		"tighter", "looser":
 			var step := 1 if fix == "tighter" else -1
+			if m.get("open", false):  # 一直轉的：打多一點 = 轉得急一點（半徑變小）
+				m["rscale"] = clampf(float(m.get("rscale", 1.0)) * (0.7 if step > 0 else 1.4), 0.35, 3.0)
+				_shape(m)
+				_dirty = true
+				_say(which + ("再打多一點" if step > 0 else "打少一點"))
+				return
+			if m.has("yaw_goal"):  # 打方向盤式、已經在轉：目標方向多／少 15 度
+				m["yaw_goal"] = float(m["yaw_goal"]) + m["dir"] * deg_to_rad(step * FIX_ANGLE)
 			if m["kind"] == "corner":
 				note.angle = clampi(note.angle + step * FIX_ANGLE, 5, 180)
 				note.angle_given = true
@@ -457,6 +505,18 @@ func _rebase_at_car() -> void:
 	_dirty = true
 
 
+## 收方向盤：還在轉（慣性）就把錨點一直放在車子上、方向 = 車頭，轉向只負責把轉動停下來；
+## 穩了就照車頭方向直開。這樣不會為了回到原本算好的線又往反方向打。
+func _settle_step() -> void:
+	for m in maneuvers:
+		if s_car >= m["s0"] - 2.0 and s_car < m["s0"] + m["len"]:
+			_settle = false  # 下一條已經開始了
+			return
+	_rebase_at_car()
+	if absf(car.yaw_rate) < SETTLE_RATE:
+		_settle = false
+
+
 ## 車子不在任何指令裡時，把錨點移到路線上目前的點，做完的指令丟掉。
 func _maybe_rebase() -> void:
 	var done: Array = []
@@ -466,6 +526,9 @@ func _maybe_rebase() -> void:
 			return  # 正在做
 		if e < s_car - 2.0 and not (m["kind"] == "pass" and not m["returned"]):
 			done.append(m)
+	for m in done:
+		if m["kind"] == "corner" and not m["note"].exact and (m.get("open", false) or m["note"].angle <= 15):
+			_settle = true  # 打方向盤式的轉彎做完：收方向盤，不拉回算好的線
 	if done.is_empty() and _pi < int(PLAN_LEN * 0.4 / PS):
 		return
 	# 新錨點 = 路線上目前的點、路線方向；做完的平移已經包含在這個點裡
@@ -505,6 +568,9 @@ func step(dt: float) -> void:
 	_project()
 	_update_pass()
 	_maybe_rebase()
+	_steer_step()
+	if _settle:
+		_settle_step()
 	if _dirty:
 		_build_path()
 		_project()
@@ -514,6 +580,8 @@ func step(dt: float) -> void:
 	var v_target := _plan_speed()
 	if t < _override_until and _override == "slow":
 		v_target *= 0.7
+	if _settle:
+		v_target = minf(v_target, car.speed)  # 收方向盤時先不加油（後驅，彎中催油會甩尾）
 	if not started or _stopped:
 		v_target = 0.0
 	var err := v_target - car.speed
@@ -606,6 +674,7 @@ func _check_crash() -> void:
 		car.set_pose(track.pts[i], track.yaws[i], 0.0)
 		maneuvers.clear()
 		question = {}
+		_settle = false
 		_rebase_at_car()
 		_say("放回路上了，重新報吧")
 
@@ -685,7 +754,7 @@ func clone_onto(c2: CarSim, others2: Array) -> Driver:
 	d2.predicting = true
 	d2.others = others2
 	for p in ["a_lat_plan", "a_brake_plan", "v_top", "started", "s_car", "_anchor_pos", "_anchor_yaw",
-			"_anchor_s", "_pi", "_override", "_override_until", "_stopped", "_crash_until"]:
+			"_anchor_s", "_pi", "_override", "_override_until", "_stopped", "_crash_until", "_settle"]:
 		d2.set(p, get(p))
 	d2._bumps_seen = c2.bumps
 	for m in maneuvers:
