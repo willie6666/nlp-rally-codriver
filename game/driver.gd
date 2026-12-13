@@ -38,6 +38,8 @@ const STEER_DECEL := 4.0  ## 「50後向左」：講了之後慢慢煞（m/s²�
 const STEER_DONE := 2.0  ## 打方向盤：還差幾度以內就算轉到了（不然最後幾度會拖很久）
 const STUCK_TIME := 1.0  ## 貼著牆停住幾秒算卡住
 var _stuck_t := 0.0
+const RECENT_STEER := 4.0  ## 打方向盤轉完幾秒內說「更多／少一點」，還算是在說剛剛那個
+var _last_steer := {}  ## 最近轉完的打方向盤 {dir, t}
 static var STEER_BRAKE := 0.6  ## 打方向盤時煞車最多踩幾成（留抓地力給轉向）
 const TEMP_HOLD := 50.0  ## 「暫時靠左」：移過去之後開這麼遠再回來
 const SETTLE_RATE := 0.06  ## 收方向盤：車子轉動（rad/s）小於這個才算穩，之後照車頭方向直開
@@ -97,6 +99,7 @@ func reset() -> void:
 	_seq = 0
 	_settle = false
 	_last_lane = {}
+	_last_steer = {}
 	question = {}
 	_rebase_at_car()
 
@@ -344,8 +347,9 @@ func _steer_step() -> void:
 		if not m.has("yaw_goal"):
 			m["yaw_goal"] = car.yaw + m["dir"] * deg_to_rad(note.angle)
 		var left: float = wrapf(float(m["yaw_goal"]) - car.yaw, -PI, PI) * m["dir"]  # 還要轉多少（rad）
-		var coast: float = maxf(absf(car.yaw_rate) * 0.25, deg_to_rad(STEER_DONE))  # 收方向盤時靠慣性還會再轉的量
-		if left <= coast:
+		var coast: float = absf(car.yaw_rate) * 0.25  # 收方向盤時靠慣性還會再轉的量
+		if left <= maxf(coast, deg_to_rad(STEER_DONE)):
+			_last_steer = {"dir": m["dir"], "t": car.time}
 			maneuvers.erase(m)
 			_rebase_at_car()
 			_settle = true
@@ -606,7 +610,14 @@ func _project() -> void:
 			best = d
 			bi = j
 	_pi = bi
-	s_car = _anchor_s + _pi * PS
+	# 要帶小數：打方向盤時每幀都在車子上重設錨點，車子一幀走不到半公尺（< 108 km/h），
+	# 只用整數格的話 s_car 永遠不會前進，排在後面的「40後向左」就一直在 40 m 外
+	var frac := 0.0
+	if (_settle or _steering_now()) and bi + 1 < path_pts.size():  # 其他時候錨點不會每幀重設，照舊用整數格
+		var seg := path_pts[bi + 1] - path_pts[bi]
+		if seg.length_squared() > 1e-6:
+			frac = clampf((car.pos - path_pts[bi]).dot(seg.normalized()), -0.5 * PS, 0.5 * PS)
+	s_car = _anchor_s + _pi * PS + frac
 
 
 # ---------------- 每一幀 ----------------
@@ -730,6 +741,7 @@ func _back() -> void:
 	n.amount = _last_lane["amount"]
 	var m := {"note": n, "kind": "lane", "dir": _last_lane["dir"], "s0": s_car, "returned": false, "pass_car": -1}
 	_last_lane = {}
+	_last_steer = {}
 	_return(m, "好，回來")
 
 
