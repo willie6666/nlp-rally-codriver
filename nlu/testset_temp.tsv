@@ -1,26 +1,27 @@
 # 「暫時靠左」= 平移過去，開一段（約 50 m）自己回到原本的位置；「回來／回原車道」= 現在就回去。
 # 沒講暫時的「靠左」照舊：移過去就待在那裡。lane 後面的 temp = 暫時。
 # 在改題目和產生器之前寫的，之後不照錯誤改資料。
-暫時靠左	lane L 3 @0 temp
-暫時靠右一點	lane R 1.5 @0 temp
+# 2026-12-14：使用者決定「一點」加大（設計改變，不是照錯誤改）：沒講數字的 一點 = 20 度（原 10）、平移 一點 = 3 m（原 1.5）、沒講多少 = 4.5 m（原 3）、很多 = 6 m（原 5）；講了數字的照數字。
+暫時靠左	lane L 4.5 @0 temp
+暫時靠右一點	lane R 3 @0 temp
 暫時往左移兩公尺	lane L 2 @0 temp
-一百後暫時靠右	lane R 3 @100 temp
-先靠左再回來	lane L 3 @0 temp
-靠右一陣子就回來	lane R 3 @0 temp
-短暫靠左	lane L 3 @0 temp
-先靠右再回原車道	lane R 3 @0 temp
-暫時閃左邊	lane L 3 @0 temp
-暫時切到右邊	lane R 3 @0 temp
-先往左靠，等等再回來	lane L 3 @0 temp
-50後先靠右，過了再回來	lane R 3 @50 temp
-靠左一下下就回來	lane L 1.5 @0 temp
-暫時往右邊靠多一點	lane R 5 @0 temp
-現在暫時靠右	lane R 3 @0 temp
+一百後暫時靠右	lane R 4.5 @100 temp
+先靠左再回來	lane L 4.5 @0 temp
+靠右一陣子就回來	lane R 4.5 @0 temp
+短暫靠左	lane L 4.5 @0 temp
+先靠右再回原車道	lane R 4.5 @0 temp
+暫時閃左邊	lane L 4.5 @0 temp
+暫時切到右邊	lane R 4.5 @0 temp
+先往左靠，等等再回來	lane L 4.5 @0 temp
+50後先靠右，過了再回來	lane R 4.5 @50 temp
+靠左一下下就回來	lane L 3 @0 temp
+暫時往右邊靠多一點	lane R 6 @0 temp
+現在暫時靠右	lane R 4.5 @0 temp
 # 沒講暫時：照舊待在那邊
-靠左	lane L 3 @0
-一直靠右	lane R 3 @0
-靠左就好	lane L 3 @0
-靠右不用回來	lane R 3 @0
+靠左	lane L 4.5 @0
+一直靠右	lane R 4.5 @0
+靠左就好	lane L 4.5 @0
+靠右不用回來	lane R 4.5 @0
 往左移兩公尺	lane L 2 @0
 # 回來：回到原本的位置（第四欄 = 之前的指令）
 回來	fix back		lane L 3 @0 temp

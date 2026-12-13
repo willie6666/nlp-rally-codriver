@@ -15,7 +15,9 @@ func _initialize() -> void:
 		if r.get("kind") == "start":
 			seed = int(r["track_seed"])
 		if r.has("actions"):
-			evs.append([float(r["context"]["t"]), r["actions"], r["text"], r["context"]])
+			# 動作是模型回覆後才生效：新紀錄有 t_apply；舊紀錄用 說完的時間 + 模型來回時間
+			var ta := float(r.get("t_apply", float(r["context"]["t"]) + float(r.get("nlu", {}).get("ms", 0)) / 1000.0))
+			evs.append([ta, r["actions"], r["text"], r["context"]])
 	var tr := Track.generate(seed)
 	var w := RaceWorld.new(tr, int(OS.get_environment("NAI")))
 	var d := w.driver
@@ -37,11 +39,11 @@ func _initialize() -> void:
 			print("      車手：", d.speech)
 			ei += 1
 		var k := roundi(car.time * 60.0)
-		if k % 15 == 0 and car.time > float(OS.get_environment("TSTART")):
+		if k % int(OS.get_environment("EVERY") if OS.get_environment("EVERY") else "15") == 0 and car.time > float(OS.get_environment("TSTART")):
 			var q := []
 			for m in d.maneuvers:
 				q.append("%s%s s0%+.0f len%.0f R%.0f goal%s" % [m["kind"], "L" if m["dir"] > 0 else "R", m["s0"] - d.s_car, m["len"], m.get("radius", 0), ("%.0f" % rad_to_deg(wrapf(m["yaw_goal"] - car.yaw, -PI, PI))) if m.has("yaw_goal") else "-"])
-			print("   %.2fs %3.0fkm/h 側%+.1f 車頭差%+.0f 牆%s 撞%d v目標%.0f steer%+.2f brk%.2f settle%s %s" % [car.time, car.speed * 3.6, car.lateral, rad_to_deg(wrapf(car.yaw - tr.yaws[car.idx], -PI, PI)), car.touching_wall, car.bumps, d.dbg.get("v_plan", 0) * 3.6, car.cmd_steer, car.cmd_brake, d._settle, q])
+			print("   %.2fs %3.0fkm/h 側%+.1f 車頭差%+.0f 航向%+.1f 牆%s 撞%d v目標%.0f steer%+.2f brk%.2f settle%s %s" % [car.time, car.speed * 3.6, car.lateral, rad_to_deg(wrapf(car.yaw - tr.yaws[car.idx], -PI, PI)), rad_to_deg(car.yaw), car.touching_wall, car.bumps, d.dbg.get("v_plan", 0) * 3.6, car.cmd_steer, car.cmd_brake, d._settle, q])
 		w.step(1.0 / 60.0)
 	print("結束：撞牆 %d 次" % car.bumps)
 	quit()

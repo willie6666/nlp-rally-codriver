@@ -360,7 +360,7 @@ func _apply(text: String, actions: Array, parser: String, context: Dictionary, i
 		tag = "🎙" + tag
 	parse_label.text = "%s「%s」→ %s" % [tag, text, PaceNote.describe_actions(actions)]
 	var entry := {"kind": "input", "text": text, "parser": parser, "actions": actions.map(driver._action_dict),
-		"context": context}
+		"context": context, "t_apply": snappedf(car.time, 0.01)}  # 重播用：動作真正生效的時間（context.t 是模型回覆前）
 	if parser == "laya":
 		entry["nlu"] = info
 	_write_log(entry)

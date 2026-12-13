@@ -24,7 +24,7 @@ const CAR_LEN := 4.2
 const LANE_ACCEL := 8.0  ## 平移車線時的側向加速度上限（決定平移要多長）
 const CRASH_PAUSE := 1.5
 const FIX_SHIFT := 15.0  ## 「遠一點／近一點」一次移多少公尺
-const FIX_ANGLE := 15  ## 「多一點／少一點」一次加減幾度
+const FIX_ANGLE := 20  ## 「多一點／少一點」一次加減幾度（15 使用者覺得幾乎沒動）
 
 # ---- 可調參數 ----
 const NOW_DIST := 5.0  ## 距離這麼近（「現在」「1」）就算立刻
@@ -457,7 +457,7 @@ func _fix(fix: String, target := 1) -> void:
 		return
 	var m := _target(target)
 	if m.is_empty() and fix in ["tighter", "looser"] and target == 1 and car.time - float(_last_steer.get("t", -INF)) < RECENT_STEER:
-		# 「向右轉一點」轉完了才說「更多」：再往同一邊轉 15 度（「少一點」= 往回 15 度）
+		# 「向右轉一點」轉完了才說「更多」：再往同一邊轉 20 度（「少一點」= 往回 20 度）
 		var n := PaceNote.new()
 		n.kind = "corner"
 		n.dir = int(_last_steer["dir"]) * (1 if fix == "tighter" else -1)
@@ -492,7 +492,7 @@ func _fix(fix: String, target := 1) -> void:
 				_dirty = true
 				_say(which + ("再打多一點" if step > 0 else "打少一點"))
 				return
-			if m.has("yaw_goal"):  # 打方向盤式、已經在轉：目標方向多／少 15 度
+			if m.has("yaw_goal"):  # 打方向盤式、已經在轉：目標方向多／少 20 度
 				m["yaw_goal"] = float(m["yaw_goal"]) + m["dir"] * deg_to_rad(step * FIX_ANGLE)
 			if m["kind"] == "corner":
 				note.angle = clampi(note.angle + step * FIX_ANGLE, 5, 180)

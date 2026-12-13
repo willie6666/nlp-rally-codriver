@@ -109,7 +109,9 @@ NUM_ROLE = {
 
 CMD_OF_KIND = {"brake": "brake_hard", "slow": "slow", "stop": "stop", "go": "go"}
 ANGLE_DEFAULT = 90
-LANE_AMOUNT = {"normal": 3.0, "small": 1.5, "big": 5.0}
+# 沒講數字時的量（遊戲設計，2026-12-14 使用者覺得「一點」幾乎沒動 → 加大；講了數字的照數字）
+LANE_AMOUNT = {"normal": 4.5, "small": 3.0, "big": 6.0}
+NUDGE_ANGLE = 20  # 「往左轉一點」：模型選的是「一點點」那個選項（鍵是 "10"，改鍵要重新訓練），實際轉這麼多度
 ASK_THRESHOLD = 0.6  # 方向的信心低於這個 → 車手回問
 
 
@@ -258,7 +260,7 @@ def assemble(clauses, answers):
             if kind == "corner":
                 ang = next((v for v, r in roles if r == "angle"), None)
                 if ang is None and a["angle_word"][0] != "none":
-                    ang = int(a["angle_word"][0])
+                    ang = NUDGE_ANGLE if a["angle_word"][0] == "10" else int(a["angle_word"][0])
                 if ang is None:
                     note["angle_given"] = False
                 else:

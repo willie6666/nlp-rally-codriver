@@ -2,6 +2,7 @@
 # 之前的指令／車手剛問 照紀錄裡當時的狀態。標準答案是 Laya v8 之後、改產生器之前寫的；之後不照錯誤改資料，也不拿來訓練。
 # 去掉：語音辨識聽錯、看不出原意的（「懲罰」「十號向左」「身在上右」「五十度向左一點」…）、一句裡自相矛盾的。
 # 欄位同 testset_hist.tsv：句子、標準答案、車手剛問、之前的指令（舊 → 新，@0 = 正在做）。
+# 2026-12-14：使用者決定「一點」加大（設計改變，不是照錯誤改）：沒講數字的 一點 = 20 度（原 10）、平移 一點 = 3 m（原 1.5）、沒講多少 = 4.5 m（原 3）、很多 = 6 m（原 5）；講了數字的照數字。
 出發	cmd go
 停	cmd stop
 現在停。	cmd stop
@@ -35,7 +36,7 @@ hi	chat
 120後左45	turn L 45 @120		lane L 3 @122
 80後右30	turn R 30 @80		lane L 3 @99; turn L 45 @97
 200後向右急轉	turn R 90 @200
-150後靠左	lane L 3 @150		turn R 90 @197
+150後靠左	lane L 4.5 @150		turn R 90 @197
 一百後慢慢右轉九十	turn R 90 @100 gentle		lane L 3 @2; turn L 45 @30; turn R 60 @-12
 50後快速左轉	turn L ? @50 sharp		turn L 45 @22; turn R 60 @-20; turn R 90 @92
 二十後向右。	turn R ? @20
@@ -50,38 +51,38 @@ hi	chat
 五十後向左二十。	turn L 20 @50
 五十度向左	turn L 50 @0
 五十度向右轉。	turn R 50 @0
-五十後向左一點。	turn L 10 @50
-五十後向左一點點。	turn L 10 @50
-五十後向左轉一點。	turn L 10 @50
-五十後往左一點。	turn L 10 @50
+五十後向左一點。	turn L 20 @50
+五十後向左一點點。	turn L 20 @50
+五十後向左轉一點。	turn L 20 @50
+五十後往左一點。	turn L 20 @50
 左 等一下	turn L ? @100
 等一下，左轉	turn L ? @100
 八十後向右，九十	turn R 90 @80
-現在向左一點點	turn L 10 @0
-向左一點點。	turn L 10 @0
-向右一點點。	turn R 10 @0
-往右一點點。	turn R 10 @0
-往右轉一點點	turn R 10 @0
-往左轉一點點。	turn L 10 @0
-向右一點。	turn R 10 @0
-向左一點。	turn L 10 @0
-向左轉一點。	turn L 10 @0
-向右轉一點。	turn R 10 @0
-往左轉一點。	turn L 10 @0
-現在向左一點。	turn L 10 @0
-再向右一點。	turn R 10 @0		turn R 10 @0
-再向左轉一點。	turn L 10 @0		turn L 10 @0
-再左一點點。	turn L 10 @0		turn L 10 @8
+現在向左一點點	turn L 20 @0
+向左一點點。	turn L 20 @0
+向右一點點。	turn R 20 @0
+往右一點點。	turn R 20 @0
+往右轉一點點	turn R 20 @0
+往左轉一點點。	turn L 20 @0
+向右一點。	turn R 20 @0
+向左一點。	turn L 20 @0
+向左轉一點。	turn L 20 @0
+向右轉一點。	turn R 20 @0
+往左轉一點。	turn L 20 @0
+現在向左一點。	turn L 20 @0
+再向右一點。	turn R 20 @0		turn R 10 @0
+再向左轉一點。	turn L 20 @0		turn L 10 @0
+再左一點點。	turn L 20 @0		turn L 10 @8
 現在慢慢向左。	turn L ? @0 gentle
 慢慢往左轉。	turn L ? @0 gentle
-靠左一點	lane L 1.5 @0		turn R 10 @0
-靠右一點	lane R 1.5 @0
-稍微靠右	lane R 1.5 @0		turn R 60 @-27; turn R 90 @85; turn L ? @43
-慢慢靠左。	lane L 3 @0 gentle
-向左移。現在。	lane L 3 @0
-暫時靠左	lane L 3 @0 temp		turn L ? @0
+靠左一點	lane L 3 @0		turn R 10 @0
+靠右一點	lane R 3 @0
+稍微靠右	lane R 3 @0		turn R 60 @-27; turn R 90 @85; turn L ? @43
+慢慢靠左。	lane L 4.5 @0 gentle
+向左移。現在。	lane L 4.5 @0
+暫時靠左	lane L 4.5 @0 temp		turn L ? @0
 回來	fix back		turn L ? @0; lane L 3 @0 temp
-先靠右，等等再回來	lane R 3 @0 temp		turn L ? @0; lane L 3 @0 temp
+先靠右，等等再回來	lane R 4.5 @0 temp		turn L ? @0; lane L 3 @0 temp
 改成右40	turn R 40 @- replace
 改成左30	turn L 30 @- replace
 改成往左轉。	turn L ? @- replace

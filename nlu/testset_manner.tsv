@@ -1,6 +1,7 @@
 # 「怎麼轉」保留評測句（慢慢／輕輕 = gentle 弧線放大；快速／用力／重 = sharp 弧線縮小；稍微 = 小角度或小平移）。
 # 在寫產生器的這部分之前寫的，之後不照錯誤改資料。
 # v7.1：沒講時機一律 = 現在（使用者的設計決定：「很多句子不講時間就應該預設是現在」），@- 改成 @0（replace 除外）。
+# 2026-12-14：使用者決定「一點」加大（設計改變，不是照錯誤改）：沒講數字的 一點 = 20 度（原 10）、平移 一點 = 3 m（原 1.5）、沒講多少 = 4.5 m（原 3）、很多 = 6 m（原 5）；講了數字的照數字。
 慢慢向左轉	turn L ? @0 gentle
 輕輕右轉	turn R ? @0 gentle
 溫柔地右轉	turn R ? @0 gentle
@@ -16,12 +17,12 @@
 左轉四十五 慢慢的	turn L 45 @0 gentle
 稍微向左	turn L 30 @0
 稍微右轉	turn R 30 @0
-稍微靠右	lane R 1.5 @0
-稍微往左移	lane L 1.5 @0
-慢慢靠左	lane L 3 @0 gentle
-輕輕往左偏	lane L 3 @0 gentle
-快速換到右邊	lane R 3 @0 sharp
-快速向右靠一點	lane R 1.5 @0 sharp
+稍微靠右	lane R 3 @0
+稍微往左移	lane L 3 @0
+慢慢靠左	lane L 4.5 @0 gentle
+輕輕往左偏	lane L 4.5 @0 gentle
+快速換到右邊	lane R 4.5 @0 sharp
+快速向右靠一點	lane R 3 @0 sharp
 急轉向右	turn R 90 @0
 稍微急一點	fix tighter
 慢慢開	cmd slow

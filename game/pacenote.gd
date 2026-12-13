@@ -21,7 +21,7 @@ const MODS := {
 ## 怎麼轉（Laya 判斷）：慢慢／輕輕 → 弧線（平移距離）放大；快速／用力／重 → 縮小。角度不變。
 const MANNER_SCALE := {"gentle": 1.6, "sharp": 0.6}
 const LANE_DEFAULT := 3.0  ## 「靠左」沒講幾公尺
-const LANE_SMALL := 1.5  ## 「靠左一點」「左左左」
+const LANE_SMALL := 3.0  ## 「靠左一點」「左左左」（跟 nlu/schema.py 的 LANE_AMOUNT["small"] 一樣）
 const PASS_SHIFT := 4.0  ## 超車時平移的距離
 
 var kind := "corner"  ## corner／lane／pass／straight

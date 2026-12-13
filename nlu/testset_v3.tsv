@@ -1,4 +1,5 @@
 # 第三版保留評測句：在產生 v3 訓練資料之前寫的，之後不照錯誤改資料。第三欄 = 車手剛問了什麼（dir／dist）。
+# 2026-12-14：使用者決定「一點」加大（設計改變，不是照錯誤改）：沒講數字的 一點 = 20 度（原 10）、平移 一點 = 3 m（原 1.5）、沒講多少 = 4.5 m（原 3）、很多 = 6 m（原 5）；講了數字的照數字。
 前面要右轉	turn R ? @50
 等等往左轉	turn L ? @100
 待會右轉喔	turn R ? @100
@@ -25,7 +26,7 @@
 改右邊60	turn R 60 @- replace
 不對，改成左45	turn L 45 @- replace
 換成150後右轉	turn R ? @150 replace
-改成靠左一點	lane L 1.5 @0 replace
+改成靠左一點	lane L 3 @0 replace
 改從右邊超	pass R @0 replace
 現在	answer @0	dist
 就現在	answer @0	dist
