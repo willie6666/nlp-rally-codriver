@@ -11,3 +11,4 @@ data/*.jsonl
 data/nlu/
 nlu/ckpt*/
 data/nlu_server.log
+data/voice/

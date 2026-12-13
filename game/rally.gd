@@ -104,6 +104,7 @@ func _ready() -> void:
 	add_child(nlu)
 	voice = Voice.new()
 	add_child(voice)
+	voice.finished.connect(_on_voice)
 	nlu_mode = str(args.get("nlu", "rule"))
 	nlu.url = str(args.get("nlu_url", nlu.url))
 	if nlu_mode == "laya":
@@ -220,7 +221,7 @@ func _process(delta: float) -> void:
 	# 子彈時間：正在打字（輸入框有字，或輸入法正在選字）時，時間變得非常慢
 	var typing := input_box.has_focus() and (not input_box.text.is_empty() or input_box.has_ime_text())
 	# 等模型回覆、車手在等你回答時也維持子彈時間
-	Engine.time_scale = SLOWMO if typing or nlu.busy() or driver.asking() or voice.recording else 1.0
+	Engine.time_scale = SLOWMO if typing or nlu.busy() or driver.asking() or voice.recording or voice.finishing else 1.0
 	if voice.recording:
 		parse_label.text = "🎙 說吧… %.1f 秒（放開 V 送出）" % voice.seconds()
 	if driver.asking() and not voice.recording and not nlu.busy():
@@ -283,6 +284,32 @@ func _input(event: InputEvent) -> void:
 
 # ---------- 輸入 ----------
 
+## 放開 V、尾巴收完：存檔（data/voice/，之後做真人測試集）再送去辨識。
+func _on_voice(wav: PackedByteArray) -> void:
+	if wav.is_empty():
+		parse_label.text = "🎙 太短了，按住 V 再說一次"
+		return
+	var path := ""
+	if _log_file != null:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://data/voice"))
+		path = "data/voice/%s.wav" % Time.get_datetime_string_from_system().replace(":", "")
+		var f := FileAccess.open("res://" + path, FileAccess.WRITE)
+		if f != null:
+			f.store_buffer(wav)
+			f.close()
+	parse_label.text = "🎙 辨識中…"
+	nlu.asr(wav, func(ok: bool, text: String, info: Dictionary) -> void:
+		if not is_inside_tree():
+			return
+		if not ok:
+			parse_label.text = "🎙 %s" % info.get("error", "辨識失敗")
+			return
+		if text.strip_edges().is_empty():
+			parse_label.text = "🎙 沒聽到，再說一次"
+			return
+		_submit(text, false, {"asr_ms": info.get("ms", 0), "rtt_ms": info.get("rtt", 0), "raw": info.get("raw", ""),
+			"wav": path}))
+
 ## 按住 V 說話。輸入框裡已經有字（正在打字）時 V 就是打字。回傳 true = 這個按鍵已經處理掉了。
 func _push_to_talk(event: InputEvent) -> bool:
 	if not (event is InputEventKey and event.keycode == PTT_KEY):
@@ -294,25 +321,12 @@ func _push_to_talk(event: InputEvent) -> bool:
 			return false
 		nlu.ensure_server()
 		if not voice.start():
-			parse_label.text = "麥克風打不開（project.godot 的 audio/driver/enable_input）"
+			parse_label.text = "麥克風沒開（project.godot 的 audio/driver/enable_input）"
 		return true
 	if not voice.recording:
 		return false
-	var wav := voice.stop()
-	if wav.is_empty():
-		parse_label.text = "🎙 太短了，按住 V 再說一次"
-		return true
-	parse_label.text = "🎙 辨識中…"
-	nlu.asr(wav, func(ok: bool, text: String, info: Dictionary) -> void:
-		if not is_inside_tree():
-			return
-		if not ok:
-			parse_label.text = "🎙 %s" % info.get("error", "辨識失敗")
-			return
-		if text.strip_edges().is_empty():
-			parse_label.text = "🎙 沒聽到，再說一次"
-			return
-		_submit(text, false, {"asr_ms": info.get("ms", 0), "rtt_ms": info.get("rtt", 0), "raw": info.get("raw", "")}))
+	parse_label.text = "🎙 …"
+	voice.stop()  # 多收一點尾巴後會發出 finished → _on_voice（太短的話馬上發出空的）
 	return true
 
 
