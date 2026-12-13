@@ -33,6 +33,9 @@ static var OPEN_RADIUS := 15.0  ## 沒講角度時打方向盤的半徑（公尺
 const TIGHTER := 0.55  ## 一直轉的彎說「多一點」：半徑乘這個（「少一點」除這個）
 const R_STEER_MIN := 8.0  ## 打方向盤最急的半徑
 static var STEER_LAT := 0.5  ## 邊轉邊煞：快的時候先用幾成抓地力轉（剩下的給煞車），慢下來再轉急（摩擦圓）
+const STEER_EARLY := 10.0  ## 「50後向左」：轉彎點前幾公尺就要煞到轉得過的速度
+const STUCK_TIME := 1.0  ## 貼著牆停住幾秒算卡住
+var _stuck_t := 0.0
 static var STEER_BRAKE := 0.6  ## 打方向盤時煞車最多踩幾成（留抓地力給轉向）
 const TEMP_HOLD := 50.0  ## 「暫時靠左」：移過去之後開這麼遠再回來
 const SETTLE_RATE := 0.06  ## 收方向盤：車子轉動（rad/s）小於這個才算穩，之後照車頭方向直開
@@ -302,12 +305,27 @@ func _straighten() -> void:
 
 
 ## 打方向盤、正在轉（或馬上要轉）：速度壓到要的半徑轉得過去（像真的駕駛：打下去同時煞車）。
+## 還沒到的（「50後向左」）先煞：到轉彎點前 STEER_EARLY 公尺就要到這個速度，到了才不會因為太快而轉得很大（看起來像晚轉）。
 func _steer_speed() -> float:
 	var v := INF
 	for m in maneuvers:
-		if m.get("steer", false) and m["s0"] <= s_car + NOW_DIST and s_car < m["s0"] + m["len"] + 1.0:
-			v = minf(v, sqrt(a_lat_plan * float(m["r_base"])))
+		if not m.get("steer", false) or s_car >= m["s0"] + m["len"] + 1.0 or not m.has("r_base"):
+			continue
+		var vt := sqrt(a_lat_plan * float(m["r_base"]))
+		var d: float = m["s0"] - s_car
+		if d <= NOW_DIST:
+			v = minf(v, vt)
+		else:
+			v = minf(v, sqrt(vt * vt + 2.0 * a_brake_plan * maxf(d - STEER_EARLY, 0.0)))
 	return v
+
+
+## 正在打方向盤（煞車要留抓地力給轉向）
+func _steering_now() -> bool:
+	for m in maneuvers:
+		if m.get("steer", false) and m["s0"] <= s_car + NOW_DIST and s_car < m["s0"] + m["len"] + 1.0:
+			return true
+	return false
 
 
 ## 打方向盤式的轉彎（m.steer）開始後：每一幀錨點放回車子上，只轉剩下的角度（目標 = 開始時的車頭 ± 角度）。
@@ -618,7 +636,8 @@ func step(dt: float) -> void:
 	if _steer_speed() < INF:
 		# 邊轉邊煞：輪胎的抓地力要分給轉向，煞太重前輪就轉不動（還會往反方向甩）
 		# 上限要固定：如果照「現在的側向加速度」算，煞死了轉不動 → 側向加速度 0 → 又允許煞死（卡住不轉）
-		brake = minf(brake, STEER_BRAKE)
+		if _steering_now():
+			brake = minf(brake, STEER_BRAKE)
 	if (t < _override_until and _override == "brake_hard") or t < _crash_until:
 		throttle = 0.0
 		brake = 1.0
@@ -731,6 +750,17 @@ func _update_pass() -> void:
 # ---------------- 撞車 ----------------
 
 func _check_crash() -> void:
+	# 卡在牆邊停住（撞得太慢不算撞車）：一直催油也出不來 → 當成撞車，放回路上
+	if started and not _stopped and car.touching_wall and car.speed < 1.0 and _crash_until == -INF:
+		_stuck_t += 1.0 / 60.0
+		if _stuck_t > STUCK_TIME:
+			_stuck_t = 0.0
+			stats["crash"] += 1
+			_crash_until = car.time + 0.3
+			_say("卡在牆上了！")
+			_log("crash", {"impact": 0.0, "lateral": snappedf(car.lateral, 0.1), "stuck": true})
+	else:
+		_stuck_t = 0.0
 	if car.bumps > _bumps_seen:
 		_bumps_seen = car.bumps
 		if car.time >= _crash_until:
