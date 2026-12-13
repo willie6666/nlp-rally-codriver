@@ -65,7 +65,7 @@ def parse(s):
                 note["dir"] = {"L": 1, "R": -1}.get(t[1], 0)
                 note["dist"], note["after_prev"] = _when(t[2])
             if rep:
-                note["target"] = target or 1
+                note["target"] = 1 if target is None else target
             out.append({"type": "note", "note": note})
         elif k == "answer":
             a = {"type": "answer"}
@@ -80,7 +80,7 @@ def parse(s):
         elif k == "fix":
             fx = {"type": k, k: t[1]}
             if t[1] in ("cancel", "flip", "tighter", "looser", "earlier", "later"):
-                fx["target"] = target or 1
+                fx["target"] = 1 if target is None else target
             out.append(fx)
         elif k == "ask":
             out.append({"type": "ask", "say": "左還是右？"})

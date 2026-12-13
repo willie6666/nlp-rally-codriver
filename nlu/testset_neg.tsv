@@ -1,0 +1,31 @@
+# 「否定」保留評測句：在改產生器之前寫的，之後不照錯誤改資料。
+# 欄位同 testset_hist.tsv：句子、標準答案、車手剛問、之前的指令（舊 → 新，@0 = 正在做）。
+# 設計（使用者問「不需要向左一點為何是向左？」之後定的）：說「不要／不需要／別 + 某個指令」= 那個指令不要做。
+#   清單裡有對得上的 → 取消那條（fix cancel #k）；清單裡沒有對得上的（或清單是空的）→ fix cancel #0（什麼都不做，車手說「好」）。
+不需要向左一點	fix cancel #0		
+不需要向左一點	fix cancel		turn L 10 @0
+不需要向左一點	fix cancel #0		turn R 90 @80
+不用往右一點	fix cancel #0		
+別向左	fix cancel #0		
+別向左	fix cancel		turn L 90 @0
+別往右轉	fix cancel #2		turn R 90 @60; lane L 3 @20
+不必靠左	fix cancel #0		
+不需要靠右	fix cancel		lane R 3 @0
+不需要靠右	fix cancel #0		turn L 45 @50
+用不著向右	fix cancel #0		
+沒有要向右啦	fix cancel #0		
+先不要左轉	fix cancel		turn L 90 @100
+先不要左轉	fix cancel #0		
+我不想右轉	fix cancel #0		
+不用超車	fix cancel #0		
+不用超車了	fix cancel		pass R @50
+左轉就免了	fix cancel		turn L 60 @80
+那個向右就不需要了	fix cancel #2		turn R 30 @100; lane L 3 @30
+不需要轉九十	fix cancel #0		
+不需要轉九十	fix cancel		turn R 90 @50
+一百後不用左轉	fix cancel		turn L 90 @100
+不要向左一點，向右一點	fix cancel #0; turn R 10 @0		
+不需要向左，直走	fix cancel #0; fix clear		
+向右一點	turn R 10 @0		
+需要向左一點	turn L 10 @0		
+要向右	turn R ? @0		
