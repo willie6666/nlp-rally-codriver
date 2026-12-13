@@ -1,6 +1,6 @@
 # NLU：用 Laya（編碼器分類模型）把玩家的話轉成指令
 
-遊戲唯一的解析器（預設 `ckpt_v91`）。v7 起刪掉了規則解析器（`game/note_parser.gd`，自然語言處理課的作業，語意全部要模型學）；
+遊戲唯一的解析器（預設 `ckpt_v92`）。v7 起刪掉了規則解析器（`game/note_parser.gd`，自然語言處理課的作業，語意全部要模型學）；
 下面表格的「規則」欄是刪掉前量的基準線，留著當比較。
 接下來要做什麼見 [PLAN.md](PLAN.md)。
 
@@ -247,6 +247,44 @@ v9.1 會找出同方向的待轉指令並延後 15 公尺，保留原角度。�
 
 原有評測中，基本指令少答對 4 筆，否定句少 3 筆，暫時靠邊與回來多 4 筆。
 
+### v9.2 補寫資料、訓練 6 輪
+
+再手寫 1,160 句（`more_basic`、`more_fix`、`more_contrast`，見[手寫資料](hand/README.md)），
+加上 v9 的六個檔和 v9.1 的時機對照句，共 3,126 句（訓練 2,876 句、37,655 題；開發 250 句）。
+從原始 Laya multilingual 訓練 6 輪，每輪存檔；**用開發集選版**（不看評測集）：
+
+| 輪 | 3 | 4 | 5 | 6（最後，經校準） |
+|---|---:|---:|---:|---:|
+| 開發集 250 句 | 80.0% | 86.0% | 85.6% | **86.4%** |
+
+選第 6 輪 = `ckpt_v92`。補寫哪幾類是看了 v9 各評測集的分數決定的（沒看評測句），所以那幾類的進步偏樂觀。
+
+| 評測集 | 句數 | v9.1 | v9.2 |
+|---|---:|---:|---:|
+| 真人語句 `real` | 120 | 95.0% | **95.8%** |
+| 日常調整與連續動作 `adj` | 45 | 88.9% | **100.0%** |
+| 基本指令 `testset` | 105 | 77.1% | 81.0% |
+| 修正 `v4` | 49 | 77.6% | 75.5% |
+| 新說法 `v3` | 43 | 81.4% | 81.4% |
+| 困難 `hard` | 40 | 65.0% | 72.5% |
+| 困難 `hard2` | 30 | 73.3% | 70.0% |
+| 否定 `neg` | 27 | 81.5% | 88.9% |
+| 暫時靠邊與回來 `temp` | 27 | 85.2% | 92.6% |
+| 指令歷史 `hist` | 26 | 76.9% | 73.1% |
+| 動作方式 `manner` | 26 | 65.4% | 80.8% |
+| 小幅轉向 `nudge` | 26 | 96.2% | 96.2% |
+| 切句 `split` | 22 | 95.5% | 95.5% |
+| 轉彎時機 `timing` | 16 | 100.0% | 93.8% |
+| 打直 `enough` | 13 | 100.0% | 92.3% |
+| **全部** | 615 | 83.4% | **86.0%** |
+
+（v9.1 這欄是用目前的評測檔重算的；和上一節的數字略有不同。）第 4 輪在評測集上是 87.0%、第 5 輪 85.0%：
+差 1–2 個百分點在這個量的評測裡算雜訊，所以照開發集選。延遲中位數 85 ms。
+
+和合成資料的 v8.1（舊 14 組 93.2%）比還差一段，主要在基本指令、修正和指令歷史。開發集上還會錯的類型：
+連續方向沒切開（「往右往左往右」「右邊!左邊!」）、「X 完再 Y」漏掉前一個動作、清單有 3 條時挑錯條、
+「輕踩煞車」（減速）和「從右邊擠過去」（平移）這類近義詞。
+
 ### 語音辨識評測
 
 使用者照 `asr_script.txt` 唸 30 句，`game/voice_record.gd` 錄音，以 `asr_eval.py` 評測。
@@ -292,7 +330,7 @@ v8 多對的是「等一下，左轉」（語音辨識加的逗號）；剩下�
 | [`hand/`](hand/README.md)、`hand.py` | v9 原句、標註規格、驗證、分組與轉換 |
 | `hand_updates/timing.jsonl`、`train_timing.py` | v9.1 轉彎時機對照句、抽樣、微調與權重平均 |
 | `gen.py`、`mine.py` | 舊實驗的合成與難題篩選工具，v9 不使用 |
-| `nlu.py` | `LayaNLU.parse(text, asked=None, history=None)`；預設 `ckpt_v91`；回傳 actions、子句、切點 |
+| `nlu.py` | `LayaNLU.parse(text, asked=None, history=None)`；預設 `ckpt_v92`；回傳 actions、子句、切點 |
 | `server.py` | HTTP 服務，預設同時提供 `POST /parse` 和 `POST /asr`，也能分機部署 |
 | `asr.py` | 語音辨識：Qwen3-ASR-0.6B（transformers 內建的 `-hf` 版）＋ OpenCC 簡轉台灣繁體；server 的 `POST /asr {"wav_b64": ...}` 用它（`--no-asr` 不載入）。單獨跑：`python nlu/asr.py a.wav` |
 | `train_fast.py` | 微調（每段只訓練有關的題目、可以只跑 1 輪）；`laya-train` 也可以用 |
@@ -308,7 +346,7 @@ v8 多對的是「等一下，左轉」（語音辨識加的逗號）；剩下�
 
 | 主機 | 安裝套件 | 模型 |
 |---|---|---|
-| Laya（`--no-asr`） | `uv pip install laya==0.6.0 transformers==5.27.1` | 把微調好的整個 `nlu/ckpt_v91/` 複製到這台，或用 `--ckpt` 指定路徑。Git 不含權重，尚未微調可照[跑法](#跑法)產生 |
+| Laya（`--no-asr`） | `uv pip install laya==0.6.0 transformers==5.27.1` | 把微調好的整個 `nlu/ckpt_v92/` 複製到這台，或用 `--ckpt` 指定路徑。Git 不含權重，尚未微調可照[跑法](#跑法)產生 |
 | Qwen（`--asr-only`） | `uv pip install torch transformers==5.27.1 numpy soundfile soxr opencc` | 預設第一次啟動會下載 `Qwen/Qwen3-ASR-0.6B-hf`，可用 `--asr-model` 指定本機模型目錄。這台不需要 Laya 或微調權重 |
 
 照[分機執行](../README.md#分機執行)啟動。每台可各自傳 `--device cpu` 或 `--device cuda`。預設只監聽 `127.0.0.1:8765`，跨機時 `--host` 填該伺服器自己的區網 IP。
@@ -327,21 +365,17 @@ curl http://192.168.1.11:8766/health   # asr 有值，ckpt 為 null
 nix-shell                       # 第一次會建 .venv
 uv pip install "laya[serve]==0.6.0" soundfile soxr opencc   # 後三個是語音辨識用
 
-# v9 在本機從原始模型訓練
+# v9.2（遊戲預設）在本機從原始模型訓練：全部手寫資料、6 輪（RTX 4070 筆電約 1 小時 40 分）
 python -m unittest discover -s nlu
-python nlu/hand.py --out data/nlu/train_hand.jsonl --dev data/nlu/dev_hand.jsonl
-python nlu/train_fast.py --data data/nlu/train_hand.jsonl --base multilingual --out nlu/ckpt_v9 --epochs 3 --checkpointing
-
-# 從上一步的 v9 微調出遊戲預設的 v9.1，輸出到 nlu/ckpt_v91
-python nlu/train_timing.py
+python nlu/hand.py nlu/hand/*.jsonl nlu/hand_updates/*.jsonl --out data/nlu/train_v92.jsonl --dev data/nlu/dev_v92.jsonl
+python nlu/train_fast.py --data data/nlu/train_v92.jsonl --base multilingual --out nlu/ckpt_v92 --epochs 6 --checkpointing
 
 # 評測
-python nlu/eval.py --jsonl data/nlu/dev_hand.jsonl
-python nlu/eval.py --vs nlu/ckpt_v9 --all
-python nlu/eval.py --vs nlu/ckpt_v9 --tsv nlu/testset_timing.tsv --show
+python nlu/eval.py --jsonl data/nlu/dev_v92.jsonl
+python nlu/eval.py --vs nlu/ckpt_v91 --all
 
-# 遊戲會自動啟動 v9.1。要切回 v9 時，先停止舊服務，再執行下面這行並開啟 Godot
-python nlu/server.py --ckpt nlu/ckpt_v9
+# 舊版：v9（3 輪、只有前六個檔）與 v9.1（python nlu/train_timing.py）。要用舊版時先停止舊服務，再
+python nlu/server.py --ckpt nlu/ckpt_v91
 ```
 
 基底模型第一次用時會從 Hugging Face 下載到 `~/.cache/huggingface`（`laya.load` 時也會）。

@@ -1,6 +1,6 @@
 """遊戲 HTTP 服務：預設同時提供 Laya 解析和語音辨識，也可分開部署。
 
-用法：nix-shell --run "python nlu/server.py"           （預設 127.0.0.1:8765、nlu/ckpt_v91）
+用法：nix-shell --run "python nlu/server.py"           （預設 127.0.0.1:8765、nlu/ckpt_v92）
       python nlu/server.py --no-asr --host 192.168.1.10
       python nlu/server.py --asr-only --host 192.168.1.11 --port 8766
 
@@ -105,7 +105,7 @@ def _watch_parent(pid):
 
 def create_server(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ckpt", help="Laya 模型目錄（預設 nlu/ckpt_v91）")
+    ap.add_argument("--ckpt", help="Laya 模型目錄（預設 nlu/ckpt_v92）")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--device")
