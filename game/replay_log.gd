@@ -18,11 +18,17 @@ func _initialize() -> void:
 			# 動作是模型回覆後才生效：新紀錄有 t_apply；舊紀錄用 說完的時間 + 模型來回時間
 			var ta := float(r.get("t_apply", float(r["context"]["t"]) + float(r.get("nlu", {}).get("ms", 0)) / 1000.0))
 			evs.append([ta, r["actions"], r["text"], r["context"]])
+	if OS.get_environment("STEER_LAT"):  # 試參數用：不改程式就能重播看看
+		Driver.STEER_LAT = float(OS.get_environment("STEER_LAT"))
+	if OS.get_environment("STEER_BRAKE"):
+		Driver.STEER_BRAKE = float(OS.get_environment("STEER_BRAKE"))
 	var tr := Track.generate(seed)
 	var w := RaceWorld.new(tr, int(OS.get_environment("NAI")))
 	var d := w.driver
 	var car := w.car
 	d.reset()
+	if OS.get_environment("VTOP"):  # 試：限制最高速（km/h）
+		d.v_top = float(OS.get_environment("VTOP")) / 3.6
 	var ei := 0
 	var t_end := float(OS.get_environment("TEND"))
 	while car.time < t_end:

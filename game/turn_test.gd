@@ -2,6 +2,8 @@ extends SceneTree
 ## 模擬玩家：車子在彎道入口、某個速度，馬上說「向左／向右」，車頭對準出彎方向時說「好」。看每個彎過不過得去。
 func _initialize() -> void:
 	## 用法：godot --headless --path . --script res://game/turn_test.gd
+	if OS.get_environment("STEER_BRAKE"):  # 試參數用
+		Driver.STEER_BRAKE = float(OS.get_environment("STEER_BRAKE"))
 	for v in [50.0, 80.0, 110.0, 130.0]:
 		_all(v)
 	quit()

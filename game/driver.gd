@@ -3,8 +3,9 @@ extends RefCounted
 ## 車手 = 照領航員的指令開車的手。車手不看路、也不會自己回到路中間：
 ##   沒有指令 → 照目前車頭方向一直直開（全速），路彎了就衝出去
 ##   「100後右90」→ 再開 100 m，開始往右轉 90 度（半徑依角度，見 PaceNote.radius()），轉完再直開
-##   「向左」（沒講角度）→ 像打方向盤：馬上往左打、一直轉（半徑 OPEN_RADIUS），說「好／回正／直走」才停，
-##     最多轉 OPEN_MAX 度；「多一點／少一點」= 打多／打少；「100後向左」一樣，只是 100 m 後才打
+##   「向左」（沒講角度）→ 像打方向盤：馬上往左打，轉 OPEN_MAX（90）度就自己停（半徑 OPEN_RADIUS）；
+##     玩家用一般的話調整：「彎加大／轉更多／少一點」= ±FIX_ANGLE 度、「早一點／晚一點」；不用說「好」
+##     （說了也可以：轉到一半說「好／回正」就停在那裡）。「100後向左」一樣，只是 100 m 後才打
 ##   「向左一點點」→ 車頭往左擺一點（10 度）就停，照新方向直開
 ##   「現在…」的轉彎（和沒講角度、開始轉了的）= 打方向盤：只管車頭方向，不追算好的線——
 ##     每一幀從車子現在的位置重算，轉到車頭到目標方向為止；所以不會為了回到線上又往反方向打
@@ -28,9 +29,8 @@ const FIX_ANGLE := 20  ## 「多一點／少一點」一次加減幾度（15 使
 
 # ---- 可調參數 ----
 const NOW_DIST := 5.0  ## 距離這麼近（「現在」「1」）就算立刻
-const OPEN_MAX := 90  ## 轉彎沒講角度：一直轉，最多轉這麼多（說「好／回正」停）
+const OPEN_MAX := 90  ## 轉彎沒講角度：轉這麼多就停（使用者 12/14：不要「一直轉、說好才停」，用「彎加大」之類的話調整）
 static var OPEN_RADIUS := 15.0  ## 沒講角度時打方向盤的半徑（公尺）：賽道上 60–90 度的彎轉得過去（車手會先煞到轉得過的速度）
-const TIGHTER := 0.55  ## 一直轉的彎說「多一點」：半徑乘這個（「少一點」除這個）
 const R_STEER_MIN := 8.0  ## 打方向盤最急的半徑
 static var STEER_LAT := 0.5  ## 邊轉邊煞：快的時候先用幾成抓地力轉（剩下的給煞車），慢下來再轉急（摩擦圓）
 const STEER_EARLY := 10.0  ## 「50後向左」：轉彎點前幾公尺就要煞到轉得過的速度
@@ -41,6 +41,8 @@ var _stuck_t := 0.0
 const RECENT_STEER := 4.0  ## 打方向盤轉完幾秒內說「更多／少一點」，還算是在說剛剛那個
 var _last_steer := {}  ## 最近轉完的打方向盤 {dir, t}
 static var STEER_BRAKE := 0.6  ## 打方向盤時煞車最多踩幾成（留抓地力給轉向）
+const STEER_BRAKE_HARD := 0.45  ## 轉彎中玩家喊「煞車」：煞車前輪分六成，踩到 0.6 前輪只剩一半抓地力，幾乎轉不動
+                               ## （重播「煞車後往左轉」：0.6 → 1 秒轉 5 度，0.45 → 12 度；1.0 = 完全不轉）
 const TEMP_HOLD := 50.0  ## 「暫時靠左」：移過去之後開這麼遠再回來
 const SETTLE_RATE := 0.06  ## 收方向盤：車子轉動（rad/s）小於這個才算穩，之後照車頭方向直開
 var a_lat_plan := 13.5  ## 轉彎速度 = sqrt(a_lat × 半徑)（前輪抓地約 16.8）
@@ -128,7 +130,7 @@ func _run(actions: Array, prev_end: float) -> void:
 				if note.replace:
 					_take_over(note)
 				if note.kind == "corner" and not note.angle_given:
-					note.angle = OPEN_MAX  # 像打方向盤：一直轉到說「好」
+					note.angle = OPEN_MAX  # 沒講角度 = 90 度，轉完自己停
 					if note.dist < 0.0 and not note.after_prev:
 						note.dist = 0.0  # 「向左」沒講什麼時候 = 現在
 				var slot := missing(note)
@@ -379,7 +381,7 @@ func _shape(m: Dictionary) -> void:
 	match m["kind"]:
 		"corner":
 			if m.get("open", false):
-				m["r_base"] = maxf(OPEN_RADIUS * note.manner_scale() * float(m.get("rscale", 1.0)), R_STEER_MIN)
+				m["r_base"] = maxf(OPEN_RADIUS * note.manner_scale(), R_STEER_MIN)
 			else:
 				m["r_base"] = note.radius()
 			m["radius"] = m["r_base"]
@@ -486,12 +488,6 @@ func _fix(fix: String, target := 1) -> void:
 			_say(which + "喔，是" + ("左" if note.dir > 0 else "右") + "邊")
 		"tighter", "looser":
 			var step := 1 if fix == "tighter" else -1
-			if m.get("open", false):  # 一直轉的：打多一點 = 轉得急一點（半徑變小，車手也會煞多一點）
-				m["rscale"] = clampf(float(m.get("rscale", 1.0)) * (TIGHTER if step > 0 else 1.0 / TIGHTER), 0.3, 3.0)
-				_shape(m)
-				_dirty = true
-				_say(which + ("再打多一點" if step > 0 else "打少一點"))
-				return
 			if m.has("yaw_goal"):  # 打方向盤式、已經在轉：目標方向多／少 20 度
 				m["yaw_goal"] = float(m["yaw_goal"]) + m["dir"] * deg_to_rad(step * FIX_ANGLE)
 			if m["kind"] == "corner":
@@ -670,6 +666,9 @@ func step(dt: float) -> void:
 	if (t < _override_until and _override == "brake_hard") or t < _crash_until:
 		throttle = 0.0
 		brake = 1.0
+		# 「煞車後往左轉」「（轉彎中）煞車」：正在打方向盤就不能煞死（前輪抓地力全拿去煞，車頭完全轉不動）
+		if t >= _crash_until and _steering_now():
+			brake = STEER_BRAKE_HARD
 	car.cmd_throttle = throttle
 	car.cmd_brake = brake
 	car.cmd_steer = _steer()
